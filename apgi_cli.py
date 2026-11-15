@@ -209,10 +209,9 @@ def _get_operator_identity() -> OperatorIdentity:
         return operator
 
     username = os.environ.get("APGI_OPERATOR_NAME", "cli_user")
-    trusted_local = (
-        os.environ.get("APGI_TRUSTED_LOCAL") == "1"
-        and os.environ.get("APGI_ENV", "").lower() not in ("production", "prod")
-    )
+    trusted_local = os.environ.get("APGI_TRUSTED_LOCAL") == "1" and os.environ.get(
+        "APGI_ENV", ""
+    ).lower() not in ("production", "prod")
     role = Role.GUEST
     if trusted_local:
         try:

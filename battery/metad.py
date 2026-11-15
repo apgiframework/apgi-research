@@ -19,7 +19,9 @@ _PHI = np.vectorize(_N.cdf)
 
 
 def count_table(
-    present: Sequence[bool], said_present: Sequence[bool], confidence: Sequence[int],
+    present: Sequence[bool],
+    said_present: Sequence[bool],
+    confidence: Sequence[int],
     n_levels: int,
 ) -> np.ndarray:
     """counts[stimulus(0 absent,1 present), response(0 absent,1 present), rating-1]."""
@@ -79,7 +81,7 @@ def fit_meta_d(
     def nll(theta: np.ndarray) -> float:
         meta_d = theta[0]
         inc2 = np.exp(theta[1:k])
-        inc1 = np.exp(theta[k:2 * k - 1])
+        inc1 = np.exp(theta[k : 2 * k - 1])
         p = np.clip(_cell_probs(meta_d, ratio * meta_d, inc2, inc1), 1e-12, 1.0)
         total = 0.0
         for r in sel:
@@ -89,20 +91,31 @@ def fit_meta_d(
 
     best = None
     for i in range(restarts):
-        x0 = np.concatenate([[d1 * rng.uniform(0.6, 1.2)], rng.normal(-0.5, 0.3, 2 * (k - 1))])
-        res = minimize(nll, x0, method="L-BFGS-B",
-                       bounds=[(-6, 6)] + [(-4, 2)] * (2 * (k - 1)))
+        x0 = np.concatenate(
+            [[d1 * rng.uniform(0.6, 1.2)], rng.normal(-0.5, 0.3, 2 * (k - 1))]
+        )
+        res = minimize(
+            nll, x0, method="L-BFGS-B", bounds=[(-6, 6)] + [(-4, 2)] * (2 * (k - 1))
+        )
         if best is None or res.fun < best.fun:
             best = res
     meta_d = float(best.x[0])
     if not (np.isfinite(meta_d) and np.isfinite(best.fun)):
         raise ArithmeticError("meta-d' fit did not converge")
-    return {"d_prime": d1, "criterion_c": c1, "meta_d_prime": meta_d,
-            "m_ratio": meta_d / d1 if abs(d1) > 1e-6 else float("nan"),
-            "neg_log_likelihood": float(best.fun), "response": response or "all",
-            "estimator": "mle_non_hierarchical"}
+    return {
+        "d_prime": d1,
+        "criterion_c": c1,
+        "meta_d_prime": meta_d,
+        "m_ratio": meta_d / d1 if abs(d1) > 1e-6 else float("nan"),
+        "neg_log_likelihood": float(best.fun),
+        "response": response or "all",
+        "estimator": "mle_non_hierarchical",
+    }
 
 
 def meta_d_by_report(counts: np.ndarray, seed: int = 0) -> dict[str, dict[str, float]]:
     """Separate present and absent fits (the registered split)."""
-    return {"present": fit_meta_d(counts, "present", seed), "absent": fit_meta_d(counts, "absent", seed)}
+    return {
+        "present": fit_meta_d(counts, "present", seed),
+        "absent": fit_meta_d(counts, "absent", seed),
+    }

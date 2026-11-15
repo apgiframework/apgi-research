@@ -24,8 +24,14 @@ def detect_deviations(
         if name not in parameters:
             out.append({"kind": "missing_registered_parameter", "name": name})
         elif not (lo <= parameters[name] <= hi):
-            out.append({"kind": "parameter_outside_registered_range", "name": name,
-                        "value": parameters[name], "registered": [lo, hi]})
+            out.append(
+                {
+                    "kind": "parameter_outside_registered_range",
+                    "name": name,
+                    "value": parameters[name],
+                    "registered": [lo, hi],
+                }
+            )
     for name in parameters:
         if name not in ranges:
             out.append({"kind": "unregistered_parameter", "name": name})

@@ -17,18 +17,32 @@ def sha256_file(path: Path | str) -> str:
     return h.hexdigest()
 
 
-def make_record(path: Path | str, dataset_id: str, source: str, version: str, license: str,
-                transformations: Optional[List[Dict[str, Any]]] = None,
-                parents: Optional[List[str]] = None) -> Dict[str, Any]:
+def make_record(
+    path: Path | str,
+    dataset_id: str,
+    source: str,
+    version: str,
+    license: str,
+    transformations: Optional[List[Dict[str, Any]]] = None,
+    parents: Optional[List[str]] = None,
+) -> Dict[str, Any]:
     if not all([dataset_id, source, version, license]):
         raise ValueError("dataset_id, source, version and license are all required")
-    return {"dataset_id": dataset_id, "source": source, "version": version, "license": license,
-            "sha256": sha256_file(path), "transformations": list(transformations or []),
-            "parents": list(parents or [])}
+    return {
+        "dataset_id": dataset_id,
+        "source": source,
+        "version": version,
+        "license": license,
+        "sha256": sha256_file(path),
+        "transformations": list(transformations or []),
+        "parents": list(parents or []),
+    }
 
 
 def verify_record(record: Dict[str, Any], path: Path | str) -> List[str]:
-    errors = [f"missing {k}" for k in REQUIRED if not record.get(k) and k != "transformations"]
+    errors = [
+        f"missing {k}" for k in REQUIRED if not record.get(k) and k != "transformations"
+    ]
     if "transformations" not in record:
         errors.append("missing transformations")
     if not errors and sha256_file(path) != record["sha256"]:

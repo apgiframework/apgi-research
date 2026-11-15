@@ -33,7 +33,9 @@ def measure_display_timing(frame_timestamps_ms: Sequence[float]) -> dict[str, An
     }
 
 
-def pixels_per_mm(card_width_px: float, card_width_mm: float = CREDIT_CARD_WIDTH_MM) -> float:
+def pixels_per_mm(
+    card_width_px: float, card_width_mm: float = CREDIT_CARD_WIDTH_MM
+) -> float:
     """S3-BAT-01.4.2: card-against-screen scale. The participant resizes an
     on-screen bar to the card's long edge."""
     if not (math.isfinite(card_width_px) and card_width_px > 0):
@@ -77,4 +79,8 @@ def score_attention_checks(
     if len(expected) != len(given):
         raise ValueError("expected and given differ in length")
     failed = sum(e != g for e, g in zip(expected, given))
-    return {"n_checks": len(expected), "failed": failed, "excluded_from_norms": failed >= max_failed}
+    return {
+        "n_checks": len(expected),
+        "failed": failed,
+        "excluded_from_norms": failed >= max_failed,
+    }

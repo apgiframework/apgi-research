@@ -343,7 +343,11 @@ def acceptance_coverage_errors(documents=None, bank=None, forms_path=None):
         if n < MIN_ITEMS_PER_SUBSCALE:
             errors.append(f"subscale {sub}: {n} items < {MIN_ITEMS_PER_SUBSCALE}")
     errors.extend(lint.lint_bank(b))
-    path = pathlib.Path(forms_path) if forms_path else ROOT / "battery" / "stimulus_forms.json"
+    path = (
+        pathlib.Path(forms_path)
+        if forms_path
+        else ROOT / "battery" / "stimulus_forms.json"
+    )
     if not path.is_file():
         errors.append(f"{path.name}: three-form stimulus bank not found")
         return errors

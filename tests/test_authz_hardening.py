@@ -2,8 +2,13 @@
 
 import pytest
 
-from utils.apgi_authz import (AuthorizationContext, AuthorizationManager,
-                              Permission, Role, set_authz_manager)
+from utils.apgi_authz import (
+    AuthorizationContext,
+    AuthorizationManager,
+    Permission,
+    Role,
+    set_authz_manager,
+)
 
 
 @pytest.fixture

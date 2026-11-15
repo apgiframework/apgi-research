@@ -24,7 +24,19 @@ def save_results(path: Path | str, results: Dict[str, dict]) -> str:
             w = csv.writer(fh)
             w.writerow(["experiment", *keys])
             for name, r in results.items():
-                w.writerow([name, *[json.dumps(r[k]) if isinstance(r.get(k), (dict, list)) else r.get(k, "") for k in keys]])
+                w.writerow(
+                    [
+                        name,
+                        *[
+                            (
+                                json.dumps(r[k])
+                                if isinstance(r.get(k), (dict, list))
+                                else r.get(k, "")
+                            )
+                            for k in keys
+                        ],
+                    ]
+                )
         return "csv"
     if ext in (".json", ""):
         p.write_text(json.dumps(results, indent=2), encoding="utf-8")
@@ -54,12 +66,23 @@ def load_results(path: Path | str) -> Dict[str, dict]:
         with open(p, newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         if not rows or "experiment" not in rows[0]:
-            raise ValueError("CSV must have an 'experiment' column and at least one row")
-        return {r["experiment"]: {k: _coerce(v) for k, v in r.items() if k != "experiment" and v != ""} for r in rows}
+            raise ValueError(
+                "CSV must have an 'experiment' column and at least one row"
+            )
+        return {
+            r["experiment"]: {
+                k: _coerce(v) for k, v in r.items() if k != "experiment" and v != ""
+            }
+            for r in rows
+        }
     if ext == ".json":
         data = json.loads(p.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or not all(isinstance(v, dict) for v in data.values()):
-            raise ValueError("JSON results must be an object mapping experiment name to an object")
+        if not isinstance(data, dict) or not all(
+            isinstance(v, dict) for v in data.values()
+        ):
+            raise ValueError(
+                "JSON results must be an object mapping experiment name to an object"
+            )
         return data
     raise ValueError(f"unsupported results format: {ext}")
 
@@ -81,10 +104,18 @@ def markdown_to_html(md: str) -> str:
         if in_list:
             out.append("</ul>")
             in_list = False
-        out.append(f"<h{len(m.group(1))}>{m.group(2)}</h{len(m.group(1))}>" if m else (f"<p>{esc}</p>" if esc.strip() else ""))
+        out.append(
+            f"<h{len(m.group(1))}>{m.group(2)}</h{len(m.group(1))}>"
+            if m
+            else (f"<p>{esc}</p>" if esc.strip() else "")
+        )
     if in_list:
         out.append("</ul>")
-    return "<!doctype html><html><head><meta charset='utf-8'><title>APGI Research Report</title></head><body>\n" + "\n".join(out) + "\n</body></html>\n"
+    return (
+        "<!doctype html><html><head><meta charset='utf-8'><title>APGI Research Report</title></head><body>\n"
+        + "\n".join(out)
+        + "\n</body></html>\n"
+    )
 
 
 def markdown_to_pdf_bytes(md: str, lines_per_page: int = 52) -> bytes:
@@ -102,7 +133,14 @@ def markdown_to_pdf_bytes(md: str, lines_per_page: int = 52) -> bytes:
     with PdfPages(buf) as pdf:
         for i in range(0, max(len(lines), 1), lines_per_page):
             fig = Figure(figsize=(8.27, 11.69))
-            fig.text(0.06, 0.96, "\n".join(lines[i:i + lines_per_page]), family="monospace", fontsize=8, va="top")
+            fig.text(
+                0.06,
+                0.96,
+                "\n".join(lines[i : i + lines_per_page]),
+                family="monospace",
+                fontsize=8,
+                va="top",
+            )
             pdf.savefig(fig)
     return buf.getvalue()
 

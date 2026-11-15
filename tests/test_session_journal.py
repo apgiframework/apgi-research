@@ -2,8 +2,11 @@ import json
 
 import pytest
 
-from utils.session_journal import (JournalCorruptionError, OutOfOrderError,
-                                   SessionJournal)
+from utils.session_journal import (
+    JournalCorruptionError,
+    OutOfOrderError,
+    SessionJournal,
+)
 
 
 def apply(state, rec):

@@ -12,9 +12,15 @@ import numpy as np
 class Staircase:
     """3-down/1-up on log10 contrast. Deterministic: feed it outcomes."""
 
-    def __init__(self, start_log10: float = -1.0, step_log10: float = 0.1,
-                 lo: float = -3.0, hi: float = 0.0, n_down: int = 3,
-                 min_reversals: int = 8) -> None:
+    def __init__(
+        self,
+        start_log10: float = -1.0,
+        step_log10: float = 0.1,
+        lo: float = -3.0,
+        hi: float = 0.0,
+        n_down: int = 3,
+        min_reversals: int = 8,
+    ) -> None:
         if not lo < start_log10 <= hi:
             raise ValueError("start must lie within (lo, hi]")
         self.level, self.step, self.lo, self.hi = start_log10, step_log10, lo, hi
@@ -26,7 +32,7 @@ class Staircase:
 
     @property
     def contrast(self) -> float:
-        return 10 ** self.level
+        return 10**self.level
 
     def update(self, correct: bool) -> float:
         self.history.append((self.level, bool(correct)))
@@ -59,9 +65,15 @@ class Staircase:
 class Quest:
     """Posterior over log10 threshold with a Weibull psychometric function."""
 
-    def __init__(self, prior_mean: float = -1.5, prior_sd: float = 0.6,
-                 beta: float = 3.5, gamma: float = 0.5, delta: float = 0.02,
-                 grid: Optional[np.ndarray] = None) -> None:
+    def __init__(
+        self,
+        prior_mean: float = -1.5,
+        prior_sd: float = 0.6,
+        beta: float = 3.5,
+        gamma: float = 0.5,
+        delta: float = 0.02,
+        grid: Optional[np.ndarray] = None,
+    ) -> None:
         self.grid = np.linspace(-3.0, 0.0, 601) if grid is None else np.asarray(grid)
         self.beta, self.gamma, self.delta = beta, gamma, delta
         nd = NormalDist(prior_mean, prior_sd)
@@ -86,4 +98,4 @@ class Quest:
         w /= w.sum()
         mean = float((w * self.grid).sum())
         sd = float(math.sqrt((w * (self.grid - mean) ** 2).sum()))
-        return {"log10_threshold": mean, "threshold": 10 ** mean, "posterior_sd": sd}
+        return {"log10_threshold": mean, "threshold": 10**mean, "posterior_sd": sd}

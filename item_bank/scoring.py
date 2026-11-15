@@ -10,7 +10,9 @@ import numpy as np
 MIN_COMPLETE_FRACTION = 0.8
 
 
-def score_subscales(bank: Mapping[str, Any], responses: Mapping[str, int]) -> dict[str, Any]:
+def score_subscales(
+    bank: Mapping[str, Any], responses: Mapping[str, int]
+) -> dict[str, Any]:
     """Mean score (1-5) per subscale with reverse keying. A subscale with less
     than 80% of its items answered is None (not imputed). Result carries the
     bank's scoring_version so a score is never separated from its rules."""
@@ -35,8 +37,11 @@ def score_subscales(bank: Mapping[str, Any], responses: Mapping[str, int]) -> di
         sub: (sum(v) / len(v) if len(v) / total[sub] >= MIN_COMPLETE_FRACTION else None)
         for sub, v in ((s, by_sub.get(s, [])) for s in total)
     }
-    return {"scoring_version": version, "scores": scores,
-            "n_answered": {s: len(by_sub.get(s, [])) for s in total}}
+    return {
+        "scoring_version": version,
+        "scores": scores,
+        "n_answered": {s: len(by_sub.get(s, [])) for s in total},
+    }
 
 
 def cronbach_alpha(x: np.ndarray) -> float:
@@ -44,7 +49,9 @@ def cronbach_alpha(x: np.ndarray) -> float:
     if x.ndim != 2 or x.shape[1] < 2 or x.shape[0] < 3:
         raise ValueError("need an (n_respondents >= 3, n_items >= 2) matrix")
     k = x.shape[1]
-    return float(k / (k - 1) * (1 - x.var(axis=0, ddof=1).sum() / x.sum(axis=1).var(ddof=1)))
+    return float(
+        k / (k - 1) * (1 - x.var(axis=0, ddof=1).sum() / x.sum(axis=1).var(ddof=1))
+    )
 
 
 def mcdonald_omega(x: np.ndarray, iters: int = 200) -> float:
@@ -61,7 +68,7 @@ def mcdonald_omega(x: np.ndarray, iters: int = 200) -> float:
         lam = v[:, -1] * math.sqrt(max(w[-1], 0))
         if lam.sum() < 0:
             lam = -lam
-        new_h = lam ** 2
+        new_h = lam**2
         if np.max(np.abs(new_h - h)) < 1e-8:
             h = new_h
             break
@@ -80,22 +87,35 @@ def icc_2_1(x: np.ndarray) -> float:
     gm = x.mean()
     msr = k * ((x.mean(axis=1) - gm) ** 2).sum() / (n - 1)
     msc = n * ((x.mean(axis=0) - gm) ** 2).sum() / (k - 1)
-    sse = ((x - x.mean(axis=1, keepdims=True) - x.mean(axis=0, keepdims=True) + gm) ** 2).sum()
+    sse = (
+        (x - x.mean(axis=1, keepdims=True) - x.mean(axis=0, keepdims=True) + gm) ** 2
+    ).sum()
     mse = sse / ((n - 1) * (k - 1))
     return float((msr - mse) / (msr + (k - 1) * mse + k * (msc - mse) / n))
 
 
-def evaluate_against_targets(targets: Mapping[str, Any], observed: Mapping[str, float]) -> dict[str, Any]:
+def evaluate_against_targets(
+    targets: Mapping[str, Any], observed: Mapping[str, float]
+) -> dict[str, Any]:
     """Compare *observed* estimates with the frozen targets. Missing observed
     values are reported as 'not_observed', never as pass."""
     spec = {
         "omega_per_subscale": targets["internal_consistency"]["minimum_per_subscale"],
         "icc_2_1": targets["test_retest"]["minimum"],
-        "self_report_behaviour_abs_r": targets["self_report_vs_behaviour"]["minimum_abs"],
+        "self_report_behaviour_abs_r": targets["self_report_vs_behaviour"][
+            "minimum_abs"
+        ],
     }
     out = {}
     for key, minimum in spec.items():
         val: Optional[float] = observed.get(key)
-        out[key] = {"minimum": minimum, "observed": val,
-                    "result": "not_observed" if val is None else ("pass" if abs(val) >= minimum else "fail")}
+        out[key] = {
+            "minimum": minimum,
+            "observed": val,
+            "result": (
+                "not_observed"
+                if val is None
+                else ("pass" if abs(val) >= minimum else "fail")
+            ),
+        }
     return {"targets_version": targets["targets_version"], "results": out}
