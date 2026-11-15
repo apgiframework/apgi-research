@@ -98,12 +98,19 @@ class XPRAgentEngine:
 
         try:
             result = self.skills[skill_name](*args, **kwargs)
+            # Skills may report structured metadata alongside their result
+            metadata = (
+                result["metadata"]
+                if isinstance(result, dict) and isinstance(result.get("metadata"), dict)
+                else None
+            )
             return SkillResult(
                 success=True,
                 skill_type=skill_name,
                 result=result,
                 execution_time=0.1,
                 confidence=0.8,
+                metadata=metadata,
             )
         except Exception as e:
             return SkillResult(

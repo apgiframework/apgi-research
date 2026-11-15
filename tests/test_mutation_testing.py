@@ -302,6 +302,7 @@ class TestMutationTester:
             line_number=1,
             file_path=tmp_path / "test.py",
         )
+        (tmp_path / "test.py").write_text("x = 1 + 1\n")
 
         with patch("subprocess.run") as mock_run:
             mock_run.return_value.returncode = 1  # Tests fail = mutant killed
@@ -318,6 +319,7 @@ class TestMutationTester:
             line_number=1,
             file_path=tmp_path / "test.py",
         )
+        (tmp_path / "test.py").write_text("x = 1 + 1\n")
 
         with patch("subprocess.run") as mock_run:
             mock_run.return_value.returncode = 0  # Tests pass = mutant survived
@@ -334,6 +336,7 @@ class TestMutationTester:
             line_number=1,
             file_path=tmp_path / "test.py",
         )
+        (tmp_path / "test.py").write_text("x = 1 + 1\n")
 
         with patch("subprocess.run") as mock_run:
             from subprocess import TimeoutExpired
@@ -352,6 +355,7 @@ class TestMutationTester:
             line_number=1,
             file_path=tmp_path / "test.py",
         )
+        (tmp_path / "test.py").write_text("x = 1 + 1\n")
 
         with patch("subprocess.run") as mock_run:
             mock_run.side_effect = Exception("Test error")
@@ -377,7 +381,7 @@ class TestMutationTester:
 class TestMain:
     """Tests for main CLI function."""
 
-    @patch("mutation_testing.MutationTester")
+    @patch("utils.mutation_testing.MutationTester")
     def test_main_success(self, mock_tester_class, tmp_path):
         """Test main function with successful mutation testing."""
         mock_tester = MagicMock()
@@ -388,7 +392,6 @@ class TestMain:
             survived=1,
         )
         mock_tester.report = mock_tester.run_mutation_testing.return_value
-        mock_tester.report.is_acceptable = True
 
         with patch(
             "sys.argv", ["mutation_testing", "--output", str(tmp_path / "report.json")]
@@ -396,7 +399,7 @@ class TestMain:
             result = main()
             assert result == 0  # nosec: B101 - Test assertion
 
-    @patch("mutation_testing.MutationTester")
+    @patch("utils.mutation_testing.MutationTester")
     def test_main_failure(self, mock_tester_class, tmp_path):
         """Test main function with failed mutation testing."""
         mock_tester = MagicMock()
@@ -407,7 +410,6 @@ class TestMain:
             survived=5,
         )
         mock_tester.report = mock_tester.run_mutation_testing.return_value
-        mock_tester.report.is_acceptable = False
 
         with patch(
             "sys.argv", ["mutation_testing", "--output", str(tmp_path / "report.json")]
@@ -415,7 +417,7 @@ class TestMain:
             result = main()
             assert result == 1  # nosec: B101 - Test assertion
 
-    @patch("mutation_testing.MutationTester")
+    @patch("utils.mutation_testing.MutationTester")
     def test_main_with_max_mutants(self, mock_tester_class, tmp_path):
         """Test main function with max mutants limit."""
         mock_tester = MagicMock()
@@ -425,7 +427,6 @@ class TestMain:
             killed=5,
         )
         mock_tester.report = mock_tester.run_mutation_testing.return_value
-        mock_tester.report.is_acceptable = True
 
         with patch(
             "sys.argv",

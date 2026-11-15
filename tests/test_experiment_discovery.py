@@ -131,5 +131,7 @@ def test_core_modules_discovery():
     for mod_name in core_modules:
         try:
             importlib.import_module(mod_name)
-        except ImportError:
+        except (ImportError, FileNotFoundError):
+            # Optional deps, or data artefacts (e.g. the cached tokenizer) that
+            # only exist after `prepare.py` has been run, may be missing.
             pass

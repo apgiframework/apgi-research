@@ -18,6 +18,7 @@ Features:
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -304,23 +305,16 @@ class MutationTester:
     def run_tests_against_mutant(self, mutant: Mutant) -> str:
         """Run tests against a mutant and return status."""
         import subprocess  # nosec: B404 - Used for running pytest with controlled arguments
-        import tempfile
 
-        # Create temp file with mutant
+        # Apply the mutant in place and always restore the original, otherwise the
+        # test run would exercise unmodified code and every mutant would survive.
+        original_content: Optional[str] = None
         try:
             original_content = mutant.file_path.read_text()
             lines = original_content.split("\n")
             lines[mutant.line_number - 1] = mutant.mutated_line
-            mutated_content = "\n".join(lines)
+            mutant.file_path.write_text("\n".join(lines))
 
-            # Write mutated content
-            with tempfile.NamedTemporaryFile(
-                mode="w", suffix=".py", delete=False
-            ) as temp_file:
-                temp_file.write(mutated_content)
-                temp_path = Path(temp_file.name)
-
-            # Run tests
             result = (
                 subprocess.run(  # nosec: B603, B607 - Controlled command with full path
                     [sys.executable, "-m", "pytest", "tests/", "-x", "--tb=no"],
@@ -329,9 +323,6 @@ class MutationTester:
                     shell=False,
                 )
             )
-
-            # Clean up
-            temp_path.unlink(missing_ok=True)
 
             # Determine status
             if result.returncode != 0:
@@ -344,6 +335,9 @@ class MutationTester:
         except Exception as e:
             print(f"Error testing mutant: {e}")
             return "error"
+        finally:
+            if original_content is not None:
+                mutant.file_path.write_text(original_content)
 
     def run_mutation_testing(self, max_mutants: Optional[int] = None) -> MutationReport:
         """Run full mutation testing suite."""
@@ -470,7 +464,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    import json
-    import sys
-
     sys.exit(main())

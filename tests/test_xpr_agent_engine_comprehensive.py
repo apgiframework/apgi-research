@@ -775,9 +775,10 @@ class TestXPRAgentEngineEnhanced:
                 raise AssertionError("Result should be XPRSkillResult instance")
             if result.success:
                 raise AssertionError("Result should be unsuccessful")
-            if result.error is None or "not found" not in result.error:
+            # The underlying exception message is surfaced to the caller
+            if result.error is None or "Test error" not in result.error:
                 raise AssertionError(
-                    f"Expected error with 'not found', got: {result.error}"
+                    f"Expected error with 'Test error', got: {result.error}"
                 )
 
     def test_extract_missing_module_success(
