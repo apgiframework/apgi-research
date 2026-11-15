@@ -57,14 +57,18 @@ def update_imports(content: str, experiment_name: str) -> str:
 
     # Remove old APGI imports
     old_imports_patterns = [
-        r"from apgi_integration import.*APGIIntegration.*",
-        r"from apgi_integration import.*APGIParameters.*",
-        r"from apgi_integration import.*format_apgi_output.*",
+        r"from (?:utils\.)?apgi_integration import.*APGIIntegration.*",
+        r"from (?:utils\.)?apgi_integration import.*APGIParameters.*",
+        r"from (?:utils\.)?apgi_integration import.*format_apgi_output.*",
         r"from ultimate_apgi_template import.*",
     ]
 
     for pattern in old_imports_patterns:
         content = re.sub(pattern, "# Removed: migrated to StandardAPGIRunner", content)
+
+    # Already migrated: do not add the standardized imports a second time
+    if "StandardAPGIRunner" in content and "cli_entrypoint" in content:
+        return content
 
     # Add new standardized imports at the top after existing imports
     new_imports = """# Standardized APGI imports
@@ -101,7 +105,7 @@ def update_runner_class(content: str, experiment_name: str) -> str:
     class_name = main_class_match.group(1)
 
     # Add StandardAPGIRunner integration to __init__ if it exists
-    init_pattern = rf"class {class_name}:(.*?)(?=def |\nclass |\Z)"
+    init_pattern = rf"class {class_name}:(.*?)(?=\nclass |\Z)"
     init_match = re.search(init_pattern, content, re.DOTALL)
 
     if init_match:
@@ -184,6 +188,11 @@ def migrate_file(filepath: Path, experiment_name: str) -> Tuple[bool, str]:
             content = f.read()
 
         original_content = content
+
+        # Idempotent: a file that already uses the standardized runner and
+        # entry point is left untouched.
+        if "StandardAPGIRunner" in content and "cli_entrypoint(main" in content:
+            return False, "No changes needed"
 
         # Apply migrations
         content = update_imports(content, experiment_name)

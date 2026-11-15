@@ -199,7 +199,12 @@ class TestRunnerFilesList:
         assert (
             "run_attentional_blink.py" in RUNNER_FILES
         )  # nosec: B101 - Test assertion
-        assert len(RUNNER_FILES) == 28  # nosec: B101 - Test assertion
+        # The list grows as experiments are added; require no duplicates and
+        # at least the original 28 rather than pinning an exact count.
+        assert len(RUNNER_FILES) == len(
+            set(RUNNER_FILES)
+        )  # nosec: B101 - Test assertion
+        assert len(RUNNER_FILES) >= 28  # nosec: B101 - Test assertion
 
 
 class TestMain:

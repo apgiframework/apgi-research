@@ -121,15 +121,15 @@ def check_time_budget(filepath: Path, file_type: str) -> Tuple[bool, str]:
                 else:
                     return False, "❌ TIME_BUDGET = " + match + " (expected 600)"
 
+        # Check for assertion
+        if "assert TIME_BUDGET == 600" in content:
+            return True, "✅ TIME_BUDGET asserted to be 600"
+
         # Check for time budget in comments
         if "600" in content and (
             "time" in content.lower() or "budget" in content.lower()
         ):
             return True, "⚠️ 600 seconds mentioned but not as TIME_BUDGET constant"
-
-        # Check for assertion
-        if "assert TIME_BUDGET == 600" in content:
-            return True, "✅ TIME_BUDGET asserted to be 600"
 
         return False, "❌ Missing TIME_BUDGET = 600"
     except Exception as e:

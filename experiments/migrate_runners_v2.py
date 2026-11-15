@@ -72,13 +72,9 @@ def update_main_entrypoint(content: str, filename: str) -> str:
     main_block_pattern = r'\nif __name__ == "__main__":.*'
     content = re.sub(main_block_pattern, "", content, flags=re.DOTALL)
 
-    # Remove existing main() function if it's at the end
-    # Keep it if it has other uses
-    if content.strip().endswith("def main():"):
-        # Remove the simple main function
-        content = re.sub(
-            r"\ndef main\(\):.*?\n    return results\n", "", content, flags=re.DOTALL
-        )
+    # Remove a trailing simple main() (``def main():`` returning ``results``);
+    # keep any other main() since it may have other uses.
+    content = re.sub(r"\ndef main\(\):\n    return results\s*\Z", "\n", content)
 
     # Add standardized entry point
     class_name = experiment_name.replace("_", " ").title().replace(" ", "")
@@ -108,6 +104,12 @@ def migrate_file(filepath: Path) -> bool:
             content = f.read()
 
         original = content
+        # Idempotent: already-standardized files are left untouched
+        if (
+            "from standard_apgi_runner import StandardAPGIRunner" in content
+            and "cli_entrypoint(main" in content
+        ):
+            return False
         content = add_standardized_imports(content)
         content = update_main_entrypoint(content, filepath.name)
 
