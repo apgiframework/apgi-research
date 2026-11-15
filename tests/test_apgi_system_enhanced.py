@@ -80,7 +80,9 @@ class TestCoreIgnitionSystem:
         """Test overflow protection in accumulated signal."""
         large_values = [1e200, 1e200, 1e200, 1e200]
         result = CoreIgnitionSystem.accumulated_signal(*large_values)
-        assert result < 1e300  # Should be clamped  # nosec: B101 - Test assertion
+        # Clamped to the documented ceiling rather than overflowing to inf
+        assert np.isfinite(result)  # nosec: B101 - Test assertion
+        assert result <= 1e300  # nosec: B101 - Test assertion
 
     def test_effective_interoceptive_precision_basic(self):
         """Test basic effective interoceptive precision."""
@@ -146,8 +148,10 @@ class TestDynamicalSystemEquations:
                 dt=0.01,
                 rng=mock_rng,
             )
-            # Should be deterministic without noise
-            expected = 0.5 * 2.0 * (0.5**2) + 0.5 * 1.5 * (0.3**2)
+            # Deterministic Euler step without noise:
+            # S + (-S/tau_S + 1/2 Pi_e eps_e^2 + 1/2 Pi_i eps_i^2) * dt
+            drive = 0.5 * 2.0 * (0.5**2) + 0.5 * 1.5 * (0.3**2)
+            expected = 1.0 + (-1.0 / 0.35 + drive) * 0.01
             assert abs(result - expected) < 1e-10  # nosec: B101 - Test assertion
 
     def test_threshold_dynamics_basic(self):
@@ -243,15 +247,19 @@ class TestRunningStatistics:
         stats = RunningStatistics()
         values = [0.5, 1.5, -0.5, 2.0]
 
+        # Statistics are exponential moving averages (documented ODEs), not
+        # sample statistics: replay the recurrence independently.
+        mu, var = 0.0, 1.0
         for value in values:
             stats.update(value)
+            mu += stats.alpha_mu * (value - mu)
+            var += stats.alpha_sigma * ((value - mu) ** 2 - var)
+            var = max(0.01, var)
 
         mean, std = stats.get_mean_std()
-        expected_mean = np.mean(values)
-        expected_std = np.std(values, ddof=1)
 
-        assert abs(mean - expected_mean) < 1e-10  # nosec: B101 - Test assertion
-        assert abs(std - expected_std) < 1e-10  # nosec: B101 - Test assertion
+        assert abs(mean - mu) < 1e-10  # nosec: B101 - Test assertion
+        assert abs(std - np.sqrt(var)) < 1e-10  # nosec: B101 - Test assertion
 
     def test_z_score_calculation(self):
         """Test z-score calculation."""
@@ -260,8 +268,13 @@ class TestRunningStatistics:
         stats.update(2.0)
 
         z_score = stats.get_z_score(3.0)
-        # With mu=1.0, std≈0.707, z-score for 3.0 should be approximately 2.828
-        expected_z = (3.0 - 1.0) / 0.707
+        # Replay the EMA recurrence (mu0=0, var0=1) to get the expected moments
+        mu, var = 0.0, 1.0
+        for value in (1.0, 2.0):
+            mu += stats.alpha_mu * (value - mu)
+            var += stats.alpha_sigma * ((value - mu) ** 2 - var)
+            var = max(0.01, var)
+        expected_z = (3.0 - mu) / np.sqrt(var)
         assert abs(z_score - expected_z) < 1e-10  # nosec: B101 - Test assertion
 
 
@@ -270,10 +283,11 @@ class TestDerivedQuantities:
 
     def test_latency_to_ignition_basic(self):
         """Test basic latency to ignition calculation."""
+        # Steady state I*tau_S = 0.35 lies above the threshold, so S(t) crosses it
         result = DerivedQuantities.latency_to_ignition(
-            S_0=0.1, theta=1.0, I=0.5, tau_S=0.35
+            S_0=0.1, theta=0.2, I=1.0, tau_S=0.35
         )
-        expected = 0.35 * np.log((0.1 - 0.175) / (1.0 - 0.175))
+        expected = 0.35 * np.log((0.1 - 0.35) / (0.2 - 0.35))
         assert abs(result - expected) < 1e-10  # nosec: B101 - Test assertion
 
     def test_latency_to_ignition_no_solution(self):
@@ -354,15 +368,14 @@ class TestAPGIParameters:
         params = APGIParameters(ACh=2.0, NE=1.5, DA=0.5, HT5=0.8)
         effects = params.apply_neuromodulator_effects()
 
-        assert (
-            effects["Pi_e_mod"] > effects["Pi_e_mod"] / 2
-        )  # ACh effect  # nosec: B101 - Test assertion
-        assert (
-            effects["theta_mod"] > effects["theta_mod"] / 1.5
-        )  # NE effect  # nosec: B101 - Test assertion
-        assert (
-            effects["beta_mod"] < effects["beta_mod"]
-        )  # DA vs HT5 effect  # nosec: B101 - Test assertion
+        # ACh raises exteroceptive precision, NE raises the threshold,
+        # DA raises and 5-HT lowers the action-precision term beta.
+        assert effects["Pi_e_mod"] == pytest.approx(2.0 * 0.3)  # nosec: B101
+        assert effects["theta_mod"] == pytest.approx(1.5 * 0.2)  # nosec: B101
+        assert effects["Pi_i_mod"] == pytest.approx(0.8 * 0.25)  # nosec: B101
+        assert effects["beta_mod"] == pytest.approx(  # nosec: B101
+            0.5 * 0.15 - 0.8 * 0.1
+        )
 
     def test_precision_expectation_gap(self):
         """Test precision expectation gap calculation."""
@@ -439,8 +452,9 @@ class TestNumericalStability:
         result1 = CoreIgnitionSystem.accumulated_signal(1.0, 1e-10, 1.0, 1e-10)
         result2 = CoreIgnitionSystem.accumulated_signal(1.0, 2e-10, 1.0, 2e-10)
 
-        # Results should be different but numerically stable
-        assert abs(result1 - result2) > 1e-15  # nosec: B101 - Test assertion
+        # Values are ~1e-20, so compare relatively: surprise scales with eps^2
+        assert result2 > result1  # nosec: B101 - Test assertion
+        assert result2 / result1 == pytest.approx(4.0)  # nosec: B101
         assert not np.isnan(result1) and not np.isnan(
             result2
         )  # nosec: B101 - Test assertion
