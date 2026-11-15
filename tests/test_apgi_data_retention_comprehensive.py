@@ -11,7 +11,7 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -348,24 +348,20 @@ class TestDeletionExecutor:
         call_args = mock_audit_sink.record_event.call_args
         assert call_args[1]["status"] == "failure"  # nosec: B101 - Test assertion
 
-    def test_delete_config_data_success(self):
-        """Test successful config data deletion."""
-        # Create temporary config file
-        temp_dir = tempfile.mkdtemp()
-        config_file = Path(temp_dir) / "test_config.json"
+    def test_delete_config_data_success(self, tmp_path):
+        """Test successful config data deletion (configs live under ~/.apgi/configs)."""
+        config_dir = tmp_path / ".apgi" / "configs"
+        config_dir.mkdir(parents=True)
+        config_file = config_dir / "test_config.json"
         config_file.write_text('{"key": "value"}')
 
-        result = self.executor.delete_config_data(
-            subject_id="test_subject", config_id="test_config"
-        )
+        with patch("pathlib.Path.home", return_value=tmp_path):
+            result = self.executor.delete_config_data(
+                subject_id="test_subject", config_id="test_config"
+            )
 
         assert result is True  # nosec: B101 - Test assertion
         assert not config_file.exists()  # nosec: B101 - Test assertion
-
-        # Clean up
-        import shutil
-
-        shutil.rmtree(temp_dir, ignore_errors=True)
 
     def test_delete_config_data_file_not_found(self):
         """Test config data deletion when file doesn't exist."""

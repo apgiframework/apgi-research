@@ -36,25 +36,19 @@ class TestMissingLinesCoverage:
 
             # Mock os.remove to raise an exception
             with patch("os.remove", side_effect=OSError("Permission denied")):
-                # This should trigger the exception handling at lines 165-167
-                # The current implementation catches and logs but doesn't re-raise
-                # So we need to check that the exception was handled
                 self.manager._execute_deletion(record, "hard_delete")
 
-                # Verify the exception was handled by checking audit trail
-                exception_handled = False
-                for entry in self.manager.audit_trail:
-                    if (
-                        entry.get("action") == "hard_delete"
-                        and entry.get("record_id") == record["id"]
-                        and "error" in entry.get("details", {})
-                    ):
-                        exception_handled = True
-                        break
-
-                assert (
-                    exception_handled
-                ), "Exception should have been handled in audit trail"
+                # Per-file failures are recorded in the audit trail, not re-raised
+                entries = [
+                    e
+                    for e in self.manager.audit_trail
+                    if e.get("action") == "hard_delete"
+                    and e.get("record_id") == record["id"]
+                ]
+                assert entries, "hard_delete should be audited"
+                errors = entries[-1].get("details", {}).get("deletion_errors", [])
+                assert errors, "Exception should have been handled in audit trail"
+                assert "Permission denied" in errors[0]["error"]
 
     def test_secure_erase_file_operations(self):
         """Test secure erase file operations (lines 247-258)."""
@@ -72,7 +66,7 @@ class TestMissingLinesCoverage:
         try:
             # Mock glob to return our temp file
             with patch("glob.glob") as mock_glob:
-                mock_glob.return_value = [temp_file.name]
+                mock_glob.side_effect = [[temp_file.name], [], []]
 
                 # Mock os.path.getsize to return a size
                 with patch("os.path.getsize", return_value=16):
@@ -88,14 +82,21 @@ class TestMissingLinesCoverage:
                                 handle = mock_file
                                 handle = mock_file()
                                 # Should have 3 overwrite passes + 1 zero-fill = 4 total writes
+                                # Other writers (audit logging) share the patched
+                                # open(); only consider the 16-byte overwrite writes.
+                                file_writes = [
+                                    c
+                                    for c in handle.write.call_args_list
+                                    if isinstance(c[0][0], bytes) and len(c[0][0]) == 16
+                                ]
                                 assert (
-                                    handle.write.call_count == 4
+                                    len(file_writes) == 4
                                 )  # nosec: B101 - Test assertion
 
                                 # Check that random data was written (3 times)
                                 random_writes = [
                                     call
-                                    for call in handle.write.call_args_list
+                                    for call in file_writes
                                     if call[0][0] != b"\x00" * 16
                                 ]  # Not the zero-fill
                                 assert (
@@ -103,7 +104,7 @@ class TestMissingLinesCoverage:
                                 )  # nosec: B101 - Test assertion
 
                                 # Check final zero-fill
-                                zero_fill_call = handle.write.call_args_list[-1]
+                                zero_fill_call = file_writes[-1]
                                 assert (
                                     zero_fill_call[0][0] == b"\x00" * 16
                                 )  # nosec: B101 - Test assertion
@@ -125,7 +126,7 @@ class TestMissingLinesCoverage:
             mock_token_bytes.return_value = b"random_data"
 
             with patch("glob.glob") as mock_glob:
-                mock_glob.return_value = ["/test/file.txt"]
+                mock_glob.side_effect = [["/test/file.txt"], [], []]
 
                 with patch("os.path.getsize", return_value=10):
                     with patch("builtins.open", mock_open()):
@@ -134,8 +135,13 @@ class TestMissingLinesCoverage:
                                 self.manager._execute_deletion(record, "secure_erase")
 
                                 # Verify secrets.token_bytes was called for random data
+                                overwrite_calls = [
+                                    c
+                                    for c in mock_token_bytes.call_args_list
+                                    if c[0][0] == 10
+                                ]
                                 assert (  # nosec: B101 - Test assertion
-                                    mock_token_bytes.call_count == 3
+                                    len(overwrite_calls) == 3
                                 )  # 3 overwrite passes (3 for random data + 1 for zero-fill)
 
     def test_anonymous_deletion_with_dict_record(self):

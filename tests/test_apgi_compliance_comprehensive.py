@@ -497,8 +497,6 @@ class TestDeletionRoutines:
 
             with patch("os.path.getsize", return_value=100):
                 with patch("builtins.open", mock_open(read_data=b"test")) as mock_file:
-                    mock_file.read.return_value = b"test"
-                    mock_file.write.return_value = None
                     with patch("os.fsync"):
                         with patch("os.remove"):
                             self.manager._execute_deletion(record, "secure_erase")
@@ -673,9 +671,10 @@ class TestPseudonymization:
 
     def test_pseudonymize_participant_different_inputs(self):
         """Test pseudonymization with different participant IDs."""
-        result1 = pseudonymize_participant("participant_1")
-        result2 = pseudonymize_participant("participant_2")
-        result3 = pseudonymize_participant("participant_1")
+        with patch.dict(os.environ, {"APGI_PSEUDONYM_SALT": "0" * 64}):
+            result1 = pseudonymize_participant("participant_1")
+            result2 = pseudonymize_participant("participant_2")
+            result3 = pseudonymize_participant("participant_1")
 
         # Different inputs should produce different hashes
         assert result1 != result2  # nosec: B101 - Test assertion
@@ -685,8 +684,9 @@ class TestPseudonymization:
 
     def test_pseudonymize_participant_case_sensitivity(self):
         """Test pseudonymization case sensitivity."""
-        result_lower = pseudonymize_participant("test_participant")
-        result_upper = pseudonymize_participant("TEST_PARTICIPANT")
+        with patch.dict(os.environ, {"APGI_PSEUDONYM_SALT": "0" * 64}):
+            result_lower = pseudonymize_participant("test_participant")
+            result_upper = pseudonymize_participant("TEST_PARTICIPANT")
 
         # Should be case sensitive
         assert result_lower != result_upper  # nosec: B101 - Test assertion

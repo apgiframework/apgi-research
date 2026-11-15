@@ -176,7 +176,10 @@ def secure_run(
             f"Allowed commands: {wrapper.policy.allowed_commands}"
         )
 
-    return subprocess.run(args, **kwargs)  # nosec: B603 - Commands validated in wrapper
+    # Execute exactly what was validated (the parsed argv), never the raw string.
+    return subprocess.run(
+        args_seq, **kwargs
+    )  # nosec: B603 - Commands validated in wrapper
 
 
 # ---------------------------------------------------------------------------
@@ -188,6 +191,23 @@ class PickleSecurityError(ValueError):
     """Raised when pickle operation is blocked for security."""
 
     pass
+
+
+def _looks_like_pickle(data: Union[bytes, str]) -> bool:
+    """Return True if ``data`` parses as a pickle opcode stream.
+
+    Uses ``pickletools.genops``, which only tokenises opcodes and never
+    executes or imports anything, so it is safe on untrusted input.
+    """
+    if isinstance(data, str):
+        return False
+    import pickletools
+
+    try:
+        ops = [op.name for op, _arg, _pos in pickletools.genops(data)]
+    except Exception:
+        return False
+    return bool(ops) and ops[-1] == "STOP"
 
 
 class SecurePickleWrapper:
@@ -215,6 +235,11 @@ class SecurePickleWrapper:
                 data
             )  # nosec: B301 - Only used with explicit allow_pickle flag
         # Default: JSON-only deserialization
+        if _looks_like_pickle(data):
+            raise PickleSecurityError(
+                "Pickle is disabled; pass use_pickle=True through an allow_pickle "
+                "wrapper to opt in explicitly."
+            )
         try:
             parsed = json.loads(data)
             # Validate structure
