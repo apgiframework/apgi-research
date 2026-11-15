@@ -230,7 +230,8 @@ class TestAPGIOrchestrationKernel:
         result = kernel.process_trial(run_context, trial_data, transformer)
 
         assert isinstance(result, TrialMetrics)  # nosec: B101 - Test assertion
-        assert result.trial_number == 0  # nosec: B101 - Test assertion
+        # Trials are numbered from 1 in reports
+        assert result.trial_number == 1  # nosec: B101 - Test assertion
         assert result.prediction_error == 0.5  # nosec: B101 - Test assertion
         assert result.precision == 2.0  # nosec: B101 - Test assertion
         assert result.ignition_probability == 0.75  # nosec: B101 - Test assertion

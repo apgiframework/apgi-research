@@ -33,7 +33,11 @@ class IgnitionMetrics:
 
 @dataclass
 class SurpriseMetrics:
-    """Surprise metrics for APGI experiments."""
+    """Surprise metrics for APGI experiments.
+
+    Summarises surprise (mean, variance, range, entropy) together with the
+    prediction error variance that drives it.
+    """
 
     mean_surprise: float  # Average surprise across trials
     surprise_variance: float  # Variability in surprise
@@ -45,7 +49,10 @@ class SurpriseMetrics:
 
 @dataclass
 class MetabolicMetrics:
-    """Metabolic cost metrics for APGI experiments."""
+    """Metabolic cost metrics for APGI experiments.
+
+    Reports total metabolic cost alongside the average metabolic rate per trial.
+    """
 
     mean_metabolic_cost: float  # Average metabolic cost per trial
     total_metabolic_cost: float  # Total metabolic cost across experiment

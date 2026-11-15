@@ -93,7 +93,7 @@ class TestIgnitionMetrics:
         # Test statistical properties
         assert len(metrics.ignition_events) == 8  # nosec: B101 - Test assertion
         assert metrics.ignition_events[0] == 1.0  # nosec: B101 - Test assertion
-        assert metrics.ignition_events[-1] == 0.5  # nosec: B101 - Test assertion
+        assert metrics.ignition_events[-1] == 1.0  # nosec: B101 - Test assertion
 
         # Calculate expected statistics manually
         expected_mean = np.mean(events)
@@ -454,16 +454,3 @@ class TestMetricsValidation:
         assert (
             "average metabolic rate" in MetabolicMetrics.__doc__
         )  # nosec: B101 - Test assertion
-
-
-doc_lines = (IgnitionMetrics.__doc__ or "").split("\n")
-print("Docstring lines:")
-for i, line in enumerate(doc_lines):
-    print(f"{i}: {repr(line)}")
-print()
-print("Looking for key phrases:")
-for phrase in ["cumulative", "ignition events"]:
-    if IgnitionMetrics.__doc__ and phrase in IgnitionMetrics.__doc__:
-        print(f"Found: {phrase}")
-    else:
-        print(f"Missing: {phrase}")

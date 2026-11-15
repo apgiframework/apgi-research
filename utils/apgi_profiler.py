@@ -85,8 +85,12 @@ def profile_hot_path(func: F) -> F:
 
         pr = cProfile.Profile()
         pr.enable()
-        result = func(*args, **kwargs)
-        pr.disable()
+        try:
+            result = func(*args, **kwargs)
+        finally:
+            # Always release the profiler: on Python 3.12+ a leaked profiler
+            # keeps the monitoring tool id claimed and breaks later profiling.
+            pr.disable()
 
         s = io.StringIO()
         sortby = pstats.SortKey.TIME
@@ -155,8 +159,12 @@ def profile_hot_path_combined(func: F) -> F:
         # Run cProfile first
         pr = cProfile.Profile()
         pr.enable()
-        result = func(*args, **kwargs)
-        pr.disable()
+        try:
+            result = func(*args, **kwargs)
+        finally:
+            # Always release the profiler: on Python 3.12+ a leaked profiler
+            # keeps the monitoring tool id claimed and breaks later profiling.
+            pr.disable()
 
         s = io.StringIO()
         sortby = pstats.SortKey.TIME
