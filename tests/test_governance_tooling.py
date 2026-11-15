@@ -2,8 +2,6 @@ import importlib.util
 import json
 import pathlib
 
-import pytest
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
     "governance", ROOT / "scripts/governance.py"

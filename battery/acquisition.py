@@ -3,7 +3,7 @@ checksum with every recording and detect drift, dropped samples and corruption."
 
 import hashlib
 import math
-from typing import Any, Optional, Sequence
+from typing import Any, Sequence
 
 
 def recording_header(

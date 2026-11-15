@@ -23,7 +23,12 @@ from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-I, P, E, D = "IMPLEMENTED", "PARTIAL", "EXTERNAL_BLOCKED", "DECISION_REQUIRED"
+I, P, E, D = (  # noqa: E741
+    "IMPLEMENTED",
+    "PARTIAL",
+    "EXTERNAL_BLOCKED",
+    "DECISION_REQUIRED",
+)
 BROWSER = "Browser build lives in apgiframework.com (not in this checkout); needs a real-browser acceptance run."
 # (regex over task id, disposition, evidence files, residual)
 RULES = [

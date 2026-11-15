@@ -99,7 +99,10 @@ def scan_text_claims():
 def record_errors(root=GOV, today=None):
     today = today or datetime.date.today()
     errors = []
-    load = lambda n: json.loads((root / n).read_text(encoding="utf-8"))
+
+    def load(n):
+        return json.loads((root / n).read_text(encoding="utf-8"))
+
     ap = load("approvals.json")
     for role, v in ap["roles"].items():
         if v["holder"] is None and v["status"] != "Not appointed":

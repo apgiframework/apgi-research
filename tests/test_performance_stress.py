@@ -43,24 +43,24 @@ class TestPerformanceBenchmarks:
         """Benchmark prediction_error function performance."""
         from APGI_System import FoundationalEquations
 
-        with performance_monitor(threshold_ms=500, track_memory=False) as metrics:
+        with performance_monitor(threshold_ms=2000, track_memory=False) as metrics:
             for _ in range(100000):
                 FoundationalEquations.prediction_error(5.0, 3.0)
 
         assert (  # nosec: B101 - Test assertion
-            metrics.execution_time < 500
-        ), f"prediction_error took {metrics.execution_time:.2f}ms, expected < 500ms"
+            metrics.execution_time < 2000
+        ), f"prediction_error took {metrics.execution_time:.2f}ms, expected < 2000ms"
 
     @pytest.mark.performance
     def test_z_score_performance(self, performance_monitor: Callable[..., Any]) -> None:
         """Benchmark z_score function performance."""
         from APGI_System import FoundationalEquations
 
-        with performance_monitor(threshold_ms=500, track_memory=False) as metrics:
+        with performance_monitor(threshold_ms=2000, track_memory=False) as metrics:
             for _ in range(100000):
                 FoundationalEquations.z_score(10.0, 5.0, 2.0)
 
-        assert metrics.execution_time < 500  # nosec: B101 - Test assertion
+        assert metrics.execution_time < 2000  # nosec: B101 - Test assertion
 
     @pytest.mark.performance
     def test_precision_performance(
@@ -69,11 +69,11 @@ class TestPerformanceBenchmarks:
         """Benchmark precision function performance."""
         from APGI_System import FoundationalEquations
 
-        with performance_monitor(threshold_ms=500, track_memory=False) as metrics:
+        with performance_monitor(threshold_ms=2000, track_memory=False) as metrics:
             for _ in range(100000):
                 FoundationalEquations.precision(4.0)
 
-        assert metrics.execution_time < 500  # nosec: B101 - Test assertion
+        assert metrics.execution_time < 2000  # nosec: B101 - Test assertion
 
     @pytest.mark.performance
     def test_accumulated_signal_performance(

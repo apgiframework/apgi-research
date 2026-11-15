@@ -184,7 +184,10 @@ class TestNewGates:
         import json as _json
 
         f = tmp_path / "forms.json"
-        mk = lambda off: [{"id": f"s{i}{off}", "difficulty": i + off} for i in range(5)]
+
+        def mk(off):
+            return [{"id": f"s{i}{off}", "difficulty": i + off} for i in range(5)]
+
         f.write_text(_json.dumps({"forms": {"A": mk(0), "B": mk(0), "C": mk(5)}}))
         errs = gates.acceptance_coverage_errors(
             bank={"items": [], "block_order": []}, forms_path=f

@@ -3,7 +3,7 @@
 targets in reliability_targets.json; they never supply observed values."""
 
 import math
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Mapping, Optional
 
 import numpy as np
 

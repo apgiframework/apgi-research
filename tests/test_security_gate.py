@@ -3,8 +3,6 @@ import importlib.util
 import json
 import pathlib
 
-import pytest
-
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location(
     "security_gate", ROOT / "scripts/security_gate.py"
@@ -116,3 +114,19 @@ def test_main_exit_codes(tmp_path):
     assert sg.main(args) == 1
     b.write_text(json.dumps(LOW))
     assert sg.main(args) == 0
+
+
+def test_read_tolerates_banner_and_bad_reports(tmp_path):
+    good = tmp_path / "ok.json"
+    good.write_text('DEPRECATED: use scan\n{"vulnerabilities": []}\n', encoding="utf-8")
+    assert sg._read(str(good)) == {"vulnerabilities": []}
+
+    empty = tmp_path / "empty.json"
+    empty.write_text("", encoding="utf-8")
+    assert sg._read(str(empty)) is None
+
+    junk = tmp_path / "junk.json"
+    junk.write_text("not json {", encoding="utf-8")
+    assert sg._read(str(junk)) is None
+
+    assert sg._read(str(tmp_path / "missing.json")) is None

@@ -3,7 +3,7 @@ checks (S3-BAT-01.4.1-.4)."""
 
 import math
 import statistics
-from typing import Any, Optional, Sequence
+from typing import Any, Sequence
 
 CREDIT_CARD_WIDTH_MM = 85.60  # ISO/IEC 7810 ID-1
 BLIND_SPOT_ECCENTRICITY_DEG = 13.5  # Li et al., 2020 (Virtual Chinrest)

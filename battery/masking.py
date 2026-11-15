@@ -5,7 +5,6 @@ gated on decision S3-DEC-01 (masking vs attentional blink). These helpers are
 decision-agnostic - frame locking, achieved-SOA logging and PAS handling do not
 depend on which paradigm the decision selects."""
 
-import math
 import statistics
 from collections import defaultdict
 from typing import Any, Optional, Sequence

@@ -38,7 +38,7 @@ jobs:
     - name: Semgrep (Pattern scanning)
       run: semgrep --config=auto --json --output=semgrep-results.json .
     - name: Dependency scan (Safety)
-      run: safety check --output json > safety-results.json || true
+      run: safety check --output json > safety-results.json 2> safety-stderr.log || true
     - name: Enforce security gate (fails on unresolved high/critical findings)
       run: python scripts/security_gate.py
     - name: Upload security results

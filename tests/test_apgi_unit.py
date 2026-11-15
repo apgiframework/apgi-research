@@ -802,17 +802,18 @@ class TestPerformanceMonitoring:
         """Test performance regression detection."""
         monitor = PerformanceMonitor()
 
-        # Add baseline operations (consistent duration)
-        for i in range(15):
+        # Record operations, then pin their durations. Real sleeps made this test
+        # depend on wall-clock timing and on time.sleep not being patched by
+        # other tests running in the same worker.
+        for i in range(15):  # baseline: 5ms
             metrics = monitor.start_operation(f"baseline_{i}")
-            time.sleep(0.005)  # 5ms baseline
             monitor.end_operation(metrics, success=True)
+            metrics.duration = 0.005
 
-        # Add recent operations (significantly slower)
-        for i in range(10):
+        for i in range(10):  # recent: 100ms, much slower than the baseline
             metrics = monitor.start_operation(f"recent_{i}")
-            time.sleep(0.1)  # 100ms - much slower than 5ms
             monitor.end_operation(metrics, success=True)
+            metrics.duration = 0.1
 
         # Use windows that match our data: 15 baselines and 10 recents
         regression = monitor.detect_performance_regression(
