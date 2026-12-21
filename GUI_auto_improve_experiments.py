@@ -129,6 +129,9 @@ class ExperimentRunnerGUI(ctk.CTk):
 
         self.title("APGI Experiment Auto-Improvement")
         self.geometry("1400x900")
+        
+        # Ensure window starts in normal state (not minimized)
+        self.state("normal")
 
         # Set main path to current research directory
         self.research_dir = Path(os.path.dirname(os.path.abspath(__file__)))
@@ -4380,7 +4383,7 @@ class ExperimentRunnerGUI(ctk.CTk):
         """Show comprehensive File menu with research-oriented functionality."""
         file_menu = ctk.CTkToplevel(self)
         file_menu.title("File")
-        file_menu.geometry("300x500")
+        file_menu.geometry("450x750")
         file_menu.transient(self)
         file_menu.attributes("-topmost", True)
 
@@ -5242,7 +5245,7 @@ Based on the current state of experiments and guardrails:
         """Show comprehensive Edit menu with research-oriented functionality."""
         edit_menu = ctk.CTkToplevel(self)
         edit_menu.title("Edit")
-        edit_menu.geometry("300x600")
+        edit_menu.geometry("450x900")
         edit_menu.transient(self)
         edit_menu.attributes("-topmost", True)
 
@@ -5623,7 +5626,7 @@ Based on the current state of experiments and guardrails:
         """Show comprehensive View menu with display options."""
         view_menu = ctk.CTkToplevel(self)
         view_menu.title("View")
-        view_menu.geometry("300x600")
+        view_menu.geometry("450x950")
         view_menu.transient(self)
         view_menu.attributes("-topmost", True)
 
@@ -5896,7 +5899,7 @@ Based on the current state of experiments and guardrails:
         """Show comprehensive Help menu with documentation and resources."""
         help_menu = ctk.CTkToplevel(self)
         help_menu.title("Help")
-        help_menu.geometry("350x700")
+        help_menu.geometry("500x1000")
         help_menu.transient(self)
         help_menu.attributes("-topmost", True)
 
