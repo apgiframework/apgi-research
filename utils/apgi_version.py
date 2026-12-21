@@ -27,7 +27,7 @@ def _read_installed_version() -> str:
         return version("autoresearch")
     except Exception:
         # Ultimate fallback if package is not installed
-        return "1.1.0"
+        return "0.0.0+unknown"
 
 
 __version__ = _read_pyproject_version() or _read_installed_version()

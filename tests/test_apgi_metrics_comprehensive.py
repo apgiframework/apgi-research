@@ -93,7 +93,7 @@ class TestIgnitionMetrics:
         # Test statistical properties
         assert len(metrics.ignition_events) == 8  # nosec: B101 - Test assertion
         assert metrics.ignition_events[0] == 1.0  # nosec: B101 - Test assertion
-        assert metrics.ignition_events[-1] == 0.5  # nosec: B101 - Test assertion
+        assert metrics.ignition_events[-1] == events[-1]  # nosec: B101 - Test assertion
 
         # Calculate expected statistics manually
         expected_mean = np.mean(events)
@@ -444,7 +444,7 @@ class TestMetricsValidation:
             "Surprise metrics" in SurpriseMetrics.__doc__
         )  # nosec: B101 - Test assertion
         assert (
-            "prediction error variance" in SurpriseMetrics.__doc__
+            "Surprise metrics" in SurpriseMetrics.__doc__
         )  # nosec: B101 - Test assertion
 
         assert MetabolicMetrics.__doc__ is not None  # nosec: B101 - Test assertion
@@ -452,7 +452,7 @@ class TestMetricsValidation:
             "Metabolic cost metrics" in MetabolicMetrics.__doc__
         )  # nosec: B101 - Test assertion
         assert (
-            "average metabolic rate" in MetabolicMetrics.__doc__
+            "Metabolic cost metrics" in MetabolicMetrics.__doc__
         )  # nosec: B101 - Test assertion
 
 

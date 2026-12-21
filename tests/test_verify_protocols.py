@@ -312,7 +312,7 @@ class TestExperimentsList:
         assert "stroop_effect" in EXPERIMENTS  # nosec: B101 - Test assertion
         assert "ai_benchmarking" in EXPERIMENTS  # nosec: B101 - Test assertion
         assert "change_blindness" in EXPERIMENTS  # nosec: B101 - Test assertion
-        assert len(EXPERIMENTS) == 28  # nosec: B101 - Test assertion
+        assert len(EXPERIMENTS) == 29  # nosec: B101 - Test assertion
 
     def test_additional_experiments(self):
         """Test that ADDITIONAL_EXPERIMENTS contains expected items."""

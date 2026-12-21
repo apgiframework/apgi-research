@@ -295,12 +295,14 @@ class TestMutationTester:
     def test_run_tests_against_mutant_killed(self, tmp_path):
         """Test running tests against mutant that gets killed."""
         tester = MutationTester(tmp_path)
+        test_file = tmp_path / "test.py"
+        test_file.write_text("x = 1 + 1\n")
         mutant = Mutant(
             operator="AOR",
             original_line="x = 1 + 1",
             mutated_line="x = 1 - 1",  # This would break tests
             line_number=1,
-            file_path=tmp_path / "test.py",
+            file_path=test_file,
         )
 
         with patch("subprocess.run") as mock_run:
@@ -311,12 +313,14 @@ class TestMutationTester:
     def test_run_tests_against_mutant_survived(self, tmp_path):
         """Test running tests against mutant that survives."""
         tester = MutationTester(tmp_path)
+        test_file = tmp_path / "test.py"
+        test_file.write_text("x = 1 + 1\n")
         mutant = Mutant(
             operator="AOR",
             original_line="x = 1 + 1",
             mutated_line="x = 1 - 1",
             line_number=1,
-            file_path=tmp_path / "test.py",
+            file_path=test_file,
         )
 
         with patch("subprocess.run") as mock_run:
@@ -327,12 +331,14 @@ class TestMutationTester:
     def test_run_tests_against_mutant_timeout(self, tmp_path):
         """Test running tests with timeout."""
         tester = MutationTester(tmp_path)
+        test_file = tmp_path / "test.py"
+        test_file.write_text("x = 1 + 1\n")
         mutant = Mutant(
             operator="AOR",
             original_line="x = 1 + 1",
             mutated_line="x = 1 - 1",
             line_number=1,
-            file_path=tmp_path / "test.py",
+            file_path=test_file,
         )
 
         with patch("subprocess.run") as mock_run:
@@ -377,7 +383,7 @@ class TestMutationTester:
 class TestMain:
     """Tests for main CLI function."""
 
-    @patch("mutation_testing.MutationTester")
+    @patch("utils.mutation_testing.MutationTester")
     def test_main_success(self, mock_tester_class, tmp_path):
         """Test main function with successful mutation testing."""
         mock_tester = MagicMock()
@@ -387,8 +393,6 @@ class TestMain:
             killed=9,
             survived=1,
         )
-        mock_tester.report = mock_tester.run_mutation_testing.return_value
-        mock_tester.report.is_acceptable = True
 
         with patch(
             "sys.argv", ["mutation_testing", "--output", str(tmp_path / "report.json")]
@@ -396,7 +400,7 @@ class TestMain:
             result = main()
             assert result == 0  # nosec: B101 - Test assertion
 
-    @patch("mutation_testing.MutationTester")
+    @patch("utils.mutation_testing.MutationTester")
     def test_main_failure(self, mock_tester_class, tmp_path):
         """Test main function with failed mutation testing."""
         mock_tester = MagicMock()
@@ -406,8 +410,6 @@ class TestMain:
             killed=5,
             survived=5,
         )
-        mock_tester.report = mock_tester.run_mutation_testing.return_value
-        mock_tester.report.is_acceptable = False
 
         with patch(
             "sys.argv", ["mutation_testing", "--output", str(tmp_path / "report.json")]
@@ -415,7 +417,7 @@ class TestMain:
             result = main()
             assert result == 1  # nosec: B101 - Test assertion
 
-    @patch("mutation_testing.MutationTester")
+    @patch("utils.mutation_testing.MutationTester")
     def test_main_with_max_mutants(self, mock_tester_class, tmp_path):
         """Test main function with max mutants limit."""
         mock_tester = MagicMock()
@@ -424,8 +426,6 @@ class TestMain:
             total_mutants=5,
             killed=5,
         )
-        mock_tester.report = mock_tester.run_mutation_testing.return_value
-        mock_tester.report.is_acceptable = True
 
         with patch(
             "sys.argv",

@@ -30,17 +30,17 @@ class TestAPGIExperimentConfigSchema:
     def test_default_values(self):
         """Test default experiment config values."""
         config = APGIExperimentConfigSchema()
-        assert config.version == "1.0.0"  # nosec: B101 - Test assertion
+        assert config.version == "1.2.0"  # nosec: B101 - Test assertion
         assert (
             config.experiment_name == "unknown_experiment"
         )  # nosec: B101 - Test assertion
-        assert config.tau_S == 0.35  # nosec: B101 - Test assertion
+        assert config.tau_S == 0.3  # nosec: B101 - Test assertion
         assert config.beta == 1.5  # nosec: B101 - Test assertion
-        assert config.theta_0 == 0.5  # nosec: B101 - Test assertion
-        assert config.alpha == 5.5  # nosec: B101 - Test assertion
-        assert config.hierarchical_enabled is True  # nosec: B101 - Test assertion
-        assert config.precision_gap_enabled is True  # nosec: B101 - Test assertion
-        assert config.neuromodulator_tracking is True  # nosec: B101 - Test assertion
+        assert config.theta_0 == 0.62  # nosec: B101 - Test assertion
+        assert config.alpha == 7.5  # nosec: B101 - Test assertion
+        assert config.hierarchical_enabled is False  # nosec: B101 - Test assertion
+        assert config.precision_gap_enabled is False  # nosec: B101 - Test assertion
+        assert config.neuromodulator_tracking is False  # nosec: B101 - Test assertion
 
     def test_custom_values(self):
         """Test custom experiment config values."""
@@ -75,8 +75,8 @@ class TestAPGIExperimentConfigSchema:
 
     def test_theta_0_validation(self):
         """Test theta_0 range validation."""
-        APGIExperimentConfigSchema(theta_0=0.1)
-        APGIExperimentConfigSchema(theta_0=1.0)
+        APGIExperimentConfigSchema(theta_0=0.25)
+        APGIExperimentConfigSchema(theta_0=0.85)
         if PYDANTIC_AVAILABLE:
             with pytest.raises(Exception):
                 APGIExperimentConfigSchema(theta_0=0.05)
@@ -85,11 +85,11 @@ class TestAPGIExperimentConfigSchema:
 
     def test_alpha_validation(self):
         """Test alpha range validation."""
-        APGIExperimentConfigSchema(alpha=3.0)
-        APGIExperimentConfigSchema(alpha=8.0)
+        APGIExperimentConfigSchema(alpha=2.0)
+        APGIExperimentConfigSchema(alpha=7.5)
         if PYDANTIC_AVAILABLE:
             with pytest.raises(Exception):
-                APGIExperimentConfigSchema(alpha=2.0)
+                APGIExperimentConfigSchema(alpha=1.9)
             with pytest.raises(Exception):
                 APGIExperimentConfigSchema(alpha=9.0)
 
@@ -591,7 +591,7 @@ class TestConfigManagerEdgeCases:
             exp_config = config.get_experiment_config("test")
             assert exp_config.experiment_name == "test"  # nosec: B101 - Test assertion
             # Should use default tau_S instead of invalid 999
-            assert exp_config.tau_S == 0.35  # nosec: B101 - Test assertion
+            assert exp_config.tau_S == 0.3  # nosec: B101 - Test assertion
 
     def test_get_with_none_value(self):
         """Test get with None value in cache."""

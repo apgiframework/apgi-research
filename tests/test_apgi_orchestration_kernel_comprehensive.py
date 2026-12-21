@@ -130,10 +130,10 @@ class TestExperimentRunConfig:
         """Test default configuration initialization."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="test_experiment",
@@ -149,8 +149,8 @@ class TestExperimentRunConfig:
         assert config.operator_name == "Test Operator"  # nosec: B101 - Test assertion
         assert config.apgi_config == mock_apgi_config  # nosec: B101 - Test assertion
         assert config.timeout_seconds == 600  # nosec: B101 - Test assertion
-        assert config.enable_hierarchical is True  # nosec: B101 - Test assertion
-        assert config.enable_precision_gap is True  # nosec: B101 - Test assertion
+        assert config.enable_hierarchical is False  # nosec: B101 - Test assertion
+        assert config.enable_precision_gap is False  # nosec: B101 - Test assertion
         assert config.security_level == "standard"  # nosec: B101 - Test assertion
         assert config.trial_callback is None  # nosec: B101 - Test assertion
         assert config.completion_callback is None  # nosec: B101 - Test assertion
@@ -158,10 +158,10 @@ class TestExperimentRunConfig:
     def test_custom_initialization(self):
         """Test custom configuration initialization."""
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         # Mock callbacks
         trial_callback = Mock()
@@ -217,10 +217,10 @@ class TestAPGIOrchestrationKernel:
         """Test creating a run context."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="test_experiment",
@@ -258,10 +258,10 @@ class TestAPGIOrchestrationKernel:
     def test_create_run_context_with_callbacks(self):
         """Test creating run context with callbacks."""
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         trial_callback = Mock()
         completion_callback = Mock()
@@ -289,10 +289,10 @@ class TestAPGIOrchestrationKernel:
         """Test successful trial processing."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="test_experiment",
@@ -309,7 +309,7 @@ class TestAPGIOrchestrationKernel:
 
         # Mock APGI integration
         mock_apgi = Mock()
-        mock_apgi.compute_ignition_probability.return_value = 0.75
+        mock_apgi.process_trial.return_value = {"B_prop": 0.75}
         run_context["apgi"] = mock_apgi
 
         trial_data = {"error": 0.1, "precision": 0.9, "accuracy": 0.85}
@@ -341,10 +341,10 @@ class TestAPGIOrchestrationKernel:
         """Test trial processing with timeout."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="timeout_test",
@@ -370,10 +370,10 @@ class TestAPGIOrchestrationKernel:
         """Test trial processing with transformation error."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="transform_error_test",
@@ -399,10 +399,10 @@ class TestAPGIOrchestrationKernel:
         """Test trial processing with APGI computation error."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="apgi_error_test",
@@ -418,7 +418,7 @@ class TestAPGIOrchestrationKernel:
 
         # Mock APGI integration to raise exception
         mock_apgi = Mock()
-        mock_apgi.compute_ignition_probability.side_effect = Exception("APGI failed")
+        mock_apgi.process_trial.side_effect = Exception("APGI failed")
         run_context["apgi"] = mock_apgi
 
         trial_data = {"test": "data"}
@@ -431,10 +431,10 @@ class TestAPGIOrchestrationKernel:
         """Test trial processing with trial callback."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         # Mock callback
         trial_callback = Mock()
@@ -453,7 +453,7 @@ class TestAPGIOrchestrationKernel:
 
         # Mock APGI integration
         mock_apgi = Mock()
-        mock_apgi.compute_ignition_probability.return_value = 0.75
+        mock_apgi.process_trial.return_value = {"B_prop": 0.75}
         run_context["apgi"] = mock_apgi
 
         trial_data = {"test": "data"}
@@ -471,10 +471,10 @@ class TestAPGIOrchestrationKernel:
         """Test successful run finalization."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="finalize_test",
@@ -546,10 +546,10 @@ class TestAPGIOrchestrationKernel:
         """Test run finalization with completion callback."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         # Mock completion callback
         completion_callback = Mock()
@@ -584,10 +584,10 @@ class TestAPGIOrchestrationKernel:
         """Test getting status of active run."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="status_test",
@@ -611,10 +611,10 @@ class TestAPGIOrchestrationKernel:
         """Test getting status of completed run."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="completed_status_test",
@@ -652,10 +652,10 @@ class TestAPGIOrchestrationKernel:
         """Test getting kernel metrics."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="metrics_test",
@@ -760,10 +760,10 @@ class TestKernelIntegration:
         """Test a complete experiment workflow."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="integration_test",
@@ -782,7 +782,7 @@ class TestKernelIntegration:
 
         # Mock APGI integration
         mock_apgi = Mock()
-        mock_apgi.compute_ignition_probability.return_value = 0.75
+        mock_apgi.process_trial.return_value = {"B_prop": 0.75}
         mock_apgi.finalize.return_value = {
             "summary": "integration_test_summary",
             "score": 0.85,
@@ -822,10 +822,10 @@ class TestKernelIntegration:
         """Test error handling and recovery mechanisms."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="error_test",
@@ -847,7 +847,7 @@ class TestKernelIntegration:
 
         # Mock APGI integration
         mock_apgi = Mock()
-        mock_apgi.compute_ignition_probability.return_value = 0.75
+        mock_apgi.process_trial.return_value = {"B_prop": 0.75}
         run_context["apgi"] = mock_apgi
 
         trial_data = {"error": 0.1, "precision": 0.9}
@@ -856,8 +856,11 @@ class TestKernelIntegration:
         with pytest.raises(Exception):
             self.kernel.process_trial(run_context, trial_data, transformer)
 
-        # Fix the transformer
+        # Fix the transformer with valid typed observations.
         transformer.transform_trial.side_effect = None
+        transformer.transform_trial.return_value = trial_data
+        transformer.extract_prediction_error.return_value = 0.1
+        transformer.extract_precision.return_value = 0.9
 
         # Subsequent trials should succeed
         metrics1 = self.kernel.process_trial(run_context, trial_data, transformer)
@@ -872,10 +875,10 @@ class TestKernelIntegration:
         """Test handling multiple concurrent runs."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         # Create multiple run configurations
         configs = []
@@ -900,7 +903,7 @@ class TestKernelIntegration:
         for i, run_context in enumerate(run_contexts):
             # Mock APGI integration
             mock_apgi = Mock()
-            mock_apgi.compute_ignition_probability.return_value = 0.75
+            mock_apgi.process_trial.return_value = {"B_prop": 0.75}
             run_context["apgi"] = mock_apgi
 
             trial_data = {"error": 0.1, "precision": 0.9}
@@ -931,10 +934,10 @@ class TestKernelIntegration:
         """Test performance with large number of trials."""
         # Mock APGI config
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.2
         mock_apgi_config.theta_0 = 0.3
-        mock_apgi_config.alpha = 0.4
+        mock_apgi_config.alpha = 7.5
 
         config = ExperimentRunConfig(
             experiment_name="performance_test",
@@ -949,7 +952,7 @@ class TestKernelIntegration:
         # Mock transformer and APGI
         transformer = MockTrialTransformer()
         mock_apgi = Mock()
-        mock_apgi.compute_ignition_probability.return_value = 0.75
+        mock_apgi.process_trial.return_value = {"B_prop": 0.75}
         run_context["apgi"] = mock_apgi
 
         # Process many trials

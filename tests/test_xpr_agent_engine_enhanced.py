@@ -29,7 +29,7 @@ class TestSkillResult(unittest.TestCase):
         )
         self.assertTrue(result.success)
         self.assertEqual(result.skill_type, "test")
-        self.assertEqual(result.result, 20)
+        self.assertEqual(result.result, "test_result")
         self.assertEqual(result.execution_time, 1.5)
         self.assertEqual(result.confidence, 0.8)
         self.assertEqual(result.metadata, {"key": "value"})
@@ -305,7 +305,7 @@ class TestXPRAgentEngine(unittest.TestCase):
         result = engine.execute_skill("confident")
 
         self.assertTrue(result.success)
-        self.assertGreaterEqual(0, result.confidence)
+        self.assertGreaterEqual(result.confidence, 0)
         self.assertLessEqual(result.confidence, 1)
 
     def test_skill_result_metadata_preservation(self):

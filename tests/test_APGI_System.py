@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 """
-Focused tests for APGI_System module based on actual implementation.
+Historical helper regression tests plus simulator smoke checks.
+Canonical scientific contracts are in test_ssot_v12.py and test_ssot_vectors.py.
 """
 
 import os
@@ -19,18 +20,18 @@ from APGI_System import (
     APGIParameters,
     APGIStateLibrary,
     CompleteAPGIVisualizer,
-    CoreIgnitionSystem,
     DerivedQuantities,
-    DynamicalSystemEquations,
     EnhancedSurpriseIgnitionSystem,
-    FoundationalEquations,
     MeasurementEquations,
     NeuromodulatorSystem,
     PsychologicalState,
-    RunningStatistics,
     StateCategory,
     verify_all_equations,
 )
+from APGI_System import LegacyCoreIgnitionSystem as CoreIgnitionSystem
+from APGI_System import LegacyDynamicalSystemEquations as DynamicalSystemEquations
+from APGI_System import LegacyFoundationalEquations as FoundationalEquations
+from APGI_System import LegacyRunningStatistics as RunningStatistics
 
 # Import matplotlib backend management for testing
 from utils.matplotlib_backend import non_interactive_backend

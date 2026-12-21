@@ -15,11 +15,11 @@ import pytest
 
 # Import APGI modules
 from apgi_integration import (
-    APGIIntegration,
+    LegacyAPGIIntegration as APGIIntegration,
     APGIParameters,
-    CoreEquations,
-    DynamicalSystem,
-    RunningStatistics,
+    LegacyCoreEquations as CoreEquations,
+    LegacyDynamicalSystem as DynamicalSystem,
+    LegacyRunningStatistics as RunningStatistics,
 )
 from progress_tracking import ProgressTracker, TrialResult
 from utils.git_operations import GitRollbackManager
@@ -811,7 +811,7 @@ class TestPerformanceMonitoring:
         # Add recent operations (significantly slower)
         for i in range(10):
             metrics = monitor.start_operation(f"recent_{i}")
-            time.sleep(0.1)  # 100ms - much slower than 5ms
+            time.sleep(0.2)  # 200ms, large enough for a stable regression signal
             monitor.end_operation(metrics, success=True)
 
         # Use windows that match our data: 15 baselines and 10 recents

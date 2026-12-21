@@ -50,6 +50,45 @@
       "sources": [
         "item_bank/reliability_targets.json"
       ]
+    },
+    {
+      "id": "CLM-006",
+      "statement": "Default integration, simulator and template use one local SSOT 1.2 execution kernel.",
+      "epistemic_status": "implementation_fact",
+      "scope": "Local component behavior; upstream reference qualification is pending.",
+      "sources": [
+        "utils/apgi_kernel.py",
+        "tests/test_ssot_v12.py"
+      ]
+    },
+    {
+      "id": "CLM-007",
+      "statement": "Local numerical fixtures are evaluated independently using 60-digit Decimal arithmetic.",
+      "epistemic_status": "implementation_fact",
+      "scope": "Local regression fixtures, not the authoritative apgi-lean release bundle.",
+      "sources": [
+        "scripts/generate_ssot_vectors.py",
+        "tests/test_ssot_vectors.py"
+      ]
+    },
+    {
+      "id": "CLM-008",
+      "statement": "Synthetic workflow tests exercise consent, storage, analysis and local deletion.",
+      "epistemic_status": "simulation_only",
+      "scope": "No participant enrollment, clinical validity, external database or backup verification.",
+      "sources": [
+        "utils/apgi_synthetic_workflow.py",
+        "tests/test_ssot_workflows.py"
+      ]
+    },
+    {
+      "id": "CLM-009",
+      "statement": "The local implementation is not release qualified and remains exploratory.",
+      "epistemic_status": "implementation_fact",
+      "sources": [
+        "scripts/ssot_conformance.py",
+        "utils/apgi_deviation.py"
+      ]
     }
   ]
 }

@@ -1,5 +1,5 @@
 """
-Comprehensive tests for apgi_implementation_template.py - APGI Implementation.
+Historical template regression checks. Canonical core is tested separately in test_ssot_v12.py.
 """
 
 import numpy as np
@@ -7,7 +7,6 @@ import pytest
 
 from apgi_implementation_template import (
     CONFIG,
-    APGIModel,
     GenerativeModel,
     HierarchicalLevel,
     HierarchicalProcessor,
@@ -15,9 +14,6 @@ from apgi_implementation_template import (
     clip,
     compute_information_value,
     compute_precision,
-    compute_signal,
-    effective_interoceptive_precision,
-    enforce_stability,
     ignite,
     ignition_probability,
     map_to_hep_amplitude,
@@ -25,6 +21,12 @@ from apgi_implementation_template import (
     map_to_reaction_time,
     update_threshold,
 )
+from apgi_implementation_template import LegacyAPGIModel as APGIModel
+from apgi_implementation_template import legacy_compute_signal as compute_signal
+from apgi_implementation_template import (
+    legacy_effective_interoceptive_precision as effective_interoceptive_precision,
+)
+from apgi_implementation_template import legacy_enforce_stability as enforce_stability
 
 
 class TestConfig:

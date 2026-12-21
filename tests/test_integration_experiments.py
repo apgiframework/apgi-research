@@ -501,7 +501,7 @@ class TestStatePersistenceIntegration:
 
     def test_state_accumulation(self) -> None:
         """Test state accumulation across multiple operations."""
-        from APGI_System import RunningStatistics
+        from APGI_System import LegacyRunningStatistics as RunningStatistics
 
         stats = RunningStatistics()
 
@@ -559,8 +559,8 @@ class TestEndToEndSimulation:
         """Test full dynamical system simulation end-to-end."""
         from APGI_System import (
             APGIParameters,
-            CoreIgnitionSystem,
-            DynamicalSystemEquations,
+            LegacyCoreIgnitionSystem as CoreIgnitionSystem,
+            LegacyDynamicalSystemEquations as DynamicalSystemEquations,
         )
 
         # Initialize parameters
@@ -649,7 +649,7 @@ class TestEndToEndSimulation:
     @pytest.mark.slow
     def test_parameter_sweep_simulation(self) -> None:
         """Test parameter sweep across multiple configurations."""
-        from APGI_System import CoreIgnitionSystem
+        from APGI_System import LegacyCoreIgnitionSystem as CoreIgnitionSystem
 
         beta_values = [0.5, 1.0, 1.5, 2.0, 2.5]
         results = {}

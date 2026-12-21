@@ -117,7 +117,10 @@ class TestAuthorizationEnforcement:
             return "success"
 
         # Without proper operator setup, should raise AuthorizationError
-        with patch.dict(os.environ, {"APGI_OPERATOR_ROLE": "guest"}):
+        with patch.dict(
+            os.environ,
+            {"APGI_OPERATOR_ROLE": "guest", "APGI_AUDIT_KEY": "0" * 64},
+        ):
             with pytest.raises(AuthorizationError):
                 protected_function()
 

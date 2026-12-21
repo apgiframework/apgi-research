@@ -58,7 +58,7 @@ class TestConfigManagerUtilityFunctions:
 
         # Create temporary YAML file
         with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
-            f.write("test_key: test_value\nnumber_key: 42")
+            f.write('{"test_key": "test_value", "number_key": 42}')
             temp_path = Path(f.name)
 
         try:
@@ -214,7 +214,7 @@ class TestConfigManagerMissingCoverage:
 
         # Create a temporary YAML-like file
         with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
-            f.write("test_key: test_value\nnumber_key: 42")
+            f.write('{"test_key": "test_value", "number_key": 42}')
             temp_path = Path(f.name)
 
         try:

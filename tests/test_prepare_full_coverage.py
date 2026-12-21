@@ -1177,20 +1177,19 @@ class TestMultiprocessingPool:
 
     @patch("prepare.Pool")
     @patch("prepare.Path.exists")
-    @patch("os.makedirs")
     def test_download_data_pool_cleanup(
-        self, mock_makedirs: MagicMock, mock_exists: MagicMock, mock_pool: MagicMock
+        self, mock_exists: MagicMock, mock_pool: MagicMock, temp_cache_dir: Path
     ) -> None:
-        """Test that Pool is properly cleaned up."""
-        mock_exists.return_value = True  # All files exist
-        mock_makedirs.return_value = None
+        """Existing shards avoid creating a pool or touching the default cache."""
+        mock_exists.return_value = True
 
         from prepare import download_data
 
-        with patch("builtins.print"):
+        with patch("prepare.DATA_DIR", temp_cache_dir), patch("builtins.print"):
             download_data(3, 8)
 
-        # Pool should be used as context manager
+        mock_pool.assert_not_called()
+
 
 
 if __name__ == "__main__":

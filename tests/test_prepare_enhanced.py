@@ -587,7 +587,7 @@ class TestEdgeCases:
     def test_insufficient_disk_space(self, tmp_path):
         """A full disk surfaces as an OSError rather than being swallowed."""
         with patch.object(
-            prepare.os, "makedirs", side_effect=OSError("No space left on device")
+            Path, "mkdir", side_effect=OSError("No space left on device")
         ):
             with pytest.raises(OSError, match="No space left"):
                 train_tokenizer(

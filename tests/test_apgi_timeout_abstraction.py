@@ -117,7 +117,7 @@ class TestSignalBasedTimeout:
     def test_start_timeout_windows(self):
         """Test starting timeout on Windows (should log warning)."""
         with patch("sys.platform", "win32"):
-            with patch("apgi_timeout_abstraction.get_logger") as mock_get_logger:
+            with patch("utils.apgi_timeout_abstraction.get_logger") as mock_get_logger:
                 mock_logger = Mock()
                 mock_get_logger.return_value = mock_logger
 

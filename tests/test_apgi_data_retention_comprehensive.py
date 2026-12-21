@@ -11,7 +11,7 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -352,12 +352,15 @@ class TestDeletionExecutor:
         """Test successful config data deletion."""
         # Create temporary config file
         temp_dir = tempfile.mkdtemp()
-        config_file = Path(temp_dir) / "test_config.json"
+        config_dir = Path(temp_dir) / ".apgi" / "configs"
+        config_dir.mkdir(parents=True)
+        config_file = config_dir / "test_config.json"
         config_file.write_text('{"key": "value"}')
 
-        result = self.executor.delete_config_data(
-            subject_id="test_subject", config_id="test_config"
-        )
+        with patch("utils.apgi_data_retention.Path.home", return_value=Path(temp_dir)):
+            result = self.executor.delete_config_data(
+                subject_id="test_subject", config_id="test_config"
+            )
 
         assert result is True  # nosec: B101 - Test assertion
         assert not config_file.exists()  # nosec: B101 - Test assertion

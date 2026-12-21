@@ -106,7 +106,7 @@ class TestPerformanceBenchmarks:
         self, performance_monitor: Callable[..., Any]
     ) -> None:
         """Benchmark signal_dynamics function performance."""
-        from APGI_System import DynamicalSystemEquations
+        from APGI_System import LegacyDynamicalSystemEquations as DynamicalSystemEquations
 
         with performance_monitor(threshold_ms=2000, track_memory=False) as metrics:
             for _ in range(10000):
@@ -135,7 +135,7 @@ class TestMemoryUsage:
     @pytest.mark.performance
     def test_memory_stability(self) -> None:
         """Test that memory usage remains stable over multiple operations."""
-        from APGI_System import RunningStatistics
+        from APGI_System import LegacyRunningStatistics as RunningStatistics
 
         # Initial memory snapshot
         gc.collect()
@@ -214,7 +214,7 @@ class TestStressTests:
     @pytest.mark.stress
     def test_high_frequency_updates(self) -> None:
         """Test system behavior under high-frequency update load."""
-        from APGI_System import RunningStatistics
+        from APGI_System import LegacyRunningStatistics as RunningStatistics
 
         stats = RunningStatistics()
         start_time = time.time()
@@ -239,8 +239,8 @@ class TestStressTests:
         """Test full simulation under load."""
         from APGI_System import (
             APGIParameters,
-            CoreIgnitionSystem,
-            DynamicalSystemEquations,
+            LegacyCoreIgnitionSystem as CoreIgnitionSystem,
+            LegacyDynamicalSystemEquations as DynamicalSystemEquations,
         )
 
         params = APGIParameters()
@@ -300,7 +300,7 @@ class TestStressTests:
         """Test running multiple concurrent simulations."""
         import threading
 
-        from APGI_System import APGIParameters, CoreIgnitionSystem
+        from APGI_System import APGIParameters, LegacyCoreIgnitionSystem as CoreIgnitionSystem
 
         results = []
         errors = []
@@ -352,7 +352,7 @@ class TestScalability:
         self, n_trials: int, performance_monitor: Callable[..., Any]
     ) -> None:
         """Test scalability with increasing number of trials."""
-        from APGI_System import RunningStatistics
+        from APGI_System import LegacyRunningStatistics as RunningStatistics
 
         with performance_monitor() as metrics:
             stats = RunningStatistics()
@@ -426,7 +426,10 @@ class TestResourceLeaks:
 
     def test_memory_leak_object_creation(self) -> None:
         """Test for memory leaks in object creation."""
-        from APGI_System import APGIParameters, RunningStatistics
+        from APGI_System import (
+            APGIParameters,
+            LegacyRunningStatistics as RunningStatistics,
+        )
 
         gc.collect()
         tracemalloc.start()

@@ -496,7 +496,7 @@ class HierarchicalProcessor:
 # =============================================================================
 
 
-class APGIModel:
+class LegacyAPGIModel:
     """
     Full APGI dynamical system integrating all components.
 
@@ -579,10 +579,12 @@ class APGIModel:
         # 4. Compute precision
         pi_e = compute_precision(self.stats_e.var)
         pi_i = compute_precision(self.stats_i.var)
-        pi_i_eff = effective_interoceptive_precision(pi_i, self.beta, self.M, self.M_0)
+        pi_i_eff = legacy_effective_interoceptive_precision(
+            pi_i, self.beta, self.M, self.M_0
+        )
 
         # 5. Compute signal S (accumulated surprise)
-        self.S = compute_signal(z_e, z_i, pi_e, pi_i_eff)
+        self.S = legacy_compute_signal(z_e, z_i, pi_e, pi_i_eff)
 
         # 6. Hierarchical 5-level processing
         self.hierarchical.process_all_levels(
@@ -620,7 +622,7 @@ class APGIModel:
             "Pi_e": pi_e,
             "Pi_i": pi_i,
         }
-        state = enforce_stability(state)
+        state = legacy_enforce_stability(state)
         self.S = state["S"]
         self.theta = state["theta"]
 
@@ -717,41 +719,94 @@ class APGIModel:
 # EXAMPLE USAGE
 # =============================================================================
 
+
+# Explicit historical function bindings used only by LegacyAPGIModel.
+legacy_compute_signal = compute_signal
+legacy_effective_interoceptive_precision = effective_interoceptive_precision
+legacy_enforce_stability = enforce_stability
+
+
+def compute_signal(z_e, z_i, pi_e, pi_i_eff):
+    from utils.apgi_kernel import drive
+
+    return drive(z_e, z_i, pi_e, pi_i_eff)
+
+
+def effective_interoceptive_precision(pi_i, beta, M, M0=0.0):
+    from APGI_System import CoreIgnitionSystem
+
+    return CoreIgnitionSystem.effective_interoceptive_precision(pi_i, M, M0, beta)
+
+
+def enforce_stability(state):
+    from utils.apgi_kernel import finite
+
+    result = dict(state)
+    for key in ("S", "theta", "Pi_e", "Pi_i"):
+        result[key] = finite(result[key], key)
+    result["theta"] = max(0.0, result["theta"])
+    for key in ("Pi_e", "Pi_i"):
+        result[key] = min(10.0, max(0.1, result[key]))
+    return result
+
+
+class APGIModel:
+    """SSOT 1.2 core; hierarchy/proxy experiments are LegacyAPGIModel only."""
+
+    def __init__(self, config=None, *, seed=None):
+        from utils.apgi_kernel import CoreConfig, CoreKernel
+
+        if config is None:
+            cfg = CoreConfig.op_v12(eta_pred_e=0.05)
+        elif isinstance(config, CoreConfig) or (
+            type(config).__name__ == "CoreConfig"
+            and type(config).__module__ == CoreConfig.__module__
+            and hasattr(config, "eta_theta")
+            and hasattr(config, "gamma_sig")
+        ):
+            # Accept canonical configs created before a module reload. The
+            # dataclass contract is stable even when class identity is not.
+            cfg = config
+        else:
+            cfg = CoreConfig(
+                dt=config.get("dt", 0.01),
+                tau_S=config.get("tau_S", 0.3),
+                tau_theta=config.get("tau_theta", 20.0),
+                theta_0=config.get("theta0", 0.35),
+                gamma_sig=config.get("alpha", 7.5),
+                rho_retain=1 - config.get("rho", 0.7),
+                eta_pred_e=config.get("eta_pred_e", 0.05),
+                operating_point="explicit template design; not fitted",
+            )
+        self.kernel = CoreKernel(cfg, seed)
+        self.cfg = cfg
+        self.history = []
+
+    @property
+    def S(self):
+        return self.kernel.S
+
+    @property
+    def theta(self):
+        return self.kernel.theta
+
+    def step(self, x, observed_i=0.0):
+        result = self.kernel.step(x, observed_i)
+        self.history.append(result)
+        return result
+
+    def run(self, inputs):
+        return [self.step(x) for x in inputs]
+
+    def get_summary(self):
+        return self.kernel.summary()
+
+    def reset(self):
+        self.kernel.reset()
+        self.history.clear()
+
+
 if __name__ == "__main__":
-    # Create model
-    model = APGIModel()
+    from utils.apgi_core_cli import main
 
-    # Generate synthetic input (sinusoid + noise)
-    np.random.seed(42)
-    t = np.arange(1000) * 0.01
-    inputs = np.sin(t * 2 * np.pi) + np.random.randn(len(t)) * 0.1
-
-    # Run model
-    print("Running APGI model on synthetic data...")
-    results = model.run(inputs)
-
-    # Get summary
-    summary = model.get_summary()
-
-    print("\n" + "=" * 60)
-    print("APGI MODEL SUMMARY")
-    print("=" * 60)
-    print(f"Steps processed: {summary['num_steps']}")
-    print(f"Mean signal S: {summary['mean_S']:.3f}")
-    print(f"Max signal S: {summary['max_S']:.3f}")
-    print(f"Mean threshold θ: {summary['mean_theta']:.3f}")
-    print(f"Ignition rate: {summary['ignition_rate']:.2%}")
-    print("=" * 60)
-
-    # Show final step details
-    final = results[-1]
-    print("\nFinal step state:")
-    print(f"  Signal S: {final['S']:.3f}")
-    print(f"  Threshold θ: {final['theta']:.3f}")
-    print(f"  Ignition probability: {final['ignition_prob']:.3f}")
-    print(f"  Ignited: {final['ignited']}")
-    print(f"  P3b latency: {final['p3b_latency_ms']:.1f} ms")
-    print(f"  HEP amplitude: {final['hep_amplitude']:.3f}")
-    print(f"  Reaction time: {final['reaction_time_ms']:.1f} ms")
-    print(f"  Precision (extero): {final['Pi_e']:.3f}")
-    print(f"  Precision (intero): {final['Pi_i']:.3f}")
+    raise SystemExit(main())

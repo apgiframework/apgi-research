@@ -135,6 +135,19 @@ class ExperimentRunnerGUI(ctk.CTk):
         # Set main path to current research directory
         self.research_dir = Path(os.path.dirname(os.path.abspath(__file__)))
 
+        from utils.apgi_settings import DEFAULTS, load_settings
+
+        try:
+            self.settings = load_settings(self.research_dir / ".apgi_settings.json")
+        except (ValueError, OSError):
+            self.settings = dict(DEFAULTS)
+            logging.getLogger(__name__).warning(
+                "Invalid saved settings; using validated defaults"
+            )
+        logging.getLogger().setLevel(
+            logging.DEBUG if self.settings["debug_mode"] else logging.INFO
+        )
+
         # Create menu bar
         self._create_menu_bar()
 
@@ -184,6 +197,28 @@ class ExperimentRunnerGUI(ctk.CTk):
 
         # Check dependencies after UI is initialized so we can log to console
         self._check_dependencies()
+        self._schedule_autosave()
+
+    def _schedule_autosave(self):
+        if hasattr(self, "_autosave_job"):
+            self.after_cancel(self._autosave_job)
+
+        def autosave():
+            if self.experiment_results:
+                try:
+                    from utils.results_io import save_results
+
+                    save_results(
+                        self.research_dir / ".apgi_autosave.json",
+                        self.experiment_results,
+                    )
+                except (OSError, ValueError) as exc:
+                    self._log(f"Autosave failed: {exc}", "#e74c3c")
+            self._schedule_autosave()
+
+        self._autosave_job = self.after(
+            self.settings["autosave_interval"] * 1000, autosave
+        )
 
     def _check_dependencies(self) -> None:
         """Check for required dependencies on startup and show error if missing."""
@@ -1269,6 +1304,9 @@ class ExperimentRunnerGUI(ctk.CTk):
     def _run_auto_improve(self, name: str, script: str) -> None:
         """Phase 4: Launch the Steering Dashboard before execution."""
 
+        if not self.settings["agent_enabled"]:
+            self._log("Optimization is disabled in settings", "#f39c12")
+            return
         # -----------------------------------------------------------
         # Phase 2: configure_if_needed() — Pre-run constraints dialog
         # -----------------------------------------------------------
@@ -1298,7 +1336,7 @@ class ExperimentRunnerGUI(ctk.CTk):
             fields_frame, text="Max Iterations:", font=ctk.CTkFont(size=12)
         ).grid(row=0, column=0, sticky="w", pady=5)
         iter_entry = ctk.CTkEntry(fields_frame, width=120)
-        iter_entry.insert(0, "3")
+        iter_entry.insert(0, str(self.settings["max_iterations"]))
         iter_entry.grid(row=0, column=1, padx=10, pady=5)
 
         # Time Budget (seconds)
@@ -1332,7 +1370,7 @@ class ExperimentRunnerGUI(ctk.CTk):
         constraints_box = ctk.CTkTextbox(config_dialog, height=60, width=430)
         constraints_box.pack(padx=20, pady=5)
         constraints_box.insert(
-            "0.0", "Do not modify file structure. Keep bounds valid."
+            "0.0", "protect prepare_*.py; protect utils/apgi_kernel.py"
         )
 
         # Store config for use in the plan generation
@@ -1355,6 +1393,16 @@ class ExperimentRunnerGUI(ctk.CTk):
                 run_config["protected_files"] = protected_entry.get().strip()
             except Exception:
                 pass
+            run_config["additional_constraints"] = constraints_box.get(
+                "1.0", "end"
+            ).strip()
+            from utils.apgi_run_policy import RunPolicy
+
+            try:
+                RunPolicy.from_config(run_config)
+            except ValueError as exc:
+                messagebox.showerror("Invalid XPR configuration", str(exc))
+                return
             run_config["proceed"] = True
             # Store config for use in plan generation
             self.run_config = run_config
@@ -1469,8 +1517,13 @@ class ExperimentRunnerGUI(ctk.CTk):
                             .replace("run_", "")
                             .replace(".py", "")
                         )
+                        from utils.apgi_run_policy import RunPolicy
+
+                        agent.run_policy = RunPolicy.from_config(run_config)
                         agent.optimize_experiment(
-                            experiment_key, iterations=3, resume=False
+                            experiment_key,
+                            iterations=run_config["iterations"],
+                            resume=False,
                         )
                         self.after(
                             0,
@@ -1489,7 +1542,9 @@ class ExperimentRunnerGUI(ctk.CTk):
 
         # Generate plan using agent engine
         try:
-            plan_result = self.agent_engine.plan_experiment(name, {})
+            plan_result = self.agent_engine.plan_experiment(
+                name, {"run_policy": run_config}
+            )
             plan_str = (
                 str(plan_result.result)
                 if plan_result.success
@@ -1584,8 +1639,13 @@ class ExperimentRunnerGUI(ctk.CTk):
                         .replace("run_", "")
                         .replace(".py", "")
                     )
+                    from utils.apgi_run_policy import RunPolicy
+
+                    agent.run_policy = RunPolicy.from_config(run_config)
                     agent.optimize_experiment(
-                        experiment_key, iterations=3, resume=False
+                        experiment_key,
+                        iterations=run_config["iterations"],
+                        resume=False,
                     )
                     self.after(
                         0,
@@ -1772,6 +1832,9 @@ class ExperimentRunnerGUI(ctk.CTk):
 
     def _run_experiment(self, name: str, script: str) -> None:
         if name in self.running_experiments:
+            return
+        if len(self.running_experiments) >= self.settings["max_concurrent"]:
+            self._log("Concurrent experiment limit reached", "#f39c12")
             return
 
         self.running_experiments.add(name)
@@ -5119,6 +5182,8 @@ if __name__ == "__main__":
 
 **Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 **Research Directory:** {self.research_dir}
+**Scientific model:** APGI SSOT 1.2 core; synthetic exploratory runs
+**Qualification:** upstream registry, registered amendments and recovery evidence pending
 
 ## Executive Summary
 
@@ -6180,6 +6245,34 @@ Based on the current state of experiments and guardrails:
         btn_frame = ctk.CTkFrame(dialog, fg_color="transparent")
         btn_frame.pack(pady=20)
 
+        for key, value in self.settings.items():
+            widget = getattr(
+                self,
+                "_setting_" + {"autosave_interval": "autosave"}.get(key, key),
+                None,
+            )
+            if widget is None:
+                continue
+            if isinstance(value, bool):
+                widget.select() if value else widget.deselect()
+            elif key in ("max_concurrent", "temperature"):
+                widget.set(value)
+            else:
+                widget.delete(0, "end")
+                widget.insert(0, str(value))
+        for key in (
+            "temperature",
+            "live_charts",
+            "refresh_rate",
+            "auto_reload",
+            "apgi_enabled",
+            "apgi_strict",
+        ):
+            getattr(self, "_setting_" + key).configure(state="disabled")
+        ctk.CTkLabel(
+            dialog, text="Disabled controls are fixed or reserved in this release."
+        ).pack()
+
         def save_settings() -> None:
             settings = {
                 "max_concurrent": int(self._setting_max_concurrent.get()),
@@ -6194,11 +6287,19 @@ Based on the current state of experiments and guardrails:
                 "debug_mode": self._setting_debug_mode.get() == 1,
                 "auto_reload": self._setting_auto_reload.get() == 1,
             }
-            settings_path = self.research_dir / ".apgi_settings.json"
-            import json
+            from utils.apgi_settings import save_settings as persist_settings
 
-            with open(settings_path, "w") as f:
-                json.dump(settings, f, indent=2)
+            try:
+                self.settings = persist_settings(
+                    self.research_dir / ".apgi_settings.json", settings
+                )
+            except (OSError, ValueError) as exc:
+                messagebox.showerror("Invalid settings", str(exc))
+                return
+            logging.getLogger().setLevel(
+                logging.DEBUG if self.settings["debug_mode"] else logging.INFO
+            )
+            self._schedule_autosave()
             self._log("Settings saved successfully", "#27ae60")
             dialog.destroy()
 

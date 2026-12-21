@@ -324,7 +324,7 @@ class PrecisionExpectationState:
 # =============================================================================
 
 
-class UltimateAPGIRunner:
+class LegacyUltimateAPGIRunner:
     """Ultimate APGI runner implementing the internal APGI checklist."""
 
     def __init__(
@@ -338,7 +338,8 @@ class UltimateAPGIRunner:
         self.params = UltimateAPGIParameters()
 
         # Core dynamical system
-        from apgi_integration import APGIIntegration, DynamicalSystem
+        from apgi_integration import LegacyAPGIIntegration as APGIIntegration
+        from apgi_integration import LegacyDynamicalSystem as DynamicalSystem
 
         self.apgi = APGIIntegration(self.params)
         self.dynamics = DynamicalSystem(self.params)
@@ -505,3 +506,41 @@ __all__ = [
     "PrecisionExpectationState",
     "UltimateAPGIRunner",
 ]
+
+
+class UltimateAPGIRunner:
+    """Compatibility runner using only the canonical core by default."""
+
+    def __init__(
+        self,
+        experiment_name,
+        enable_hierarchical=False,
+        enable_precision_gap=False,
+        enable_neuromodulators=False,
+        *,
+        seed=None,
+    ):
+        from apgi_integration import APGIIntegration
+
+        if enable_hierarchical or enable_precision_gap or enable_neuromodulators:
+            raise ValueError(
+                "declare a supported CoreConfig extension instead of legacy overlays"
+            )
+        self.experiment_name = experiment_name
+        self.apgi = APGIIntegration(seed=seed)
+        self.dynamics = self.apgi.dynamics
+        self.trial_count = 0
+        self.apgi_metrics_history = []
+
+    def process_trial_ultimate(
+        self, observed, predicted, trial_type="neutral", rt_ms=None, confidence=None
+    ):
+        result = self.apgi.process_trial(observed, predicted, trial_type)
+        result["observed_rt_ms"] = rt_ms
+        result["observed_confidence"] = confidence
+        self.trial_count += 1
+        self.apgi_metrics_history.append(result)
+        return result
+
+    def finalize(self):
+        return self.apgi.finalize()

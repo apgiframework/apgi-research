@@ -68,6 +68,7 @@ class TrialMetrics:
 
     # Experiment-specific metrics
     experiment_metrics: Dict[str, Any] = field(default_factory=dict)
+    apgi_state: Dict[str, Any] = field(default_factory=dict)
 
     # Metadata
     operator_id: str = ""
@@ -83,9 +84,10 @@ class ExperimentRunConfig:
     operator_name: str
     apgi_config: APGIExperimentConfigSchema
     timeout_seconds: int = 600
-    enable_hierarchical: bool = True
-    enable_precision_gap: bool = True
+    enable_hierarchical: bool = False
+    enable_precision_gap: bool = False
     security_level: str = "standard"
+    random_seed: Optional[int] = None
 
     # Optional callbacks
     trial_callback: Optional[Callable[[Dict[str, Any]], None]] = None
@@ -119,6 +121,15 @@ class APGIOrchestrationKernel:
         config: ExperimentRunConfig,
     ) -> Dict[str, Any]:
         """Create a new experiment run context."""
+        if config.enable_hierarchical or config.enable_precision_gap:
+            raise ValueError("unsupported legacy overlay in canonical orchestration")
+        if any(
+            getattr(config.apgi_config, name, False) is True
+            for name in ("hierarchical_enabled", "precision_gap_enabled")
+        ):
+            raise ValueError(
+                "legacy configuration overlays are not canonical core modules"
+            )
         run_id = str(uuid.uuid4())
 
         # Create security context
@@ -141,7 +152,8 @@ class APGIOrchestrationKernel:
                 beta=config.apgi_config.beta,
                 theta_0=config.apgi_config.theta_0,
                 alpha=config.apgi_config.alpha,
-            )
+            ),
+            seed=config.random_seed,
         )
 
         run_context = {
@@ -200,6 +212,8 @@ class APGIOrchestrationKernel:
         # Transform trial data
         try:
             transformed_data = trial_transformer.transform_trial(trial_data)
+            if not isinstance(transformed_data, dict):
+                raise ValueError("trial transformer must return a mapping")
             prediction_error = trial_transformer.extract_prediction_error(
                 transformed_data
             )
@@ -212,11 +226,10 @@ class APGIOrchestrationKernel:
 
         # Process through APGI
         try:
-            ignition_prob = apgi.compute_ignition_probability(
-                prediction_error=prediction_error,
-                precision=precision,
-                somatic_marker=0.0,
+            state = apgi.process_trial(
+                observed=prediction_error, predicted=0.0, precision_ext=precision
             )
+            ignition_prob = state["B_prop"]
         except Exception as e:
             raise APGIRuntimeError(
                 f"APGI processing failed: {e}",
@@ -232,6 +245,7 @@ class APGIOrchestrationKernel:
             operator_id=config.operator_id,
             experiment_name=config.experiment_name,
             experiment_metrics=transformed_data,
+            apgi_state=state,
         )
 
         # Store metrics

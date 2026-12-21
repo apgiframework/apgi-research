@@ -105,8 +105,8 @@ class TestExperimentRunConfig:
         assert config.operator_name == "Test Operator"  # nosec: B101 - Test assertion
         assert config.apgi_config == mock_config  # nosec: B101 - Test assertion
         assert config.timeout_seconds == 600  # nosec: B101 - Test assertion
-        assert config.enable_hierarchical is True  # nosec: B101 - Test assertion
-        assert config.enable_precision_gap is True  # nosec: B101 - Test assertion
+        assert config.enable_hierarchical is False  # nosec: B101 - Test assertion
+        assert config.enable_precision_gap is False  # nosec: B101 - Test assertion
         assert config.security_level == "standard"  # nosec: B101 - Test assertion
         assert config.trial_callback is None  # nosec: B101 - Test assertion
         assert config.completion_callback is None  # nosec: B101 - Test assertion
@@ -169,10 +169,10 @@ class TestAPGIOrchestrationKernel:
     def run_config(self):
         """Create run configuration."""
         mock_apgi_config = Mock()
-        mock_apgi_config.tau_S = 0.1
+        mock_apgi_config.tau_S = 0.3
         mock_apgi_config.beta = 0.5
-        mock_apgi_config.theta_0 = 1.0
-        mock_apgi_config.alpha = 0.3
+        mock_apgi_config.theta_0 = 0.62
+        mock_apgi_config.alpha = 7.5
 
         return ExperimentRunConfig(
             experiment_name="test_experiment",
@@ -223,14 +223,14 @@ class TestAPGIOrchestrationKernel:
         transformer = ConcreteTrialTransformer()
 
         # Mock APGI response
-        kernel.active_runs[run_context["run_id"]][
-            "apgi"
-        ].compute_ignition_probability.return_value = 0.75
+        kernel.active_runs[run_context["run_id"]]["apgi"].process_trial.return_value = {
+            "B_prop": 0.75
+        }
 
         result = kernel.process_trial(run_context, trial_data, transformer)
 
         assert isinstance(result, TrialMetrics)  # nosec: B101 - Test assertion
-        assert result.trial_number == 0  # nosec: B101 - Test assertion
+        assert result.trial_number == 1  # nosec: B101 - Test assertion
         assert result.prediction_error == 0.5  # nosec: B101 - Test assertion
         assert result.precision == 2.0  # nosec: B101 - Test assertion
         assert result.ignition_probability == 0.75  # nosec: B101 - Test assertion
@@ -248,9 +248,9 @@ class TestAPGIOrchestrationKernel:
         trial_data = {"error": 0.5, "precision": 2.0}
         transformer = ConcreteTrialTransformer()
 
-        kernel.active_runs[run_context["run_id"]][
-            "apgi"
-        ].compute_ignition_probability.return_value = 0.75
+        kernel.active_runs[run_context["run_id"]]["apgi"].process_trial.return_value = {
+            "B_prop": 0.75
+        }
 
         kernel.process_trial(run_context, trial_data, transformer)
 
@@ -265,9 +265,9 @@ class TestAPGIOrchestrationKernel:
         trial_data = {"error": 0.5, "precision": 2.0}
         transformer = ConcreteTrialTransformer()
 
-        kernel.active_runs[run_context["run_id"]][
-            "apgi"
-        ].compute_ignition_probability.return_value = 0.75
+        kernel.active_runs[run_context["run_id"]]["apgi"].process_trial.return_value = {
+            "B_prop": 0.75
+        }
 
         # Should not raise
         result = kernel.process_trial(run_context, trial_data, transformer)
@@ -315,9 +315,9 @@ class TestAPGIOrchestrationKernel:
         transformer = ConcreteTrialTransformer()
 
         # Mock APGI to raise exception
-        kernel.active_runs[run_context["run_id"]][
-            "apgi"
-        ].compute_ignition_probability.side_effect = Exception("APGI error")
+        kernel.active_runs[run_context["run_id"]]["apgi"].process_trial.side_effect = (
+            Exception("APGI error")
+        )
 
         from utils.apgi_errors import APGIRuntimeError
 

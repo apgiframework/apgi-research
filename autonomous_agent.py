@@ -1200,6 +1200,15 @@ class AutonomousAgent:
         self, run_file: str, modifications: Dict[str, Any]
     ) -> None:
         """Apply parameter modifications to run file with validation."""
+        from utils.apgi_run_policy import RunPolicy
+
+        policy = getattr(self, "run_policy", RunPolicy())
+        policy.authorize(
+            self.repo_path,
+            run_file,
+            modifications,
+            getattr(self, "proposal_confidence", None),
+        )
         # Parameter validation whitelist - only allow known safe parameters
         ALLOWED_PARAMETERS = {
             # Numeric parameters
@@ -1465,7 +1474,16 @@ class AutonomousAgent:
                     f"[APGI AGENT] Resuming from iteration {start_iteration + 1}"
                 )
 
-        for iteration in range(start_iteration, iterations):
+        from utils.apgi_run_policy import RunPolicy
+
+        policy = getattr(self, "run_policy", RunPolicy(iterations=iterations))
+        if policy.mode == "confirmatory":
+            raise PermissionError("confirmatory analyses cannot be optimized")
+        deadline = time.monotonic() + policy.time_budget
+        for iteration in range(start_iteration, min(iterations, policy.iterations)):
+            if time.monotonic() >= deadline:
+                logger.info("Optimization time budget reached")
+                break
             logger.info(f"[APGI AGENT] Iteration {iteration + 1}/{iterations}")
 
             # Get current parameters
@@ -1505,6 +1523,9 @@ class AutonomousAgent:
                         plan_data = json.loads(result_str)
                     else:
                         plan_data = {}
+                    self.proposal_confidence = plan_data.get(
+                        "confidence", plan_data.get("confidence_score")
+                    )
                     modifications = plan_data.get("modifications", {})
                 except Exception as e:
                     logger.warning(
@@ -1514,7 +1535,15 @@ class AutonomousAgent:
                     modifications = {}
 
             # Phase 3 Step 2: Execution Engine
-            result = self.run_experiment(experiment_name, modifications)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            result = self.run_experiment(
+                experiment_name,
+                modifications,
+                timeout_seconds=max(1, int(remaining)),
+                max_retries=0,
+            )
             results.append(result)
 
             delta = 0.0

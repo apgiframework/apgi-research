@@ -106,8 +106,8 @@ class StandardAPGIRunner:
         base_runner: Any,
         experiment_name: str,
         apgi_params: Optional[ExportedAPGIParams] = None,
-        enable_hierarchical: bool = True,
-        enable_precision_gap: bool = True,
+        enable_hierarchical: bool = False,
+        enable_precision_gap: bool = False,
         trial_callback: Optional[Callable] = None,
         timeout_seconds: int = 600,  # Default 10 minutes
     ):
@@ -122,6 +122,10 @@ class StandardAPGIRunner:
             enable_precision_gap: Enable Π vs Π̂ modeling
             trial_callback: Optional callback for trial data extraction
         """
+        if enable_hierarchical or enable_precision_gap:
+            raise ValueError(
+                "legacy hierarchy/precision-gap overlays are not qualified SSOT 1.2 extensions"
+            )
         self.base_runner = base_runner
         self.experiment_name = experiment_name
         self.enable_hierarchical = enable_hierarchical
@@ -534,6 +538,8 @@ class StandardAPGIRunner:
 
     def _get_hierarchical_summary(self) -> Dict[str, float]:
         """Get summary of hierarchical processing."""
+        if self.hierarchical_state is None:
+            return {}
         summary = {}
 
         for level in range(1, 6):

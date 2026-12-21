@@ -98,12 +98,17 @@ class XPRAgentEngine:
 
         try:
             result = self.skills[skill_name](*args, **kwargs)
+            metadata = None
+            if isinstance(result, dict) and "result" in result and "metadata" in result:
+                metadata = result["metadata"]
+                result = result["result"]
             return SkillResult(
                 success=True,
                 skill_type=skill_name,
                 result=result,
                 execution_time=0.1,
                 confidence=0.8,
+                metadata=metadata,
             )
         except Exception as e:
             return SkillResult(

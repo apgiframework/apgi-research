@@ -247,7 +247,7 @@ class TestErrorHandling:
         with (
             patch.object(prepare, "DATA_DIR", tmp_path / "data"),
             patch.object(
-                prepare.os, "makedirs", side_effect=OSError("No space left on device")
+                Path, "mkdir", side_effect=OSError("No space left on device")
             ),
         ):
             with pytest.raises(OSError, match="No space left"):

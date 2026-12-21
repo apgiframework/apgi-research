@@ -38,19 +38,31 @@ except ImportError:
 
 
 class APGIExperimentConfigSchema(BaseModel):
-    """Typed APGI experiment configuration with validation."""
+    """Core adapter configuration. beta is a legacy inactive weight, never beta_SM."""
 
-    version: str = "1.0.0"
+    version: str = "1.2.0"
     experiment_name: str = Field(default="unknown_experiment")
-    tau_S: float = Field(default=0.35, ge=0.2, le=0.5)
+    tau_S: float = Field(default=0.3, ge=0.2, le=0.5)
     beta: float = Field(default=1.5, ge=0.5, le=2.5)
-    theta_0: float = Field(default=0.5, ge=0.1, le=1.0)
-    alpha: float = Field(default=5.5, ge=3.0, le=8.0)
+    theta_0: float = Field(default=0.62, ge=0.25, le=0.85)
+    alpha: float = Field(default=7.5, ge=2.0, le=7.5)
 
     # Feature flags
-    hierarchical_enabled: bool = Field(default=True)
-    precision_gap_enabled: bool = Field(default=True)
-    neuromodulator_tracking: bool = Field(default=True)
+    hierarchical_enabled: bool = Field(default=False)
+    precision_gap_enabled: bool = Field(default=False)
+    neuromodulator_tracking: bool = Field(default=False)
+
+    @model_validator(mode="after")
+    def validate_core_scope(self):
+        if (
+            self.hierarchical_enabled
+            or self.precision_gap_enabled
+            or self.neuromodulator_tracking
+        ):
+            raise ValueError(
+                "declare supported CoreConfig inputs instead of legacy overlays"
+            )
+        return self
 
     @classmethod
     def from_legacy(cls, legacy_config: Dict[str, Any]) -> "APGIExperimentConfigSchema":
@@ -61,9 +73,9 @@ class APGIExperimentConfigSchema(BaseModel):
             beta=legacy_config.get("beta", 1.5),
             theta_0=legacy_config.get("theta_0", 0.5),
             alpha=legacy_config.get("alpha", 5.5),
-            hierarchical_enabled=legacy_config.get("hierarchical_enabled", True),
-            precision_gap_enabled=legacy_config.get("precision_gap_enabled", True),
-            neuromodulator_tracking=legacy_config.get("neuromodulator_tracking", True),
+            hierarchical_enabled=legacy_config.get("hierarchical_enabled", False),
+            precision_gap_enabled=legacy_config.get("precision_gap_enabled", False),
+            neuromodulator_tracking=legacy_config.get("neuromodulator_tracking", False),
         )
 
 
@@ -315,18 +327,42 @@ class ConfigManager:
 
         config_dict = {
             "experiment_name": experiment_name,
-            "tau_S": self.get(f"{prefix}tau_s", self.get("tau_s", 0.35)),
+            "tau_S": self.get(f"{prefix}tau_s", self.get("tau_s", 0.3)),
             "beta": self.get(f"{prefix}beta", self.get("beta", 1.5)),
-            "theta_0": self.get(f"{prefix}theta_0", self.get("theta_0", 0.5)),
-            "alpha": self.get(f"{prefix}alpha", self.get("alpha", 5.5)),
+            "theta_0": self.get(f"{prefix}theta_0", self.get("theta_0", 0.62)),
+            "alpha": self.get(f"{prefix}alpha", self.get("alpha", 7.5)),
             "hierarchical_enabled": self.get(
-                f"{prefix}hierarchical_enabled", self.get("hierarchical_enabled", True)
+                f"{prefix}hierarchical_enabled", self.get("hierarchical_enabled", False)
             ),
             "precision_gap_enabled": self.get(
                 f"{prefix}precision_gap_enabled",
-                self.get("precision_gap_enabled", True),
+                self.get("precision_gap_enabled", False),
+            ),
+            "neuromodulator_tracking": self.get(
+                f"{prefix}neuromodulator_tracking",
+                self.get("neuromodulator_tracking", False),
             ),
         }
+
+        # Retain allowed numeric values from historical config files while
+        # clearly disabling unsupported v1.1 overlay flags.
+        if any(
+            config_dict[name]
+            for name in (
+                "hierarchical_enabled",
+                "precision_gap_enabled",
+                "neuromodulator_tracking",
+            )
+        ):
+            import logging
+
+            logging.getLogger("apgi.config").warning(
+                "Ignoring unsupported legacy APGI overlay flags for %s",
+                experiment_name,
+            )
+            config_dict["hierarchical_enabled"] = False
+            config_dict["precision_gap_enabled"] = False
+            config_dict["neuromodulator_tracking"] = False
 
         try:
             return APGIExperimentConfigSchema(**config_dict)
@@ -436,7 +472,7 @@ CONFIG_MIGRATIONS = {
 
 # Configuration classes
 class APGIDynamicalParameters(BaseModel):
-    """Dynamical system parameters for APGI."""
+    """Legacy settings record; SSOT 1.2 scientific execution uses CoreConfig."""
 
     tau_s: float = Field(
         default=0.35, ge=0.1, le=2.0, description="Somatotopic time constant"

@@ -4,8 +4,8 @@ Comprehensive tests for apgi_metrics.py - enhanced APGI metrics module.
 
 from apgi_metrics import (
     APGIMetricsSummary,
-    EnhancedAPGIMetrics,
     IgnitionMetrics,
+    LegacyEnhancedAPGIMetrics,
     MetabolicMetrics,
     SurpriseMetrics,
 )
@@ -127,17 +127,17 @@ class TestAPGIMetricsSummary:
         }  # nosec: B101 - Test assertion
 
 
-class TestEnhancedAPGIMetrics:
-    """Tests for EnhancedAPGIMetrics class."""
+class TestLegacyEnhancedAPGIMetrics:
+    """Tests for LegacyEnhancedAPGIMetrics class."""
 
     def test_initialization(self):
-        """Test EnhancedAPGIMetrics initialization."""
-        metrics = EnhancedAPGIMetrics()
+        """Test LegacyEnhancedAPGIMetrics initialization."""
+        metrics = LegacyEnhancedAPGIMetrics()
         assert metrics.trial_data == []  # nosec: B101 - Test assertion
 
     def test_calculate_ignition_metrics_empty(self):
         """Test calculate_ignition_metrics with empty data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         result = metrics.calculate_ignition_metrics([])
         assert result.ignition_rate == 0.0  # nosec: B101 - Test assertion
         assert result.mean_ignition_time == 0.0  # nosec: B101 - Test assertion
@@ -148,7 +148,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_ignition_metrics_basic(self):
         """Test calculate_ignition_metrics with basic data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         result = metrics.calculate_ignition_metrics(reaction_times)
         assert result.ignition_rate >= 0.0  # nosec: B101 - Test assertion
@@ -161,7 +161,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_ignition_metrics_with_threshold(self):
         """Test calculate_ignition_metrics with custom threshold."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         result = metrics.calculate_ignition_metrics(reaction_times, threshold=0.7)
         assert result.ignition_threshold == 0.7  # nosec: B101 - Test assertion
@@ -175,7 +175,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_ignition_metrics_with_predicted_times(self):
         """Test calculate_ignition_metrics with predicted times."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         predicted_times = [0.55, 0.65, 0.75, 0.85, 0.95]
         result = metrics.calculate_ignition_metrics(
@@ -186,7 +186,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_ignition_metrics_volatility(self):
         """Test ignition volatility calculation."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         # High variability
         reaction_times = [0.1, 0.9, 0.2, 0.8, 0.3]
         result = metrics.calculate_ignition_metrics(reaction_times)
@@ -194,7 +194,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_ignition_metrics_cumulative_prob(self):
         """Test cumulative ignition probability calculation."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         result = metrics.calculate_ignition_metrics(reaction_times)
         assert result.cumulative_ignition_prob >= 0.0  # nosec: B101 - Test assertion
@@ -202,7 +202,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_surprise_metrics_empty(self):
         """Test calculate_surprise_metrics with empty data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         result = metrics.calculate_surprise_metrics([])
         assert result.mean_surprise == 0.0  # nosec: B101 - Test assertion
         assert result.surprise_variance == 0.0  # nosec: B101 - Test assertion
@@ -213,7 +213,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_surprise_metrics_basic(self):
         """Test calculate_surprise_metrics with basic data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         prediction_errors = [0.1, 0.2, 0.3, 0.4, 0.5]
         result = metrics.calculate_surprise_metrics(prediction_errors)
         assert result.mean_surprise == 0.3  # nosec: B101 - Test assertion
@@ -224,7 +224,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_surprise_metrics_with_expected(self):
         """Test calculate_surprise_metrics with expected errors."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         prediction_errors = [0.1, 0.2, 0.3, 0.4, 0.5]
         expected_errors = [0.15, 0.25, 0.35, 0.45, 0.55]
         result = metrics.calculate_surprise_metrics(
@@ -235,7 +235,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_surprise_metrics_entropy(self):
         """Test surprise entropy calculation."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         # Uniform distribution
         prediction_errors = [0.1, 0.2, 0.3, 0.4, 0.5]
         result = metrics.calculate_surprise_metrics(prediction_errors)
@@ -243,7 +243,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_metabolic_metrics_empty(self):
         """Test calculate_metabolic_metrics with empty data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         result = metrics.calculate_metabolic_metrics([])
         assert result.mean_metabolic_cost == 0.0  # nosec: B101 - Test assertion
         assert result.total_metabolic_cost == 0.0  # nosec: B101 - Test assertion
@@ -253,7 +253,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_metabolic_metrics_basic(self):
         """Test calculate_metabolic_metrics with basic data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         result = metrics.calculate_metabolic_metrics(reaction_times)
         assert result.mean_metabolic_cost > 0.0  # nosec: B101 - Test assertion
@@ -264,7 +264,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_metabolic_metrics_with_costs(self):
         """Test calculate_metabolic_metrics with provided costs."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         metabolic_costs = [1.0, 1.5, 2.0, 2.5, 3.0]
         result = metrics.calculate_metabolic_metrics(reaction_times, metabolic_costs)
@@ -273,7 +273,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_metabolic_metrics_with_time_budget(self):
         """Test calculate_metabolic_metrics with time budget."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         result = metrics.calculate_metabolic_metrics(reaction_times, time_budget=10.0)
         assert (
@@ -282,7 +282,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_metabolic_metrics_efficiency_no_budget(self):
         """Test metabolic efficiency without time budget."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         result = metrics.calculate_metabolic_metrics(reaction_times)
         # Efficiency = trials / sum of reaction times
@@ -293,7 +293,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_metabolic_metrics_optimal_cost_rate(self):
         """Test optimal cost rate calculation."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7, 0.8, 0.9]
         metabolic_costs = [1.0, 1.5, 2.0, 2.5, 3.0]
         result = metrics.calculate_metabolic_metrics(reaction_times, metabolic_costs)
@@ -302,7 +302,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_comprehensive_metrics_empty(self):
         """Test calculate_comprehensive_metrics with empty data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         result = metrics.calculate_comprehensive_metrics({})
         assert result.ignition is None  # nosec: B101 - Test assertion
         assert result.surprise is None  # nosec: B101 - Test assertion
@@ -314,7 +314,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_comprehensive_metrics_full(self):
         """Test calculate_comprehensive_metrics with full data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         experiment_data = {
             "reaction_times": [0.5, 0.6, 0.7, 0.8, 0.9],
             "metabolic_costs": [1.0, 1.5, 2.0, 2.5, 3.0],
@@ -335,7 +335,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_comprehensive_metrics_partial(self):
         """Test calculate_comprehensive_metrics with partial data."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         experiment_data = {
             "reaction_times": [0.5, 0.6, 0.7],
         }
@@ -349,7 +349,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_comprehensive_metrics_performance_score(self):
         """Test overall performance score calculation."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         experiment_data = {
             "reaction_times": [0.5, 0.6, 0.7, 0.8, 0.9],
             "metabolic_costs": [1.0, 1.5, 2.0, 2.5, 3.0],
@@ -363,7 +363,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_comprehensive_metrics_statistical_significance(self):
         """Test statistical significance testing."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         experiment_data = {
             "reaction_times": [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4],
             "metabolic_costs": [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5],
@@ -382,33 +382,33 @@ class TestEnhancedAPGIMetrics:
 
     def test_calculate_entropy_empty(self):
         """Test _calculate_entropy with empty values."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         result = metrics._calculate_entropy([])
         assert result == 0.0  # nosec: B101 - Test assertion
 
     def test_calculate_entropy_single_value(self):
         """Test _calculate_entropy with single value."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         result = metrics._calculate_entropy([0.5])
         assert result >= 0.0  # nosec: B101 - Test assertion
 
     def test_calculate_entropy_multiple_values(self):
         """Test _calculate_entropy with multiple values."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         values = [0.1, 0.2, 0.3, 0.4, 0.5]
         result = metrics._calculate_entropy(values)
         assert result >= 0.0  # nosec: B101 - Test assertion
 
     def test_calculate_entropy_uniform_distribution(self):
         """Test _calculate_entropy with uniform distribution."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         values = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
         result = metrics._calculate_entropy(values)
         assert result >= 0.0  # nosec: B101 - Test assertion
 
     def test_format_metrics_summary_empty(self):
         """Test format_metrics_summary with empty summary."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         summary = APGIMetricsSummary()
         result = metrics.format_metrics_summary(summary)
         assert "ENHANCED APGI METRICS SUMMARY" in result  # nosec: B101 - Test assertion
@@ -416,7 +416,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_format_metrics_summary_full(self):
         """Test format_metrics_summary with full metrics."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         ignition = IgnitionMetrics(0.5, 1.0, 0.8, 0.1, 0.7)
         surprise = SurpriseMetrics(0.5, 0.1, 1.0, 0.0, 2.0, 0.15)
         metabolic = MetabolicMetrics(0.5, 10.0, 0.8, 0.1, 0.9)
@@ -438,7 +438,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_format_metrics_summary_ignition_only(self):
         """Test format_metrics_summary with only ignition metrics."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         ignition = IgnitionMetrics(0.5, 1.0, 0.8, 0.1, 0.7)
         summary = APGIMetricsSummary(ignition=ignition, trial_count=50)
         result = metrics.format_metrics_summary(summary)
@@ -447,7 +447,7 @@ class TestEnhancedAPGIMetrics:
 
     def test_format_metrics_summary_significance_display(self):
         """Test statistical significance display in formatted summary."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         summary = APGIMetricsSummary(
             statistical_significance={"test1": 0.01, "test2": 0.10}
         )
@@ -458,19 +458,19 @@ class TestEnhancedAPGIMetrics:
         assert "❌ Not Significant" in result  # nosec: B101 - Test assertion
 
 
-class TestEnhancedAPGIMetricsEdgeCases:
-    """Tests for edge cases in EnhancedAPGIMetrics."""
+class TestLegacyEnhancedAPGIMetricsEdgeCases:
+    """Tests for edge cases in LegacyEnhancedAPGIMetrics."""
 
     def test_single_reaction_time(self):
         """Test with single reaction time."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         result = metrics.calculate_ignition_metrics([0.5])
         assert result.ignition_rate in [0.0, 1.0]  # nosec: B101 - Test assertion
         assert result.mean_ignition_time == 0.5  # nosec: B101 - Test assertion
 
     def test_all_fast_reactions(self):
         """Test with all fast reaction times."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.1, 0.15, 0.2, 0.25, 0.3]
         result = metrics.calculate_ignition_metrics(reaction_times, threshold=0.5)
         # All should be below threshold
@@ -480,7 +480,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_all_slow_reactions(self):
         """Test with all slow reaction times."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [1.0, 1.5, 2.0, 2.5, 3.0]
         result = metrics.calculate_ignition_metrics(reaction_times, threshold=0.5)
         # All should be above threshold
@@ -490,7 +490,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_zero_metabolic_cost(self):
         """Test with zero metabolic cost."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.5, 0.6, 0.7]
         metabolic_costs = [0.0, 0.0, 0.0]
         result = metrics.calculate_metabolic_metrics(reaction_times, metabolic_costs)
@@ -501,7 +501,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_identical_prediction_errors(self):
         """Test with identical prediction errors (zero variance)."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         prediction_errors = [0.5, 0.5, 0.5, 0.5, 0.5]
         result = metrics.calculate_surprise_metrics(prediction_errors)
         assert result.surprise_variance == 0.0  # nosec: B101 - Test assertion
@@ -510,7 +510,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_very_large_reaction_times(self):
         """Test with very large reaction times."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [100.0, 200.0, 300.0]
         result = metrics.calculate_metabolic_metrics(reaction_times)
         assert result.mean_metabolic_cost > 0.0  # nosec: B101 - Test assertion
@@ -518,7 +518,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_very_small_reaction_times(self):
         """Test with very small reaction times."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.001, 0.002, 0.003]
         result = metrics.calculate_metabolic_metrics(reaction_times)
         assert result.mean_metabolic_cost > 0.0  # nosec: B101 - Test assertion
@@ -526,7 +526,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_negative_prediction_errors(self):
         """Test with negative prediction errors."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         prediction_errors = [-0.5, -0.3, -0.1, 0.1, 0.3]
         result = metrics.calculate_surprise_metrics(prediction_errors)
         assert result.mean_surprise < 0.0  # nosec: B101 - Test assertion
@@ -534,7 +534,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_mixed_ignition_events(self):
         """Test with mixed ignition events."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [0.3, 0.7, 0.4, 0.8, 0.5]
         result = metrics.calculate_ignition_metrics(reaction_times, threshold=0.6)
         # Should have mix of 0 and 1 events
@@ -543,7 +543,7 @@ class TestEnhancedAPGIMetricsEdgeCases:
 
     def test_no_time_budget_efficiency(self):
         """Test metabolic efficiency without time budget."""
-        metrics = EnhancedAPGIMetrics()
+        metrics = LegacyEnhancedAPGIMetrics()
         reaction_times = [1.0, 2.0, 3.0]
         result = metrics.calculate_metabolic_metrics(reaction_times, time_budget=None)
         assert result.metabolic_efficiency > 0.0  # nosec: B101 - Test assertion

@@ -69,7 +69,7 @@ class APGIMetricsSummary:
     )
 
 
-class EnhancedAPGIMetrics:
+class LegacyEnhancedAPGIMetrics:
     """Enhanced APGI metrics calculator with comprehensive analysis."""
 
     def __init__(self) -> None:
@@ -410,3 +410,90 @@ class EnhancedAPGIMetrics:
                 lines.append(f"  {test_name}: p={p_value:.4f} {significance}")
 
         return "\n".join(lines)
+
+
+class EnhancedAPGIMetrics:
+    """Describe recorded kernel events; RT is never substituted for ignition."""
+
+    def calculate_ignition_metrics(self, *args, **kwargs):
+        raise ValueError(
+            "reaction times do not identify ignition; provide a kernel trace to from_trace"
+        )
+
+    def from_trace(self, trace):
+        from utils.apgi_kernel import finite
+
+        if not isinstance(trace, list) or not trace:
+            raise ValueError("a nonempty recorded kernel trace is required")
+        rows = []
+        previous = None
+        identity = None
+        for row in trace:
+            required = {
+                "time",
+                "dt",
+                "S",
+                "C",
+                "theta_eff",
+                "B_prop",
+                "event_probability",
+                "B",
+                "config_hash",
+                "seed",
+            }
+            if not isinstance(row, dict) or not required <= row.keys():
+                raise ValueError("incomplete kernel trace")
+            values = {
+                key: finite(row[key], key) for key in required - {"config_hash", "seed"}
+            }
+            if (
+                values["dt"] <= 0
+                or values["B"] not in (0, 1)
+                or not 0 <= values["B_prop"] <= 1
+                or not 0 <= values["event_probability"] <= 1
+            ):
+                raise ValueError("invalid event/probability/duration")
+            if previous is not None and not np.isclose(
+                values["time"], previous, rtol=0, atol=1e-9
+            ):
+                raise ValueError("trace has a gap or reordering")
+            current = (row["config_hash"], row["seed"])
+            if identity is not None and current != identity:
+                raise ValueError(
+                    "trace combines different configurations or RNG streams"
+                )
+            identity = current
+            previous = values["time"] + values["dt"]
+            rows.append(values)
+        exposure = sum(row["dt"] for row in rows)
+        events = int(sum(row["B"] for row in rows))
+        return dict(
+            status="exploratory",
+            measurement_status="simulation_only",
+            steps=len(rows),
+            events=events,
+            exposure_seconds=exposure,
+            event_fraction=events / len(rows),
+            event_rate_per_second=events / exposure,
+            mean_signal_au=float(np.mean([row["S"] for row in rows])),
+            algorithmic_cost_integral=sum(row["C"] * row["dt"] for row in rows),
+            cost_integral_units="AU*s",
+            calibrated_energy=False,
+            config_hash=identity[0],
+            seed=identity[1],
+            empirical_significance=None,
+        )
+
+    def calculate_comprehensive_metrics(self, experiment_data):
+        if "trace" not in experiment_data:
+            raise ValueError(
+                "recorded kernel trace required; no RT-derived ignition or energy estimate"
+            )
+        return self.from_trace(experiment_data["trace"])
+
+    def format_metrics_summary(self, metrics):
+        return (
+            f"APGI synthetic event summary: {metrics['events']} events / "
+            f"{metrics['exposure_seconds']:.6f} s; "
+            f"{metrics['event_rate_per_second']:.6f} events/s; exploratory, AU"
+        )

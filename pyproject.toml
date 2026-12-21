@@ -1,8 +1,9 @@
 [project]
 name = "autoresearch"
-version = "1.1.0"
+version = "1.2.0"
 description = "Autonomous research platform for the Allostatic Precision-Gated Ignition (APGI) framework"
 readme = "README.md"
+license = {file = "LICENSE"}
 requires-python = ">=3.10"
 dependencies = [
     "GitPython>=3.1.0",
@@ -25,6 +26,9 @@ dependencies = [
     "pydantic>=2.0.0",
 ]
 
+[project.scripts]
+apgi-core = "utils.apgi_core_cli:main"
+
 [build-system]
 requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
@@ -34,6 +38,8 @@ build-backend = "setuptools.build_meta"
 # explicitly; `paper-miner.py` is a script (its hyphen makes it unimportable).
 [tool.setuptools.package-data]
 item_bank = ["*.json", "*.sha256"]
+utils = ["ssot/*.json", "ssot/*.md"]
+protocols = ["*.json", "*.md", "schemas/*.json"]
 
 [tool.setuptools]
 py-modules = [
@@ -61,7 +67,7 @@ py-modules = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["utils*", "experiments*", "visualization_helpers*", "item_bank*", "battery*"]
+include = ["utils*", "experiments*", "visualization_helpers*", "item_bank*", "battery*", "protocols*"]
 
 [project.optional-dependencies]
 dev = [
@@ -182,6 +188,7 @@ disallow_untyped_defs = false
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = [".", "experiments"]
+asyncio_default_fixture_loop_scope = "function"
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
@@ -199,6 +206,8 @@ addopts = [
     "--strict-markers",
 ]
 markers = [
+    "benchmark: marks benchmark tests",
+    "timeout: marks tests with a timeout limit",
     "security: marks tests as security-related",
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
     "integration: marks tests as integration tests",

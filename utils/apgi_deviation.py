@@ -24,8 +24,14 @@ def detect_deviations(
         if name not in parameters:
             out.append({"kind": "missing_registered_parameter", "name": name})
         elif not (lo <= parameters[name] <= hi):
-            out.append({"kind": "parameter_outside_registered_range", "name": name,
-                        "value": parameters[name], "registered": [lo, hi]})
+            out.append(
+                {
+                    "kind": "parameter_outside_registered_range",
+                    "name": name,
+                    "value": parameters[name],
+                    "registered": [lo, hi],
+                }
+            )
     for name in parameters:
         if name not in ranges:
             out.append({"kind": "unregistered_parameter", "name": name})
@@ -45,8 +51,18 @@ def label_output(
     """Attach the confirmatory/exploratory label and the verified protocol lock."""
     lock = verify_protocol_lock(protocols_dir)  # raises if the registration is altered
     devs = detect_deviations(parameters, analyses, registered_analyses, protocols_dir)
+    # Range checks alone establish neither registered fidelity nor qualification.
+    # This component has no verified upstream registry/amendment/recovery bundle.
+    # A caller cannot promote a run by supplying true evidence booleans.
+    blockers = [
+        "upstream_registry_unverified",
+        "registration_amendments_unverified",
+        "model_qualification_pending",
+        "recovery_evidence_pending",
+    ]
     return {
-        "status": "exploratory" if devs else "confirmatory_eligible",
+        "status": "exploratory",
+        "eligibility_blockers": blockers,
         "deviations": devs,
         "protocol_lock": lock,
     }

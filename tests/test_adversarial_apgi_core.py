@@ -28,11 +28,11 @@ import pytest
 
 from APGI_System import (
     APGIParameters,
-    CoreIgnitionSystem,
+    LegacyCoreIgnitionSystem as CoreIgnitionSystem,
     DerivedQuantities,
-    DynamicalSystemEquations,
-    FoundationalEquations,
-    RunningStatistics,
+    LegacyDynamicalSystemEquations as DynamicalSystemEquations,
+    LegacyFoundationalEquations as FoundationalEquations,
+    LegacyRunningStatistics as RunningStatistics,
 )
 
 # =============================================================================

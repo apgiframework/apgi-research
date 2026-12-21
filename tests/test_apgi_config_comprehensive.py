@@ -116,9 +116,9 @@ class TestConfigManager:
             "beta": 1.8,
             "theta_0": 0.6,
             "alpha": 6.0,
-            "hierarchical_enabled": True,
-            "precision_gap_enabled": True,
-            "neuromodulator_tracking": True,
+            "hierarchical_enabled": False,
+            "precision_gap_enabled": False,
+            "neuromodulator_tracking": False,
         }
 
         # Write test config file
@@ -330,9 +330,9 @@ class TestPydanticSchemas:
             "beta": 1.5,
             "theta_0": 0.5,
             "alpha": 5.5,
-            "hierarchical_enabled": True,
-            "precision_gap_enabled": True,
-            "neuromodulator_tracking": True,
+            "hierarchical_enabled": False,
+            "precision_gap_enabled": False,
+            "neuromodulator_tracking": False,
         }
 
         config = APGIExperimentConfigSchema(
