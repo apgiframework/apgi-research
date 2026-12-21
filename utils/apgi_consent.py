@@ -37,13 +37,17 @@ class ConsentRecord:
     participant_id: str
     consent_version: str
     granted: Dict[str, bool]
-    recorded_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    recorded_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     withdrawn_at: Optional[str] = None
 
     def __post_init__(self) -> None:
         missing = {p.value for p in Purpose} - set(self.granted)
         if missing:
-            raise ValueError(f"every purpose needs an explicit decision; missing {sorted(missing)}")
+            raise ValueError(
+                f"every purpose needs an explicit decision; missing {sorted(missing)}"
+            )
         if not all(isinstance(v, bool) for v in self.granted.values()):
             raise ValueError("consent decisions must be booleans")
 
@@ -54,7 +58,9 @@ class ConsentLedger:
         self._records: Dict[str, ConsentRecord] = {}
         self.denials: List[Dict[str, Any]] = []
 
-    def record(self, participant_id: str, consent_version: str, granted: Dict[str, bool]) -> ConsentRecord:
+    def record(
+        self, participant_id: str, consent_version: str, granted: Dict[str, bool]
+    ) -> ConsentRecord:
         rec = ConsentRecord(participant_id, consent_version, dict(granted))
         self._records[participant_id] = rec
         return rec
@@ -65,13 +71,23 @@ class ConsentLedger:
             raise ConsentError(f"no consent record for {participant_id}")
         rec.withdrawn_at = datetime.now(timezone.utc).isoformat()
 
-    def _deny(self, participant_id: str, purpose: str, operation: str, reason: str) -> None:
-        self.denials.append({"participant_id": participant_id, "purpose": purpose,
-                             "operation": operation, "reason": reason,
-                             "at": datetime.now(timezone.utc).isoformat()})
+    def _deny(
+        self, participant_id: str, purpose: str, operation: str, reason: str
+    ) -> None:
+        self.denials.append(
+            {
+                "participant_id": participant_id,
+                "purpose": purpose,
+                "operation": operation,
+                "reason": reason,
+                "at": datetime.now(timezone.utc).isoformat(),
+            }
+        )
         raise ConsentError(f"{operation}: {reason}")
 
-    def require(self, participant_id: str, purpose: Purpose, operation: str) -> ConsentRecord:
+    def require(
+        self, participant_id: str, purpose: Purpose, operation: str
+    ) -> ConsentRecord:
         rec = self._records.get(participant_id)
         p = Purpose(purpose).value
         if rec is None:
@@ -80,8 +96,12 @@ class ConsentLedger:
         if rec.withdrawn_at:
             self._deny(participant_id, p, operation, "consent withdrawn")
         if rec.consent_version != self.required_version:
-            self._deny(participant_id, p, operation,
-                       f"consent version {rec.consent_version} != required {self.required_version}")
+            self._deny(
+                participant_id,
+                p,
+                operation,
+                f"consent version {rec.consent_version} != required {self.required_version}",
+            )
         if not rec.granted[p]:
             self._deny(participant_id, p, operation, f"purpose '{p}' declined")
         return rec
@@ -90,10 +110,14 @@ class ConsentLedger:
         """Stable hash of the consent state, stamped on derived records so lineage
         shows which consent authorised them."""
         rec = self._records[participant_id]
-        return hashlib.sha256(json.dumps(rec.__dict__, sort_keys=True).encode()).hexdigest()
+        return hashlib.sha256(
+            json.dumps(rec.__dict__, sort_keys=True).encode()
+        ).hexdigest()
 
 
-def requires_consent(ledger: ConsentLedger, purpose: Purpose, participant_arg: str = "participant_id") -> Callable:
+def requires_consent(
+    ledger: ConsentLedger, purpose: Purpose, participant_arg: str = "participant_id"
+) -> Callable:
     """Decorator: block the wrapped operation unless consent covers `purpose`."""
 
     def deco(fn: Callable) -> Callable:

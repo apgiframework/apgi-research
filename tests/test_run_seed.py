@@ -37,5 +37,7 @@ def test_no_unseeded_global_numpy_random_left_in_module():
     from pathlib import Path
 
     src = Path(A.__file__).read_text(encoding="utf-8")
-    assert not re.search(r"np\.random\.(normal|random|rand|randn|choice|uniform)\(", src)
+    assert not re.search(
+        r"np\.random\.(normal|random|rand|randn|choice|uniform)\(", src
+    )
     assert "default_rng()" not in src.replace("np.random.default_rng(seed)", "")

@@ -4,22 +4,35 @@ import numpy as np
 import pytest
 
 from item_bank import AGREEMENT_5, lint_bank, score_subscales
-from item_bank.scoring import (cronbach_alpha, evaluate_against_targets, icc_2_1,
-                               mcdonald_omega)
+from item_bank.scoring import (
+    cronbach_alpha,
+    evaluate_against_targets,
+    icc_2_1,
+    mcdonald_omega,
+)
 
 ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
 
 
 def mk(i, sub, rev=False):
-    d = {"item_id": f"I{i}", "block": "A", "subscale": sub, "text": "I notice small changes around me.",
-         "response_type": "agreement_5", "options": list(AGREEMENT_5)}
+    d = {
+        "item_id": f"I{i}",
+        "block": "A",
+        "subscale": sub,
+        "text": "I notice small changes around me.",
+        "response_type": "agreement_5",
+        "options": list(AGREEMENT_5),
+    }
     if rev:
         d["reverse_keyed"] = True
     return d
 
 
-BANK = {"scoring_version": "score-1.0.0", "block_order": ["A"],
-        "items": [mk(1, "s"), mk(2, "s"), mk(3, "s", rev=True), mk(4, "s"), mk(5, "s")]}
+BANK = {
+    "scoring_version": "score-1.0.0",
+    "block_order": ["A"],
+    "items": [mk(1, "s"), mk(2, "s"), mk(3, "s", rev=True), mk(4, "s"), mk(5, "s")],
+}
 
 
 def test_bank_lints_and_requires_scoring_version():
@@ -34,7 +47,10 @@ def test_bank_lints_and_requires_scoring_version():
 def test_reverse_keying_missingness_and_version():
     out = score_subscales(BANK, {"I1": 5, "I2": 5, "I3": 1, "I4": 5, "I5": 5})
     assert out["scores"]["s"] == 5.0 and out["scoring_version"] == "score-1.0.0"
-    assert score_subscales(BANK, {"I1": 5, "I2": 5, "I3": 1, "I4": 5})["scores"]["s"] == 5.0  # 4/5 = 80%
+    assert (
+        score_subscales(BANK, {"I1": 5, "I2": 5, "I3": 1, "I4": 5})["scores"]["s"]
+        == 5.0
+    )  # 4/5 = 80%
     assert score_subscales(BANK, {"I1": 5, "I2": 5, "I3": 1})["scores"]["s"] is None
     with pytest.raises(ValueError):
         score_subscales(BANK, {"I1": 6})

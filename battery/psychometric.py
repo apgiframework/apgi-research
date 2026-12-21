@@ -32,7 +32,9 @@ def fit_psychometric(
     n = np.asarray(n_trials, dtype=float)
     if not (c.shape == k.shape == n.shape) or c.ndim != 1 or c.size < 3:
         raise ValueError("need >= 3 matching 1-D contrast/count entries")
-    if not (np.all(np.isfinite(c)) and np.all(np.isfinite(k)) and np.all(np.isfinite(n))):
+    if not (
+        np.all(np.isfinite(c)) and np.all(np.isfinite(k)) and np.all(np.isfinite(n))
+    ):
         raise ValueError("non-finite contrast or count")
     if np.any(c <= 0):
         raise ValueError("contrast must be positive")

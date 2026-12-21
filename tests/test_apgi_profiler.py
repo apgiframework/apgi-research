@@ -139,6 +139,7 @@ class TestLineProfilerHotPath:
 
     def test_profile_hot_path_line_fallback(self, capsys, monkeypatch):
         """Test that line profiler falls back to cProfile when unavailable."""
+        monkeypatch.setenv("APGI_ENABLE_PROFILING", "1")
         if LINE_PROFILER_AVAILABLE:
             pytest.skip("line_profiler is available, cannot test fallback")
         monkeypatch.setenv("APGI_ENABLE_PROFILING", "1")
@@ -208,6 +209,7 @@ class TestCombinedProfiler:
 
     def test_profile_hot_path_combined_without_line_profiler(self, capsys, monkeypatch):
         """Test combined profiling when line_profiler is unavailable."""
+        monkeypatch.setenv("APGI_ENABLE_PROFILING", "1")
         if LINE_PROFILER_AVAILABLE:
             pytest.skip("line_profiler is available, cannot test without it")
         monkeypatch.setenv("APGI_ENABLE_PROFILING", "1")
@@ -508,8 +510,10 @@ class TestProfilerEdgeCases:
         try:
             result = outer_function()
         except ValueError as e:
-            if "Another profiling tool is already active" in str(e):
-                pytest.skip("cProfile already active from another test")
+            # Python 3.12+ allows only one active cProfile at a time, so nested
+            # profiled calls raise; the wording differs between versions.
+            if "already active" in str(e) or "already in use" in str(e):
+                pytest.skip("nested cProfile is unsupported on this Python")
             raise
 
         assert result == 30  # nosec: B101 - Test assertion
@@ -534,8 +538,10 @@ class TestProfilerEdgeCases:
         try:
             result = function_with_kwargs(1, 2, c=3)
         except ValueError as e:
-            if "Another profiling tool is already active" in str(e):
-                pytest.skip("cProfile already active from another test")
+            # Python 3.12+ allows only one active cProfile at a time, so nested
+            # profiled calls raise; the wording differs between versions.
+            if "already active" in str(e) or "already in use" in str(e):
+                pytest.skip("nested cProfile is unsupported on this Python")
             raise
 
         assert result == 6  # nosec: B101 - Test assertion

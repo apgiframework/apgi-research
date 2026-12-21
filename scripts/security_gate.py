@@ -39,7 +39,10 @@ def load_waivers(path=WAIVERS, today=None):
 
 def bandit_findings(report):
     return [
-        (f"bandit:{r['test_id']}:{r['filename']}:{r['line_number']}", r["issue_severity"])
+        (
+            f"bandit:{r['test_id']}:{r['filename']}:{r['line_number']}",
+            r["issue_severity"],
+        )
         for r in report.get("results", [])
         if r.get("issue_severity", "").upper() in ("HIGH", "CRITICAL")
     ]
@@ -50,18 +53,30 @@ def semgrep_findings(report):
     for r in report.get("results", []):
         sev = str(r.get("extra", {}).get("severity", "")).upper()
         if sev in ("ERROR", "CRITICAL", "HIGH"):
-            out.append((f"semgrep:{r['check_id']}:{r['path']}:{r['start']['line']}", sev))
+            out.append(
+                (f"semgrep:{r['check_id']}:{r['path']}:{r['start']['line']}", sev)
+            )
     return out
 
 
 def safety_findings(report):
     vulns = report.get("vulnerabilities", []) if isinstance(report, dict) else []
-    return [(f"safety:{v.get('vulnerability_id') or v.get('CVE')}:{v.get('package_name')}", "HIGH") for v in vulns]
+    return [
+        (
+            f"safety:{v.get('vulnerability_id') or v.get('CVE')}:{v.get('package_name')}",
+            "HIGH",
+        )
+        for v in vulns
+    ]
 
 
 def evaluate(reports, waivers):
     """reports: {tool: parsed_json or None}. Returns list of failure strings."""
-    parsers = {"bandit": bandit_findings, "semgrep": semgrep_findings, "safety": safety_findings}
+    parsers = {
+        "bandit": bandit_findings,
+        "semgrep": semgrep_findings,
+        "safety": safety_findings,
+    }
     failures = []
     for tool, report in reports.items():
         if report is None:
@@ -74,8 +89,22 @@ def evaluate(reports, waivers):
 
 
 def _read(path):
+    """Parse a scanner report; None when it is missing, empty or not JSON.
+
+    Some scanners (e.g. ``safety``) print banners or deprecation notices on
+    stdout before the JSON document, so decode from the first ``{``/``[``.
+    """
     p = pathlib.Path(path)
-    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
+    if not p.is_file():
+        return None
+    text = p.read_text(encoding="utf-8")
+    starts = [i for i in (text.find("{"), text.find("[")) if i != -1]
+    if not starts:
+        return None
+    try:
+        return json.JSONDecoder().raw_decode(text[min(starts) :])[0]
+    except ValueError:
+        return None
 
 
 def main(argv=None):
@@ -87,12 +116,18 @@ def main(argv=None):
     args = ap.parse_args(argv)
     waivers, werrors = load_waivers(args.waivers)
     failures = werrors + evaluate(
-        {"bandit": _read(args.bandit), "semgrep": _read(args.semgrep), "safety": _read(args.safety)},
+        {
+            "bandit": _read(args.bandit),
+            "semgrep": _read(args.semgrep),
+            "safety": _read(args.safety),
+        },
         waivers,
     )
     for f in failures:
         print(f"FAIL {f}", file=sys.stderr)
-    print(f"{'FAIL' if failures else 'OK  '} security gate ({len(failures)} unresolved)")
+    print(
+        f"{'FAIL' if failures else 'OK  '} security gate ({len(failures)} unresolved)"
+    )
     return 1 if failures else 0
 
 

@@ -36,7 +36,13 @@ def flag_fast_responses(
     cfg = _cfg(config)
     vals = [float(r) for r in rts_ms if r is not None and math.isfinite(float(r))]
     if not vals:
-        return {"flag": False, "n": 0, "n_fast": 0, "fraction_fast": 0.0, "reason": "no_rts"}
+        return {
+            "flag": False,
+            "n": 0,
+            "n_fast": 0,
+            "fraction_fast": 0.0,
+            "reason": "no_rts",
+        }
     n_fast = sum(v < cfg["min_plausible_rt_ms"] for v in vals)
     frac = n_fast / len(vals)
     return {
@@ -77,8 +83,13 @@ def flag_straightlining(
     cfg = _cfg(config)
     n = len(responses)
     if n < cfg["straightline_min_items"]:
-        return {"straightline": False, "zigzag": False, "flag": False, "n": n,
-                "reason": "too_few_items"}
+        return {
+            "straightline": False,
+            "zigzag": False,
+            "flag": False,
+            "n": n,
+            "reason": "too_few_items",
+        }
     top = Counter(responses).most_common(1)[0][1] / n
     straight = top >= cfg["straightline_max_run_fraction"]
     alternations = sum(
@@ -89,8 +100,13 @@ def flag_straightlining(
         len(set(responses)) == 2
         and alternations / (n - 1) >= cfg["zigzag_min_alternations"]
     )
-    return {"straightline": straight, "zigzag": zigzag, "flag": straight or zigzag,
-            "n": n, "config_version": cfg["version"]}
+    return {
+        "straightline": straight,
+        "zigzag": zigzag,
+        "flag": straight or zigzag,
+        "n": n,
+        "config_version": cfg["version"],
+    }
 
 
 def exclude_from_norms(
@@ -116,7 +132,9 @@ def flag_duplicates(sessions: Iterable[dict[str, Any]]) -> dict[str, dict[str, A
     """
     groups: dict[str, list[str]] = defaultdict(list)
     for s in sessions:
-        groups[duplicate_key(s["device_fingerprint"], s["email"])].append(s["session_id"])
+        groups[duplicate_key(s["device_fingerprint"], s["email"])].append(
+            s["session_id"]
+        )
     out: dict[str, dict[str, Any]] = {}
     for key, ids in groups.items():
         for sid in ids:
@@ -156,22 +174,34 @@ def screen_form_submission(
     if str(form.get("honeypot", "")).strip():
         reasons.append("honeypot_filled")
     total = form.get("total_seconds")
-    if total is None or not math.isfinite(float(total)) or float(total) < cfg["bot_min_form_seconds"]:
+    if (
+        total is None
+        or not math.isfinite(float(total))
+        or float(total) < cfg["bot_min_form_seconds"]
+    ):
         reasons.append("form_too_fast")
     item_times = form.get("item_seconds") or []
-    if item_times and sum(t < cfg["bot_min_item_seconds"] for t in item_times) / len(item_times) > 0.5:
+    if (
+        item_times
+        and sum(t < cfg["bot_min_item_seconds"] for t in item_times) / len(item_times)
+        > 0.5
+    ):
         reasons.append("items_too_fast")
     return {"flag": bool(reasons), "reasons": reasons, "config_version": cfg["version"]}
 
 
-def screen_session(session: dict[str, Any], config: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+def screen_session(
+    session: dict[str, Any], config: Optional[dict[str, Any]] = None
+) -> dict[str, Any]:
     """Run every per-session check and return one record with all reasons."""
     cfg = _cfg(config)
     reasons: list[str] = []
     fast = flag_fast_responses(session.get("rts_ms", []), cfg)
     if fast["flag"]:
         reasons.append("fast_responses")
-    inv = flag_invariant_responding(session.get("keys", []), session.get("confidence"), cfg)
+    inv = flag_invariant_responding(
+        session.get("keys", []), session.get("confidence"), cfg
+    )
     if inv["flag"]:
         reasons.append("invariant_responding")
     sl = flag_straightlining(session.get("questionnaire", []), cfg)
@@ -187,8 +217,10 @@ def screen_session(session: dict[str, Any], config: Optional[dict[str, Any]] = N
     return {
         "session_id": session.get("session_id"),
         "reasons": reasons,
-        "norm_eligible": not excluded and not any(
-            r in reasons for r in ("fast_responses", "invariant_responding", "honeypot_filled")
+        "norm_eligible": not excluded
+        and not any(
+            r in reasons
+            for r in ("fast_responses", "invariant_responding", "honeypot_filled")
         ),
         "config_version": cfg["version"],
     }
@@ -203,7 +235,10 @@ def exclusion_report(records: Sequence[dict[str, Any]]) -> dict[str, Any]:
     return {
         "n_sessions": n,
         "n_norm_eligible": sum(bool(r.get("norm_eligible")) for r in records),
-        "rates": {k: {"count": v, "rate": v / n if n else None} for k, v in sorted(counts.items())},
+        "rates": {
+            k: {"count": v, "rate": v / n if n else None}
+            for k, v in sorted(counts.items())
+        },
         "denominator": "all screened sessions",
         "note": "Observed rates only; no pilot or study data are implied.",
     }

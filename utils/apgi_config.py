@@ -117,6 +117,33 @@ class APGIMetricsConfigSchema(BaseModel):
 T = TypeVar("T")
 
 
+def _load_json_or_flat_yaml(text: str) -> Dict[str, Any]:
+    """Parse JSON, or flat ``key: value`` YAML when PyYAML is not installed.
+
+    Only top-level scalar mappings are supported (config files are flat);
+    anything else raises ``ValueError`` so callers log and skip the file.
+    """
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        data = {}
+        for raw in text.splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            key, sep, value = line.partition(":")
+            if not sep or not key.strip():
+                raise ValueError(f"Unsupported YAML line without PyYAML: {raw!r}")
+            value = value.strip()
+            try:
+                data[key.strip()] = json.loads(value)
+            except json.JSONDecodeError:
+                data[key.strip()] = value.strip("'\"")
+    if not isinstance(data, dict):
+        raise ValueError("Config root must be a mapping")
+    return data
+
+
 @dataclass
 class ConfigSources:
     """Tracks the sources of configuration values for debugging."""
@@ -225,8 +252,8 @@ class ConfigManager:
 
                         data = yaml.safe_load(f)
                     except ImportError:
-                        # Fall back to JSON if yaml not available
-                        data = json.load(f)
+                        # PyYAML unavailable: JSON, else flat ``key: value`` YAML
+                        data = _load_json_or_flat_yaml(f.read())
                 else:
                     data = json.load(f)
 

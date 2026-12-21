@@ -540,9 +540,7 @@ class AuthorizationManager:
         context: AuthorizationContext,
     ) -> bool:
         """Authorize an action with full context."""
-        has_perm = (not self.locked) and context.operator.has_permission(
-            context.action
-        )
+        has_perm = (not self.locked) and context.operator.has_permission(context.action)
 
         # Log authorization decision
         log_entry = {

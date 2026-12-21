@@ -6,8 +6,6 @@ import os
 import sys
 from unittest.mock import patch
 
-import pytest
-
 # Add parent directory to the path to import the module
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -35,21 +33,16 @@ class TestMissingLinesCoverage:
 
             # Mock os.remove to raise an exception
             with patch("os.remove", side_effect=OSError("Permission denied")):
-                # This should trigger exception handling at lines 165-167
-                with pytest.raises(OSError):
-                    self.manager._execute_deletion(record, "hard_delete")
+                self.manager._execute_deletion(record, "hard_delete")
 
-                # Verify the exception was handled by checking audit trail
-                exception_handled = False
-                for entry in self.manager.audit_trail:
-                    if (
-                        entry.get("action") == "hard_delete"
-                        and entry.get("record_id") == record["id"]
-                        and "error" in entry.get("details", {})
-                    ):
-                        exception_handled = True
-                        break
-
-                assert (
-                    exception_handled
-                ), "Exception should have been handled in audit trail"
+                # Per-file failures are recorded in the audit trail, not re-raised
+                entries = [
+                    e
+                    for e in self.manager.audit_trail
+                    if e.get("action") == "hard_delete"
+                    and e.get("record_id") == record["id"]
+                ]
+                assert entries, "hard_delete should be audited"
+                errors = entries[-1].get("details", {}).get("deletion_errors", [])
+                assert errors, "Exception should have been handled in audit trail"
+                assert "Permission denied" in errors[0]["error"]

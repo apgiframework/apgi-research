@@ -55,13 +55,18 @@ class SessionJournal:
         for i, line in enumerate(complete, 1):
             try:
                 rec = json.loads(line)
-                body = {k: rec[k] for k in ("seq", "session_id", "event_id", "kind", "payload")}
+                body = {
+                    k: rec[k]
+                    for k in ("seq", "session_id", "event_id", "kind", "payload")
+                }
             except (ValueError, KeyError) as exc:
                 raise JournalCorruptionError(f"line {i} unreadable: {exc}") from exc
             if rec["session_id"] != self.session_id:
                 raise JournalCorruptionError(f"line {i}: foreign session_id")
             if rec["seq"] != self.seq + 1:
-                raise JournalCorruptionError(f"line {i}: sequence gap ({self.seq} -> {rec['seq']})")
+                raise JournalCorruptionError(
+                    f"line {i}: sequence gap ({self.seq} -> {rec['seq']})"
+                )
             if rec.get("hash") != _digest(self.head, body):
                 raise JournalCorruptionError(f"line {i}: hash chain broken")
             self.seq, self.head = rec["seq"], rec["hash"]
@@ -75,19 +80,34 @@ class SessionJournal:
             os.fsync(fh.fileno())
 
     # -- writing ----------------------------------------------------------
-    def append(self, event_id: str, kind: str, payload: dict[str, Any],
-               expected_seq: Optional[int] = None) -> dict[str, Any]:
+    def append(
+        self,
+        event_id: str,
+        kind: str,
+        payload: dict[str, Any],
+        expected_seq: Optional[int] = None,
+    ) -> dict[str, Any]:
         """Durably append one event. A repeated ``event_id`` is a no-op returning
         the original record (idempotent retry). ``expected_seq`` lets a caller
         detect out-of-order delivery: the next seq must equal it."""
         if event_id in self.event_ids:
             return next(r for r in self.records if r["event_id"] == event_id)
         if expected_seq is not None and expected_seq != self.seq + 1:
-            raise OutOfOrderError(f"expected seq {expected_seq}, journal is at {self.seq}")
-        body = {"seq": self.seq + 1, "session_id": self.session_id, "event_id": event_id,
-                "kind": kind, "payload": payload}
+            raise OutOfOrderError(
+                f"expected seq {expected_seq}, journal is at {self.seq}"
+            )
+        body = {
+            "seq": self.seq + 1,
+            "session_id": self.session_id,
+            "event_id": event_id,
+            "kind": kind,
+            "payload": payload,
+        }
         rec = {**body, "hash": _digest(self.head, body)}
-        line = json.dumps(rec, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n"
+        line = (
+            json.dumps(rec, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            + "\n"
+        )
         with open(self.path, "ab") as fh:
             fh.write(line.encode())
             fh.flush()
@@ -99,11 +119,16 @@ class SessionJournal:
 
     def checkpoint(self, event_id: str, state: dict[str, Any]) -> dict[str, Any]:
         """Record a full state snapshot; resume starts from the latest one."""
-        return self.append(event_id, "checkpoint", {"state": state, "through_seq": self.seq})
+        return self.append(
+            event_id, "checkpoint", {"state": state, "through_seq": self.seq}
+        )
 
     # -- resume -----------------------------------------------------------
-    def resume(self, apply: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]],
-               initial: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+    def resume(
+        self,
+        apply: Callable[[dict[str, Any], dict[str, Any]], dict[str, Any]],
+        initial: Optional[dict[str, Any]] = None,
+    ) -> dict[str, Any]:
         """Rebuild state: latest checkpoint, then replay later non-checkpoint
         events through ``apply(state, record) -> state``. Replaying the journal
         from scratch must give the same state (checked by tests)."""
