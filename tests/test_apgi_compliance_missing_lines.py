@@ -42,19 +42,18 @@ class TestMissingLinesCoverage:
                 self.manager._execute_deletion(record, "hard_delete")
 
                 # Verify the exception was handled by checking audit trail
-                exception_handled = False
-                for entry in self.manager.audit_trail:
-                    if (
-                        entry.get("action") == "hard_delete"
+                deletion_errors = next(
+                    (
+                        entry.get("details", {}).get("deletion_errors", [])
+                        for entry in self.manager.audit_trail
+                        if entry.get("action") == "hard_delete"
                         and entry.get("record_id") == record["id"]
-                        and "error" in entry.get("details", {})
-                    ):
-                        exception_handled = True
-                        break
-
-                assert (
-                    exception_handled
-                ), "Exception should have been handled in audit trail"
+                    ),
+                    [],
+                )
+                assert deletion_errors == [
+                    {"file": "/nonexistent/file.txt", "error": "Permission denied"}
+                ] * 4  # nosec: B101 - Test assertion
 
     def test_secure_erase_file_operations(self):
         """Test secure erase file operations (lines 247-258)."""
@@ -72,7 +71,7 @@ class TestMissingLinesCoverage:
         try:
             # Mock glob to return our temp file
             with patch("glob.glob") as mock_glob:
-                mock_glob.return_value = [temp_file.name]
+                mock_glob.side_effect = [[temp_file.name], [], []]
 
                 # Mock os.path.getsize to return a size
                 with patch("os.path.getsize", return_value=16):
@@ -80,12 +79,13 @@ class TestMissingLinesCoverage:
                     with patch(
                         "builtins.open", return_value=mock_open().return_value
                     ) as mock_file:
-                        with patch("os.fsync"):
+                        with patch("os.fsync"), patch.object(
+                            self.manager.audit_sink, "record_event"
+                        ):
                             with patch("os.remove"):
                                 self.manager._execute_deletion(record, "secure_erase")
 
                                 # Verify multiple overwrite passes were attempted
-                                handle = mock_file
                                 handle = mock_file()
                                 # Should have 3 overwrite passes + 1 zero-fill = 4 total writes
                                 assert (
@@ -121,11 +121,13 @@ class TestMissingLinesCoverage:
         }
 
         # Mock secrets module
-        with patch("secrets.token_bytes") as mock_token_bytes:
+        with patch("secrets.token_bytes") as mock_token_bytes, patch(
+            "secrets.token_hex"
+        ):
             mock_token_bytes.return_value = b"random_data"
 
             with patch("glob.glob") as mock_glob:
-                mock_glob.return_value = ["/test/file.txt"]
+                mock_glob.side_effect = [["/test/file.txt"], [], []]
 
                 with patch("os.path.getsize", return_value=10):
                     with patch("builtins.open", mock_open()):

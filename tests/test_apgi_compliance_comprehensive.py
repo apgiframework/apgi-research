@@ -497,8 +497,9 @@ class TestDeletionRoutines:
 
             with patch("os.path.getsize", return_value=100):
                 with patch("builtins.open", mock_open(read_data=b"test")) as mock_file:
-                    mock_file.read.return_value = b"test"
-                    mock_file.write.return_value = None
+                    mock_handle = mock_file()
+                    mock_handle.read.return_value = b"test"
+                    mock_handle.write.return_value = None
                     with patch("os.fsync"):
                         with patch("os.remove"):
                             self.manager._execute_deletion(record, "secure_erase")

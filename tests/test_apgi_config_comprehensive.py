@@ -33,6 +33,7 @@ from utils.apgi_config import (
     load_apgi_params,
     migrate_config,
     reset_config,
+    get_cached_experiment_config,
     validate_config_integrity,
     validate_startup_config,
 )
@@ -83,6 +84,9 @@ class DynamicalConfigDict(TypedDict):
 
 class TestConfigManager:
     """Test ConfigManager class methods."""
+
+    def setup_method(self):
+        reset_config()
 
     def test_singleton_pattern(self):
         """Test ConfigManager singleton pattern."""
@@ -144,40 +148,34 @@ class TestConfigManager:
                 tmp_path / "test_config.json"
             )
 
-    def test_environment_loading(self):
+    def test_environment_loading(self, monkeypatch):
         """Test environment variable loading."""
         test_env_vars = {
-            "APGI_EXPERIMENT_TEST_tau_S": "0.45",
-            "APGI_EXPERIMENT_TEST_beta": "1.9",
-            "APGI_EXPERIMENT_TEST_theta_0": "0.7",
-            "APGI_EXPERIMENT_TEST_alpha": "7.0",
-            "APGI_EXPERIMENT_TEST_hierarchical_enabled": "false",
-            "APGI_EXPERIMENT_TEST_precision_gap_enabled": "false",
-            "APGI_EXPERIMENT_TEST_neuromodulator_tracking": "false",
+            "APGI_EXPERIMENT_TEST_tau_S": ("0.45", 0.45),
+            "APGI_EXPERIMENT_TEST_beta": ("1.9", 1.9),
+            "APGI_EXPERIMENT_TEST_theta_0": ("0.7", 0.7),
+            "APGI_EXPERIMENT_TEST_alpha": ("7.0", 7.0),
+            "APGI_EXPERIMENT_TEST_hierarchical_enabled": ("false", False),
+            "APGI_EXPERIMENT_TEST_precision_gap_enabled": ("false", False),
+            "APGI_EXPERIMENT_TEST_neuromodulator_tracking": ("false", False),
         }
 
         # Set environment variables
-        for key, value in test_env_vars.items():
-            os.environ[key] = value
+        for key, (value, _) in test_env_vars.items():
+            monkeypatch.setenv(key, value)
 
         config = ConfigManager()
 
         # Verify environment variables take precedence
-        for key, expected_value in test_env_vars.items():
-            config_key = f"experiment_test_{key.lower()}"
+        for key, (_, expected_value) in test_env_vars.items():
+            config_key = key.removeprefix("APGI_").lower()
             assert (  # nosec: B101 - Test assertion
                 config.get(config_key) == expected_value
             ), f"Environment variable {key} not loaded correctly"
-
-        # Verify source tracking for environment variables
-        assert (
-            config.get_source(f"experiment_test_{key.lower()}") == f"env:{key}"
-        )  # nosec: B101 - Test assertion
+            assert config.get_source(config_key) == f"env:{key}"  # nosec: B101
 
     def test_yaml_support(self):
         """Test YAML configuration file support."""
-        config = ConfigManager()
-
         # Test YAML file creation
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".yaml", delete=False
@@ -207,32 +205,30 @@ experiment:
 
     def test_caching_functionality(self):
         """Test configuration caching mechanisms."""
-        config = ConfigManager()
+        get_cached_experiment_config.cache_clear()
+        try:
+            with patch("utils.apgi_config.get_config") as mock_get_config:
+                cached_config = APGIExperimentConfigSchema(
+                    experiment_name="cached_test",
+                    tau_S=0.25,
+                    beta=1.2,
+                    theta_0=0.4,
+                    alpha=4.0,
+                )
+                mock_get_config.return_value.get_experiment_config.return_value = (
+                    cached_config
+                )
 
-        # Test experiment config caching
-        with patch.object(ConfigManager, "get_cached_experiment_config") as mock_get:
-            mock_get.return_value = APGIExperimentConfigSchema(
-                experiment_name="cached_test",
-                tau_S=0.25,
-                beta=1.2,
-                theta_0=0.4,
-                alpha=4.0,
-            )
+                result1 = get_cached_experiment_config("cached_test")
+                result2 = get_cached_experiment_config("cached_test")
 
-            # First call should use cache
-            result1 = config.get_experiment_config("cached_test")
-            assert (
-                result1.experiment_name == "cached_test"
-            )  # nosec: B101 - Test assertion
-
-            # Second call should use cache
-            result2 = config.get_experiment_config("cached_test")
-            assert (
-                result2.experiment_name == "cached_test"
-            )  # nosec: B101 - Test assertion
-
-            # Verify cache was used
-            mock_get.assert_called_once()
+                assert result1 is cached_config  # nosec: B101 - Test assertion
+                assert result2 is cached_config  # nosec: B101 - Test assertion
+                mock_get_config.return_value.get_experiment_config.assert_called_once_with(
+                    "cached_test"
+                )
+        finally:
+            get_cached_experiment_config.cache_clear()
 
     def test_migration_functionality(self):
         """Test configuration migration functionality."""
@@ -242,7 +238,7 @@ experiment:
             "tau_S": 0.3,
         }
 
-        new_config = migrate_config(old_config, "1.0.0")
+        new_config = migrate_config(old_config, "0.9.0", "1.0.0")
 
         # Verify migration added new fields
         assert new_config["security_enabled"] is True  # nosec: B101 - Test assertion
