@@ -5,20 +5,42 @@ APGI Validation Cleanup Script
 This script removes temporary files and output directories generated during validation processes.
 
 Features:
-- Removes Python cache files (__pycache__, *.pyc, etc.)
-- Cleans APGI-specific output directories (apgi_output, apgi_complete_output, etc.)
-- Removes visualization files (*.png, *.html, *.svg)
-- Cleans debugging and temporary files (debug_*, test_*, temp_*, etc.)
+- Removes Python cache files (__pycache__, *.pyc, .pytest_cache, .mypy_cache, etc.)
+- Cleans build artifacts (build/, dist/, *.egg-info/)
+- Cleans APGI-specific output directories and files
+- Removes all temporary and debugging files
+- Cleans LaTeX compilation artifacts
+- Cleans editor backup files and lock files
 - Preserves core functionality and important project files
-- Supports dry-run mode for safe testing
+- Supports dry-run and preview modes for safe testing
 - APGI-specific options for selective cleanup
+
+Cleaned Directories:
+- __pycache__, .pytest_cache, .mypy_cache, .hypothesis, .coverage
+- .tox, .nox, .ruff_cache, htmlcov, .ipynb_checkpoints
+- build, dist, .cache, site-packages
+- logs, temp, tmp, results, figures, plots, output, screenshots, backups
+- data_output, analysis_output, experiment_output, validation_output, testing_output, debug_output
+- test_reports, test_storage, .apgi_checkpoints
+
+Cleaned Files:
+- Python: *.pyc, *.pyo, *.pyd, .coverage, coverage.xml
+- Logs: *.log
+- Temporary: *.tmp, *.temp, *~, *.swp, *.swo, *.bak
+- Debug: debug_*.py, temp_*.py, *_debug.*, *_backup.*, *_copy.*
+- LaTeX: *.tex, *.dvi, *.aux, *.bbl, *.blg, *.synctex.gz
+- APGI: apgi_analysis_report.html, xpr_memory.json
+- System: .DS_Store, Thumbs.db
 
 Usage Examples:
   python delete_pycache.py                    # Standard cleanup
   python delete_pycache.py --dry-run          # Preview what will be removed
+  python delete_pycache.py --preview          # Detailed preview with sizes
   python delete_pycache.py --apgi-only        # Only APGI-specific files
   python delete_pycache.py --keep-visualizations  # Keep *.png, *.html, *.svg
   python delete_pycache.py --keep-reports     # Keep *.json, *.html reports
+  python delete_pycache.py --yes              # Skip confirmation prompt
+  python delete_pycache.py --delete-logs      # Remove entire logs directory
 """
 
 import argparse
@@ -32,33 +54,59 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Union
 
 DEFAULT_DIR_NAMES = {
+    # Python cache and compilation
     "__pycache__",
     ".pytest_cache",
     ".mypy_cache",
     ".hypothesis",
+    ".coverage",
     "htmlcov",
     ".tox",
+    ".nox",
+    ".ruff_cache",
+    # Jupyter
     ".ipynb_checkpoints",
+    # Package installation
     ".cache",
+    "site-packages",
+    # Build and distribution
     "build",
     "dist",
-    "backups",
-    ".coverage",
-    "site-packages",
-    "cache",
+    # Project outputs
     "logs",
     "performance_logs",
     "progress",
-    "pycache",
+    "results",
+    "figures",
+    "plots",
+    "output",
+    "outputs",
+    "tmp",
+    "temp",
+    "backups",
+    "cache",
+    "screenshots",
+    "data_output",
+    "analysis_output",
+    "experiment_output",
+    "validation_output",
+    "testing_output",
+    "debug_output",
     "test_reports",
+    "test_storage",
+    # APGI-specific
+    ".apgi_checkpoints",
+    "pycache",
 }
 
 DEFAULT_DIR_PATTERNS = [
     "*.egg-info",
     "pip-wheel-metadata",
-    "__pycache__.*",  # Pattern for numbered pycache dirs like __pycache__.cpython-311
-    ".coverage.*",  # Coverage cache variants
-    "*.pytest_cache",  # pytest cache variants
+    "__pycache__.*",
+    ".coverage.*",
+    "*.pytest_cache",
+    ".mypy_cache.*",
+    ".benchmarks",
 ]
 
 DEFAULT_FILE_PATTERNS = [
@@ -66,25 +114,22 @@ DEFAULT_FILE_PATTERNS = [
     "*.pyc",
     "*.pyo",
     "*.pyd",
-    # Coverage files
+    # Coverage and testing
     ".coverage",
     "coverage.xml",
     ".coverage.*",
+    # Logs and system
     "*.log",
     ".DS_Store",
     "Thumbs.db",
-    "*.png",
-    "*.jpg",
-    "*.jpeg",
-    "*.gif",
-    "*.svg",
+    # Data files (temporary/generated)
     "*.pkl",
     "*.pickle",
     "*.npz",
     "*.h5",
     "*.hdf5",
     "*.mat",
-    "*.fig",
+    # LaTeX compilation artifacts
     "*.tex",
     "*.dvi",
     "*.aux",
@@ -100,11 +145,9 @@ DEFAULT_FILE_PATTERNS = [
     "*.vrb",
     "*.figlist",
     "*.makefile",
-    "*.fls",
-    "*.fdb_latexmk",
-    "*.synctex.gz",
     "*.xdv",
     "*.run.xml",
+    # Debug and temporary Python files
     "debug_*.py",
     "temp_*.py",
     "*_temp.py",
@@ -115,6 +158,7 @@ DEFAULT_FILE_PATTERNS = [
     "*_orig.py",
     "*_test.py",
     "*_tmp.py",
+    # APGI-specific output files
     "apgi_analysis_report.html",
     "xpr_memory.json",
 ]
@@ -123,22 +167,6 @@ DEFAULT_EXTRA_DIR_NAMES = {
     ".nox",
     ".ruff_cache",
     ".benchmarks",
-    "screenshots",
-    "temp",
-    "tmp",
-    "output",
-    "results",
-    "figures",
-    "plots",
-    "data_output",
-    "analysis_output",
-    "experiment_output",
-    "validation_output",
-    "testing_output",
-    "debug_output",
-    ".apgi_checkpoints",
-    "progress",
-    "test_reports",
 }
 
 DEFAULT_SKIP_TRAVERSE_DIRS = {".git", ".svn", ".hg"}
@@ -162,7 +190,6 @@ DEFAULT_EXTRA_FILE_PATTERNS = [
     "*.save",
     "*.saved",
     "*.new",
-    "*.orig",
     "*.rej",
     "*.patch",
     "*.diff",
@@ -174,28 +201,20 @@ DEFAULT_EXTRA_FILE_PATTERNS = [
     "*.local",
     "*.remote",
     "*.mine",
-    # Additional Python cache files
-    "*.pyc.*",  # Variant pyc files
-    "*.pyo.*",  # Variant pyo files
-    "*.pyd.*",  # Variant pyd files
-    ".pytest_cache.*",  # pytest cache files
-    ".mypy_cache.*",  # mypy cache files
-    ".coverage.*",  # Coverage cache files (additional variants)
-    "*.coverage.*",  # Coverage files with prefixes
-    "coverage.*",  # Coverage files without dot prefix
-    # Python interpreter and environment files
-    "*.pyp",  # Python package files
-    "*.pyi",  # Python stub files (optional - may want to keep)
-    ".python-version",  # Python version files
-    "Pipfile.lock",  # Pip lock files (optional)
-    "poetry.lock",  # Poetry lock files (optional)
-    "*.egg-info",  # Python package metadata (already in patterns but ensuring visibility)
-    # Additional editor/backup patterns
     "*.theirs",
+    # Additional Python cache files
+    "*.pyc.*",
+    "*.pyo.*",
+    "*.pyd.*",
+    ".pytest_cache.*",
+    ".mypy_cache.*",
+    "*.coverage.*",
+    "coverage.*",
+    # Python interpreter and environment files
+    "*.pyp",
+    ".python-version",
+    # Additional editor/backup patterns
     "*.r*",
-    "*~",
-    "*.swp",
-    "*.swo",
     "*.swn",
     "*.un~",
     ".*.swp",

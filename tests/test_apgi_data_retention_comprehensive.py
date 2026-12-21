@@ -350,9 +350,10 @@ class TestDeletionExecutor:
 
     def test_delete_config_data_success(self):
         """Test successful config data deletion."""
-        # Create temporary config file
-        temp_dir = tempfile.mkdtemp()
-        config_file = Path(temp_dir) / "test_config.json"
+        # Create the config directory and file at the expected location
+        config_dir = Path.home() / ".apgi" / "configs"
+        config_dir.mkdir(parents=True, exist_ok=True)
+        config_file = config_dir / "test_config.json"
         config_file.write_text('{"key": "value"}')
 
         result = self.executor.delete_config_data(
@@ -361,11 +362,6 @@ class TestDeletionExecutor:
 
         assert result is True  # nosec: B101 - Test assertion
         assert not config_file.exists()  # nosec: B101 - Test assertion
-
-        # Clean up
-        import shutil
-
-        shutil.rmtree(temp_dir, ignore_errors=True)
 
     def test_delete_config_data_file_not_found(self):
         """Test config data deletion when file doesn't exist."""

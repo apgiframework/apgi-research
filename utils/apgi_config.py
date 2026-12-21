@@ -679,12 +679,12 @@ def validate_startup_config(config: Optional[Any] = None) -> bool:
 
             version_pattern = r"^\d+\.\d+\.\d+$"
             if not re.match(version_pattern, config.version):
-                raise ValueError(f"Invalid version format: {config.version}")
+                return False
 
             # Validate audit key length only if audit_key is provided
             if hasattr(config, "security") and hasattr(config.security, "audit_key"):
                 if config.security.audit_key and len(config.security.audit_key) < 64:
-                    raise ValueError("Audit key must be at least 64 characters")
+                    return False
 
             return True
 
@@ -694,11 +694,9 @@ def validate_startup_config(config: Optional[Any] = None) -> bool:
             return True
 
         # Invalid type
-        raise ValueError("Invalid config type")
-    except Exception as e:
-        # Re-raise validation errors
-        if "validation error" in str(e).lower() or "value error" in str(e).lower():
-            raise
+        return False
+    except Exception:
+        # Return False on any validation error
         return False
 
 

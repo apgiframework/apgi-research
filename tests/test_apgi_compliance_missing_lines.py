@@ -51,9 +51,11 @@ class TestMissingLinesCoverage:
                     ),
                     [],
                 )
-                assert deletion_errors == [
-                    {"file": "/nonexistent/file.txt", "error": "Permission denied"}
-                ] * 4  # nosec: B101 - Test assertion
+                assert (
+                    deletion_errors
+                    == [{"file": "/nonexistent/file.txt", "error": "Permission denied"}]
+                    * 4
+                )  # nosec: B101 - Test assertion
 
     def test_secure_erase_file_operations(self):
         """Test secure erase file operations (lines 247-258)."""
@@ -79,8 +81,9 @@ class TestMissingLinesCoverage:
                     with patch(
                         "builtins.open", return_value=mock_open().return_value
                     ) as mock_file:
-                        with patch("os.fsync"), patch.object(
-                            self.manager.audit_sink, "record_event"
+                        with (
+                            patch("os.fsync"),
+                            patch.object(self.manager.audit_sink, "record_event"),
                         ):
                             with patch("os.remove"):
                                 self.manager._execute_deletion(record, "secure_erase")
@@ -121,8 +124,9 @@ class TestMissingLinesCoverage:
         }
 
         # Mock secrets module
-        with patch("secrets.token_bytes") as mock_token_bytes, patch(
-            "secrets.token_hex"
+        with (
+            patch("secrets.token_bytes") as mock_token_bytes,
+            patch("secrets.token_hex"),
         ):
             mock_token_bytes.return_value = b"random_data"
 

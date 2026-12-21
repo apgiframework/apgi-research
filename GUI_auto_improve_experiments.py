@@ -4603,7 +4603,7 @@ class ExperimentRunnerGUI(ctk.CTk):
                 op = entry.get("operator_name", entry.get("operator_id", ""))
                 action = entry.get("action", "")
                 resource = (
-                    f"{entry.get('resource_type','')}/{entry.get('resource_id','')}"
+                    f"{entry.get('resource_type', '')}/{entry.get('resource_id', '')}"
                 )
                 status = entry.get("status", "")
                 row = f"[{ts[:19]}] {evt:<22} {action:<20} {op:<16} {resource:<28} {status}"

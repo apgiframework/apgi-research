@@ -663,8 +663,9 @@ class TestValidateStartupConfig:
     def test_validate_startup_config_short_audit_key(self):
         """Test startup validation with short audit key."""
         with patch.dict(os.environ, {"APGI_AUDIT_KEY": "short"}, clear=True):
-            with pytest.raises(ValueError, match="at least 64 characters"):
-                validate_startup_config()
+            # Short audit key should make validation return False
+            is_valid = validate_startup_config()
+            assert is_valid is False  # nosec: B101 - Test assertion
 
     def test_validate_startup_config_valid_audit_key(self):
         """Test startup validation with valid audit key."""
