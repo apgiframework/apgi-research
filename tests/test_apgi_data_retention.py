@@ -190,9 +190,10 @@ class TestDeletionExecutor:
     @pytest.fixture
     def executor(self, mock_audit_sink, mock_logger, config):
         """Create deletion executor with mocks."""
-        with patch("apgi_data_retention.get_logger", return_value=mock_logger):
+        with patch("utils.apgi_data_retention.get_logger", return_value=mock_logger):
             with patch(
-                "apgi_data_retention.get_audit_sink", return_value=mock_audit_sink
+                "utils.apgi_data_retention.get_audit_sink",
+                return_value=mock_audit_sink,
             ):
                 return DeletionExecutor(config)
 

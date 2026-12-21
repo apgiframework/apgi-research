@@ -1,7 +1,8 @@
 """
 Test suite for the APGI integration module.
 
-Tests core APGI equations, dynamics, and integration functionality.
+Historical 1.1 regression tests. SSOT 1.2 contracts and current adapters are
+covered independently in test_ssot_v12.py; no historical output is promoted.
 """
 
 import os
@@ -13,11 +14,11 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from apgi_integration import (
-    APGIIntegration,
     APGIParameters,
-    RunningStatistics,
     format_apgi_output,
 )
+from apgi_integration import LegacyAPGIIntegration as APGIIntegration
+from apgi_integration import LegacyRunningStatistics as RunningStatistics
 
 
 class TestAPGIParameters:

@@ -120,7 +120,7 @@ def download_single_shard(index: int) -> bool:
 
 def download_data(num_shards: int, download_workers: int = 8) -> None:
     """Download training shards + pinned validation shard."""
-    os.makedirs(DATA_DIR, exist_ok=True)
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     num_train = min(num_shards, MAX_SHARD)
     ids = list(range(num_train))
     if VAL_SHARD not in ids:
@@ -185,7 +185,7 @@ def train_tokenizer(
     if tokenizer_pkl.exists() and token_bytes_path.exists():
         return True
 
-    os.makedirs(tokenizer_dir, exist_ok=True)
+    tokenizer_dir.mkdir(parents=True, exist_ok=True)
 
     try:
         # Train BPE tokenizer

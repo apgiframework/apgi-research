@@ -137,10 +137,11 @@ class TestLineProfilerHotPath:
             "Line Profiler for multiply" in captured.out
         )  # nosec: B101 - Test assertion
 
-    def test_profile_hot_path_line_fallback(self, capsys):
+    def test_profile_hot_path_line_fallback(self, capsys, monkeypatch):
         """Test that line profiler falls back to cProfile when unavailable."""
         if LINE_PROFILER_AVAILABLE:
             pytest.skip("line_profiler is available, cannot test fallback")
+        monkeypatch.setenv("APGI_ENABLE_PROFILING", "1")
 
         @profile_hot_path_line
         def sample_function():
@@ -205,10 +206,11 @@ class TestCombinedProfiler:
             "Line Profiler for multiply" in captured.out
         )  # nosec: B101 - Test assertion
 
-    def test_profile_hot_path_combined_without_line_profiler(self, capsys):
+    def test_profile_hot_path_combined_without_line_profiler(self, capsys, monkeypatch):
         """Test combined profiling when line_profiler is unavailable."""
         if LINE_PROFILER_AVAILABLE:
             pytest.skip("line_profiler is available, cannot test without it")
+        monkeypatch.setenv("APGI_ENABLE_PROFILING", "1")
 
         @profile_hot_path_combined
         def sample_function():

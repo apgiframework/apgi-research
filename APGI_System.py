@@ -148,7 +148,7 @@ except ImportError:
 # =============================================================================
 
 
-class FoundationalEquations:
+class LegacyFoundationalEquations:
     """Implementation of foundational equations Section 1"""
 
     @staticmethod
@@ -206,7 +206,7 @@ class FoundationalEquations:
         return 1.0 / variance
 
 
-class CoreIgnitionSystem:
+class LegacyCoreIgnitionSystem:
     """Implementation of core ignition system equations"""
 
     @staticmethod
@@ -306,7 +306,7 @@ class CoreIgnitionSystem:
 # =============================================================================
 
 
-class DynamicalSystemEquations:
+class LegacyDynamicalSystemEquations:
     """Implementation of complete dynamical system equations"""
 
     @staticmethod
@@ -635,7 +635,7 @@ class DynamicalSystemEquations:
 # =============================================================================
 
 
-class RunningStatistics:
+class LegacyRunningStatistics:
     """Implementation of running statistics for z-score normalization"""
 
     def __init__(self, alpha_mu: float = 0.01, alpha_sigma: float = 0.005):
@@ -1786,7 +1786,7 @@ class NeuromodulatorSystem:
 # =============================================================================
 
 
-class EnhancedSurpriseIgnitionSystem:
+class LegacyEnhancedSurpriseIgnitionSystem:
     """
     COMPLETE APGI Dynamical System
 
@@ -1831,14 +1831,14 @@ class EnhancedSurpriseIgnitionSystem:
         self.measurement_system = MeasurementEquations()
 
         # Initialize equation modules
-        self.foundational = FoundationalEquations()
-        self.ignition_system = CoreIgnitionSystem()
-        self.dynamics = DynamicalSystemEquations()
+        self.foundational = LegacyFoundationalEquations()
+        self.ignition_system = LegacyCoreIgnitionSystem()
+        self.dynamics = LegacyDynamicalSystemEquations()
         self.derived = DerivedQuantities()
 
         # Initialize running statistics for z-score normalization
-        self.running_stats_e = RunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
-        self.running_stats_i = RunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
+        self.running_stats_e = LegacyRunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
+        self.running_stats_i = LegacyRunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
 
         # History tracking (must be before reset)
         self.history: Dict[str, List] = defaultdict(list)
@@ -1849,7 +1849,7 @@ class EnhancedSurpriseIgnitionSystem:
         # Initialize state
         self.reset()
 
-        print("✅ Enhanced APGI system initialized with 100% equation implementation")
+        print("Legacy APGI simulation initialized (not SSOT 1.2)")
 
     def _correct_parameters(self) -> None:
         """Apply corrections to parameters outside valid ranges"""
@@ -1889,8 +1889,8 @@ class EnhancedSurpriseIgnitionSystem:
         self.eps_i = 0.0  # Interoceptive prediction error
 
         # Running statistics
-        self.running_stats_e = RunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
-        self.running_stats_i = RunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
+        self.running_stats_e = LegacyRunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
+        self.running_stats_i = LegacyRunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
 
         # History for interoceptive errors (for arousal computation)
         self.eps_i_history: List[float] = []
@@ -1975,7 +1975,7 @@ class EnhancedSurpriseIgnitionSystem:
         Returns:
             Surprise value S
         """
-        return self.foundational.accumulated_signal(  # type: ignore[attr-defined,no-any-return]
+        return self.ignition_system.accumulated_signal(  # type: ignore[attr-defined,no-any-return]
             eps_e=prediction_error,
             eps_i=0.0,  # Not used for exteroceptive surprise
             Pi_e=precision,
@@ -2303,6 +2303,246 @@ class EnhancedSurpriseIgnitionSystem:
 # =============================================================================
 # 7. COMPREHENSIVE VISUALIZATION ENGINE
 # =============================================================================
+
+
+class FoundationalEquations:
+    """Stateless SSOT 1.2 helpers; reference and EMA state live in CoreKernel."""
+
+    @staticmethod
+    def prediction_error(observed, predicted):
+        from utils.apgi_kernel import finite
+
+        return finite(
+            finite(observed, "observed") - finite(predicted, "predicted"), "error"
+        )
+
+    @staticmethod
+    def z_score(error, mean, std):
+        from utils.apgi_kernel import EPS, finite
+
+        error, mean, std = (
+            finite(error, "error"),
+            finite(mean, "mean"),
+            finite(std, "std"),
+        )
+        if std < 0:
+            raise ValueError("std must be nonnegative")
+        return finite((error - mean) / (std + EPS), "z")
+
+    @staticmethod
+    def precision(variance):
+        """Legacy v1.1 precision helper with a finite upper cap.
+
+        The v1.2 kernel rejects invalid negative variance; this compatibility
+        wrapper preserves the v1.1 public helper's defensive cap.
+        """
+        from utils.apgi_kernel import finite, precision
+
+        variance = finite(variance, "variance")
+        if variance < 0:
+            return 1e6
+        return precision(variance)
+
+
+class CoreIgnitionSystem:
+    """Inputs to accumulated_signal are standardized errors and relative gains."""
+
+    @staticmethod
+    def accumulated_signal(Pi_e, eps_e, Pi_i_eff, eps_i):
+        from utils.apgi_kernel import drive
+
+        return drive(eps_e, eps_i, Pi_e, Pi_i_eff)
+
+    @staticmethod
+    def effective_interoceptive_precision(Pi_i_baseline, M, M_0, beta_som):
+        from utils.apgi_kernel import finite
+
+        baseline = finite(Pi_i_baseline, "baseline precision")
+        marker = finite(M, "M_hat")
+        beta = finite(beta_som, "beta_SM")
+        if M_0 != 0 or not -2 <= marker <= 2 or not 0.1 <= beta <= 1.2 or baseline <= 0:
+            raise ValueError(
+                "use canonical M_hat and beta_SM; legacy sigmoid is separately named"
+            )
+        return min(
+            10.0, max(0.1, min(10.0, max(0.1, baseline)) * np.exp(beta * marker))
+        )
+
+    @staticmethod
+    def ignition_probability(S, theta, alpha):
+        from utils.apgi_kernel import finite, sigmoid
+
+        return sigmoid(
+            finite(alpha, "gamma_sig") * (finite(S, "S") - finite(theta, "theta_eff"))
+        )
+
+
+class DynamicalSystemEquations:
+    """Canonical helpers. Threshold and event updates are owned by CoreKernel."""
+
+    @staticmethod
+    def signal_dynamics(S, Pi_e, eps_e, Pi_i_eff, eps_i, tau_S, sigma_S, dt, rng=None):
+        from utils.apgi_kernel import drive, leak_step
+
+        if sigma_S != 0:
+            raise ValueError("stochastic accumulator is an unsupported named extension")
+        return leak_step(S, drive(eps_e, eps_i, Pi_e, Pi_i_eff), dt, tau_S)
+
+
+class RunningStatistics:
+    """Two-step precision EMA; never use this estimator for reference z-scoring."""
+
+    def __init__(self, window=5.0):
+        from utils.apgi_kernel import _Estimator, finite
+
+        self._estimator = _Estimator(finite(window, "window"))
+        if window <= 0:
+            raise ValueError("positive window required")
+        self.time = 0.0
+
+    @property
+    def mu(self):
+        return self._estimator.mean
+
+    @property
+    def variance(self):
+        return self._estimator.variance
+
+    def update(self, error, dt=0.01):
+        from utils.apgi_kernel import finite
+
+        error, dt = finite(error, "error"), finite(dt, "dt")
+        if dt <= 0:
+            raise ValueError("dt must be positive")
+        self._estimator.update(error, self.time, dt)
+        self.time += dt
+        return self.mu, float(np.sqrt(self.variance))
+
+
+class EnhancedSurpriseIgnitionSystem:
+    """SSOT 1.2 simulator. Historical dynamics are explicitly LegacyEnhancedSurpriseIgnitionSystem."""
+
+    def __init__(
+        self, params=None, neuromodulator_system=None, *, config=None, seed=None
+    ):
+        from utils.apgi_adapter import CanonicalDynamics
+
+        if neuromodulator_system is not None:
+            raise ValueError(
+                "declare neuromodulatory inputs/configuration explicitly for SSOT 1.2"
+            )
+        self.params = params or APGIParameters()
+        self.parameters = self.params
+        self._adapter = CanonicalDynamics(params, config=config, seed=seed)
+        self.kernel = self._adapter.kernel
+        self.reset()
+
+    @property
+    def S(self):
+        return self.kernel.S
+
+    @S.setter
+    def S(self, value):
+        self._adapter.S = value
+
+    @property
+    def theta(self):
+        return self.kernel.theta
+
+    @theta.setter
+    def theta(self, value):
+        self._adapter.theta = value
+
+    def reset(self):
+        self._adapter.reset()
+        self.history = defaultdict(list)
+        self.state_history = []
+        self.S_history = []
+        self.ignition_history = []
+        self.M, self.A, self.B = 0.0, 0.5, 0
+        self.Pi_e, self.Pi_i = 1.0, 1.0
+        self.eps_e, self.eps_i, self.time = 0.0, 0.0, 0.0
+        self.content_domain = "neutral"
+
+    def sigmoid(self, x):
+        from utils.apgi_kernel import sigmoid
+
+        return sigmoid(self.kernel.config.gamma_sig * x)
+
+    def compute_surprise(self, prediction_error, precision):
+        from utils.apgi_kernel import M0, finite
+
+        return finite(precision, "precision") * (
+            abs(finite(prediction_error, "z")) - M0
+        )
+
+    def compute_ignition_probability(self, accumulated_signal, threshold):
+        from utils.apgi_kernel import sigmoid
+
+        return sigmoid(self.kernel.config.gamma_sig * (accumulated_signal - threshold))
+
+    def compute_domain_threshold(self, content_domain):
+        return self.theta
+
+    def step(self, inputs, dt=0.01):
+        if isinstance(inputs, (int, float)):
+            inputs = {"observed_e": inputs}
+        if not isinstance(inputs, dict):
+            raise ValueError("inputs must be an observation or mapping")
+        result = self.kernel.step(
+            inputs.get("observed_e", 0.0),
+            inputs.get("observed_i", 0.0),
+            predicted_e=inputs.get("predicted_e"),
+            predicted_i=inputs.get("predicted_i"),
+            precision_e=inputs.get("Pi_e"),
+            precision_i=inputs.get("Pi_i"),
+            m_hat=inputs.get("m_hat", 0.0),
+            dt=dt,
+            g_NE=inputs.get("g_NE"),
+            g_ACh=inputs.get("g_ACh"),
+            beta_DA=inputs.get("beta_DA"),
+            beta_5HT=inputs.get("beta_5HT"),
+        )
+        self.B, self.M = result["B"], result["M"]
+        self.Pi_e, self.Pi_i = result["Pi_e"], result["Pi_i"]
+        self.eps_e, self.eps_i = result["eps_e"], result["eps_i"]
+        self.time = self.kernel.time
+        self.content_domain = inputs.get("content_domain", "neutral")
+        result["content_domain"] = self.content_domain
+        result["A"] = self.A
+        for key, value in result.items():
+            self.history[key].append(value)
+        self.state_history.append(dict(result))
+        self.S_history.append(self.S)
+        self.ignition_history.append(self.B)
+        return result
+
+    def get_system_state(self):
+        return dict(
+            S=self.S,
+            theta=self.theta,
+            B=self.B,
+            M=self.M,
+            A=self.A,
+            Pi_e=self.Pi_e,
+            Pi_i=self.Pi_i,
+            eps_e=self.eps_e,
+            eps_i=self.eps_i,
+            time=self.time,
+        )
+
+    def run_simulation(self, duration, dt, input_generator):
+        from utils.apgi_kernel import finite
+
+        duration, dt = finite(duration, "duration"), finite(dt, "dt")
+        if duration < 0 or dt <= 0:
+            raise ValueError("duration must be nonnegative and dt positive")
+        self.reset()
+        for i in range(int(duration / dt)):
+            self.step(input_generator(i * dt), dt)
+        return {key: np.asarray(values) for key, values in self.history.items()}
+
+    simulate = run_simulation
 
 
 class CompleteAPGIVisualizer:
@@ -2648,7 +2888,7 @@ class CompleteAPGIVisualizer:
 # =============================================================================
 
 
-def run_complete_demo() -> Tuple[Any, Any, Any, Any]:
+def run_legacy_demo() -> Tuple[Any, Any, Any, Any]:
     """Run complete demonstration with all critical fixes"""
 
     print("=" * 80)
@@ -2706,7 +2946,7 @@ def run_complete_demo() -> Tuple[Any, Any, Any, Any]:
     neuromod_system.apply_disorder_profile("GAD")
 
     # Create enhanced system
-    system = EnhancedSurpriseIgnitionSystem(params, neuromod_system)
+    system = LegacyEnhancedSurpriseIgnitionSystem(params, neuromod_system)
     print("✅ Enhanced system with all fixes initialized")
 
     # ========== 4. DEMONSTRATE MEASUREMENT EQUATIONS ==========
@@ -2986,7 +3226,7 @@ def _check_foundational_equations() -> bool:
     """Check foundational equations implementation"""
     print("\n8. FOUNDATIONAL EQUATIONS:")
     try:
-        found = FoundationalEquations()
+        found = LegacyFoundationalEquations()
 
         # Test prediction error
         eps = found.prediction_error(1.5, 1.0)
@@ -3013,7 +3253,7 @@ def _check_ignition_system() -> bool:
     """Check core ignition system equations"""
     print("\n9. CORE IGNITION SYSTEM:")
     try:
-        ignition = CoreIgnitionSystem()
+        ignition = LegacyCoreIgnitionSystem()
 
         # Test accumulated signal
         S = ignition.accumulated_signal(Pi_e=2.0, eps_e=1.0, Pi_i_eff=1.5, eps_i=0.5)
@@ -3048,7 +3288,7 @@ def _check_dynamical_system() -> bool:
     """Check complete dynamical system equations"""
     print("\n10. DYNAMICAL SYSTEM:")
     try:
-        dynamics = DynamicalSystemEquations()
+        dynamics = LegacyDynamicalSystemEquations()
 
         # Test signal dynamics
         S_new = dynamics.signal_dynamics(
@@ -3119,7 +3359,7 @@ def _check_running_statistics() -> bool:
     """Check running statistics implementation"""
     print("\n11. RUNNING STATISTICS:")
     try:
-        stats = RunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
+        stats = LegacyRunningStatistics(alpha_mu=0.01, alpha_sigma=0.005)
 
         # Test update
         mu, sigma = stats.update(1.5, dt=1.0)
@@ -3160,7 +3400,7 @@ def _check_derived_quantities() -> bool:
         return False
 
 
-def verify_all_equations() -> bool:
+def verify_legacy_equations() -> bool:
     print("=" * 80)
     print("EQUATION VERIFICATION")
     print("=" * 80)
@@ -3207,73 +3447,28 @@ def verify_all_equations() -> bool:
 # 10. MAIN EXECUTION
 # =============================================================================
 
+
+def run_complete_demo(seed=42, steps=1000):
+    """Run an explicitly synthetic SSOT 1.2 null demonstration."""
+    from utils.apgi_core_cli import simulate_null
+
+    return simulate_null(steps, seed)
+
+
+def verify_all_equations():
+    """Quick core smoke check; full conformance is scripts/ssot_conformance.py."""
+    from utils.apgi_kernel import M0, CoreConfig, CoreKernel, hazard_probability
+
+    kernel = CoreKernel(CoreConfig.op_v12(), seed=1)
+    row = kernel.step(0.0, 0.0, precision_e=1.0, precision_i=1.0)
+    return (
+        np.isclose(row["S_inst"], -2 * M0)
+        and row["S"] < 0
+        and np.isclose(hazard_probability(0.5, 10.0, 0.01), -np.expm1(-0.05))
+    )
+
+
 if __name__ == "__main__":
-    print("\n" + "=" * 80)
-    print("COMPLETE APGI SYSTEM - 100% EQUATION IMPLEMENTATION")
-    print("=" * 80)
+    from utils.apgi_core_cli import main
 
-    print("\nThis implementation provides 100% coverage of APGI-Equations.md:")
-    print("\nPART 1: Foundational Concepts")
-    print("   • Prediction error: ε(t) = x(t) - x̂(t)")
-    print("   • Precision: Π = 1/σ²_ε")
-    print("   • Z-scores: z(t) = (ε(t) - μ_ε(t))/σ_ε(t)")
-
-    print("\nPART 2: Core Ignition System")
-    print("   • Accumulated signal: S(t) = ½Π^e(t)(ε^e(t))² + ½Π^i_eff(t)(ε^i(t))²")
-    print(
-        "   • Effective interoceptive precision: Π^i_eff = Π^i_baseline · [1 + β_som·σ(M - M_0)]"
-    )
-    print("   • Ignition probability: P(broadcast) = σ(α(S - θ))")
-
-    print("\nPART 3: Complete Dynamical System")
-    print(
-        "   • Signal dynamics: dS/dt = -τ_S⁻¹S + ½Π^e(ε^e)² + ½Π^i_eff(ε^i)² + σ_Sξ_S"
-    )
-    print("   • Threshold dynamics: dθ/dt = τ_θ⁻¹(θ_0(A) - θ) + γ_M M + λS + σ_θξ_θ")
-    print("   • Somatic marker dynamics: dM/dt = τ_M⁻¹(M*(ε^i) - M) + γ_C C + σ_M ξ_M")
-    print("   • Arousal dynamics: dA/dt = τ_A⁻¹(A_target - A) + σ_A ξ_A")
-    print("   • Precision dynamics: dΠ/dt = α_Π(Π* - Π) + σ_Π ξ_Π")
-
-    print("\nPART 4: Running Statistics")
-    print("   • Running mean: dμ_ε/dt = α_μ(ε^e - μ_ε)")
-    print("   • Running variance: d(σ_ε)²/dt = α_σ((ε^e - μ_ε)² - (σ_ε)²)")
-
-    print("\nPART 5: Derived Quantities")
-    print("   • Latency to ignition: t* = τ_S ln((S_0 - Iτ_S) / (θ - Iτ_S))")
-    print("   • Metabolic cost: ∝ ∫_0^T_ignition S(t) dt")
-    print("   • Hierarchical level dynamics")
-
-    print("\nAdditional Features:")
-    print("   • Corrected parameter ranges (τ_S: 0.2-0.5s, α: 3-8, β_som: 0.5-2.5)")
-    print("   • Complete 51/51 psychological states")
-    print("   • Π vs Π̂ distinction for anxiety modeling")
-    print("   • Measurement equations (HEP, P3b, detection)")
-    print("   • Neuromodulator mapping (ACh→Πᵉ, NE→θₜ, DA→action, 5-HT→Πⁱ/β_som)")
-    print("   • Domain-specific thresholds (survival vs neutral)")
-    print("   • Psychiatric profiles (GAD, MDD, Psychosis)")
-
-    print("\nOptions:")
-    print("1. Run complete demonstration (recommended)")
-    print("2. Verify all equations (comprehensive check)")
-    print("3. Exit")
-
-    try:
-        choice = input("Enter choice (1-3): ").strip()
-
-        if choice == "1":
-            run_complete_demo()
-        elif choice == "2":
-            verify_all_equations()
-        elif choice == "3":
-            print("Exiting...")
-        else:
-            print("Invalid choice. Running complete demonstration...")
-            run_complete_demo()
-
-    except KeyboardInterrupt:
-        print("\n\nInterrupted by user.")
-    except (RuntimeError, ValueError, TypeError, ImportError, KeyError) as e:
-        print(f"\nError: {e}")
-        import traceback
-
-        traceback.print_exc()
+    raise SystemExit(main())

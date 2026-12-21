@@ -57,33 +57,56 @@ class TestConsent:
 
 
 class TestDeviation:
-    def test_in_range_is_confirmatory_eligible(self):
+    def test_in_range_requires_qualification_evidence(self):
         out = label_output({"theta_0": 0.5, "gamma_sig": 5.5, "beta_SM": 0.5})
-        assert out["status"] == "confirmatory_eligible" and out["protocol_lock"]
+        assert out["status"] == "exploratory" and out["protocol_lock"]
+        assert out["eligibility_blockers"]
 
     def test_out_of_range_and_unregistered_are_exploratory(self):
-        devs = detect_deviations({"theta_0": 0.5, "gamma_sig": 5.5, "beta_SM": 1.5, "kappa": 100},
-                                 ["a", "b"], ["a"])
+        devs = detect_deviations(
+            {"theta_0": 0.5, "gamma_sig": 5.5, "beta_SM": 1.5, "kappa": 100},
+            ["a", "b"],
+            ["a"],
+        )
         kinds = {d["kind"] for d in devs}
-        assert {"parameter_outside_registered_range", "unregistered_parameter", "unregistered_analysis"} <= kinds
-        assert label_output({"theta_0": 0.5, "gamma_sig": 5.5, "beta_SM": 1.5})["status"] == "exploratory"
+        assert {
+            "parameter_outside_registered_range",
+            "unregistered_parameter",
+            "unregistered_analysis",
+        } <= kinds
+        assert (
+            label_output({"theta_0": 0.5, "gamma_sig": 5.5, "beta_SM": 1.5})["status"]
+            == "exploratory"
+        )
 
     def test_missing_registered_parameter(self):
-        assert any(d["kind"] == "missing_registered_parameter" for d in detect_deviations({"theta_0": 0.5}))
+        assert any(
+            d["kind"] == "missing_registered_parameter"
+            for d in detect_deviations({"theta_0": 0.5})
+        )
 
 
 class TestProvenance:
     def test_record_verify_and_tamper(self, tmp_path):
         f = tmp_path / "d.csv"
         f.write_text("a,b\n1,2\n")
-        rec = make_record(f, "ds1", "synthetic", "1.0.0", "CC0-1.0",
-                          [{"step": "generate", "software_version": "1.1.0"}])
+        rec = make_record(
+            f,
+            "ds1",
+            "synthetic",
+            "1.0.0",
+            "CC0-1.0",
+            [{"step": "generate", "software_version": "1.1.0"}],
+        )
         assert verify_record(rec, f) == [] and write_sidecar(rec, f).exists()
         f.write_text("a,b\n1,3\n")
         assert "checksum mismatch" in verify_record(rec, f)
         bad = dict(rec, license="")
         assert any("license" in e for e in verify_record(bad, f))
-        assert any("software_version" in e for e in verify_record(dict(rec, transformations=[{"step": "x"}]), f))
+        assert any(
+            "software_version" in e
+            for e in verify_record(dict(rec, transformations=[{"step": "x"}]), f)
+        )
         with pytest.raises(ValueError):
             make_record(f, "", "s", "v", "l")
 
@@ -103,16 +126,28 @@ class TestAcquisition:
         h = acquisition.recording_header(s, t, 250.0)
         corrupt = list(s)
         corrupt[10] = 99.0
-        assert "checksum_or_length_mismatch" in acquisition.check_recording(corrupt, t, h)["problems"]
+        assert (
+            "checksum_or_length_mismatch"
+            in acquisition.check_recording(corrupt, t, h)["problems"]
+        )
         s2 = s[:100] + s[110:]
         t2 = t[:100] + t[110:]
-        res = acquisition.check_recording(s2, t2, acquisition.recording_header(s2, t2, 250.0))
+        res = acquisition.check_recording(
+            s2, t2, acquisition.recording_header(s2, t2, 250.0)
+        )
         assert "dropped_samples" in res["problems"] and res["dropped_samples"] == 10
         t3 = [x * 1.001 for x in t]
-        res = acquisition.check_recording(s, t3, acquisition.recording_header(s, t3, 250.0))
+        res = acquisition.check_recording(
+            s, t3, acquisition.recording_header(s, t3, 250.0)
+        )
         assert "clock_drift" in res["problems"]
         s4 = list(s)
         s4[5] = float("nan")
-        assert "nonfinite_samples" in acquisition.check_recording(s4, t, acquisition.recording_header(s4, t, 250.0))["problems"]
+        assert (
+            "nonfinite_samples"
+            in acquisition.check_recording(
+                s4, t, acquisition.recording_header(s4, t, 250.0)
+            )["problems"]
+        )
         with pytest.raises(ValueError):
             acquisition.recording_header([1.0], [0.0], 250.0)

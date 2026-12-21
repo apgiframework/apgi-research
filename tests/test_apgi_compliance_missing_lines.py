@@ -37,9 +37,10 @@ class TestMissingLinesCoverage:
             # Mock os.remove to raise an exception
             with patch("os.remove", side_effect=OSError("Permission denied")):
                 # This should trigger the exception handling at lines 165-167
-                # The current implementation catches and logs but doesn't re-raise
-                # So we need to check that the exception was handled
-                self.manager._execute_deletion(record, "hard_delete")
+                # The failure must propagate after being durably represented in
+                # the audit trail so callers cannot report deletion as complete.
+                with pytest.raises(OSError, match="hard deletion incomplete"):
+                    self.manager._execute_deletion(record, "hard_delete")
 
                 # Verify the exception was handled by checking audit trail
                 exception_handled = False
@@ -72,7 +73,7 @@ class TestMissingLinesCoverage:
         try:
             # Mock glob to return our temp file
             with patch("glob.glob") as mock_glob:
-                mock_glob.return_value = [temp_file.name]
+                mock_glob.side_effect = [[temp_file.name], [], []]
 
                 # Mock os.path.getsize to return a size
                 with patch("os.path.getsize", return_value=16):
@@ -80,33 +81,33 @@ class TestMissingLinesCoverage:
                     with patch(
                         "builtins.open", return_value=mock_open().return_value
                     ) as mock_file:
-                        with patch("os.fsync"):
-                            with patch("os.remove"):
-                                self.manager._execute_deletion(record, "secure_erase")
+                        with patch.object(self.manager.audit_sink, "record_event"):
+                            with patch("os.fsync"):
+                                with patch("os.remove"):
+                                    self.manager._execute_deletion(
+                                        record, "secure_erase"
+                                    )
 
-                                # Verify multiple overwrite passes were attempted
-                                handle = mock_file
-                                handle = mock_file()
-                                # Should have 3 overwrite passes + 1 zero-fill = 4 total writes
-                                assert (
-                                    handle.write.call_count == 4
-                                )  # nosec: B101 - Test assertion
+                                    # Verify multiple overwrite passes were attempted
+                                    handle = mock_file()
+                                    # Three random passes and one zero-fill.
+                                    assert (
+                                        handle.write.call_count == 4
+                                    )  # nosec: B101 - Test assertion
 
-                                # Check that random data was written (3 times)
-                                random_writes = [
-                                    call
-                                    for call in handle.write.call_args_list
-                                    if call[0][0] != b"\x00" * 16
-                                ]  # Not the zero-fill
-                                assert (
-                                    len(random_writes) == 3
-                                )  # nosec: B101 - Test assertion
+                                    random_writes = [
+                                        call
+                                        for call in handle.write.call_args_list
+                                        if call[0][0] != b"\x00" * 16
+                                    ]
+                                    assert (
+                                        len(random_writes) == 3
+                                    )  # nosec: B101 - Test assertion
 
-                                # Check final zero-fill
-                                zero_fill_call = handle.write.call_args_list[-1]
-                                assert (
-                                    zero_fill_call[0][0] == b"\x00" * 16
-                                )  # nosec: B101 - Test assertion
+                                    zero_fill_call = handle.write.call_args_list[-1]
+                                    assert (
+                                        zero_fill_call[0][0] == b"\x00" * 16
+                                    )  # nosec: B101 - Test assertion
         finally:
             # Clean up temp file
             if os.path.exists(temp_file.name):
@@ -125,7 +126,7 @@ class TestMissingLinesCoverage:
             mock_token_bytes.return_value = b"random_data"
 
             with patch("glob.glob") as mock_glob:
-                mock_glob.return_value = ["/test/file.txt"]
+                mock_glob.side_effect = [["/test/file.txt"], [], []]
 
                 with patch("os.path.getsize", return_value=10):
                     with patch("builtins.open", mock_open()):
@@ -133,10 +134,16 @@ class TestMissingLinesCoverage:
                             with patch("os.remove"):
                                 self.manager._execute_deletion(record, "secure_erase")
 
-                                # Verify secrets.token_bytes was called for random data
-                                assert (  # nosec: B101 - Test assertion
-                                    mock_token_bytes.call_count == 3
-                                )  # 3 overwrite passes (3 for random data + 1 for zero-fill)
+                                # token_hex also uses token_bytes for the
+                                # in-memory overwrite passes. The file itself
+                                # must receive exactly three random writes of
+                                # its mocked 10-byte size.
+                                file_random_calls = [
+                                    call
+                                    for call in mock_token_bytes.call_args_list
+                                    if call.args == (10,)
+                                ]
+                                assert len(file_random_calls) == 3
 
     def test_anonymous_deletion_with_dict_record(self):
         """Test anonymous deletion with dict record (lines 264-266)."""

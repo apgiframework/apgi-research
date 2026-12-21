@@ -6,8 +6,8 @@
   "approved_on": null,
   "note": "Proposed Application Validation Profile for apgi-research. Nothing here is approved; every NOT_APPLICABLE proposal needs a rationale and an approver before it counts (spec section 1).",
   "component": "apgi-research",
-  "declared_version": "1.1.0",
-  "declared_protocol_definitions": "bundled protocol_0..protocol_7 at release 1.1.0 (v1.2 equivalence unconfirmed)",
+  "declared_version": "1.2.0",
+  "declared_protocol_definitions": "Immutable bundled protocol export 1.1.0 retained; equivalence to locked OSF Amendment 2 is unverified",
   "release_owner": null,
   "interfaces": [
     "CLI (apgi_cli.py)",
@@ -19,10 +19,10 @@
     "macOS and Windows: untested"
   ],
   "data_classes": [
-    "synthetic and simulated behavioural data",
+    "synthetic behavioural and Gaussian-null simulation data",
     "operator identity and audit logs",
-    "protocol definitions (public)",
-    "participant data: NOT collected by this component"
+    "public protocol definitions",
+    "participant data collection is not authorized by this component"
   ],
   "environments": [
     "local",
@@ -54,5 +54,9 @@
     "APGI-REP-001 (proof reference)",
     "APGI-CON-001",
     "APGI-CON-002"
-  ]
+  ],
+  "framework_version": "1.2",
+  "source_ssot_sha256": "5eed21cb377f39ed65db0b8db013a534074c14dfad83d6ee3f11af6c8458aab7",
+  "supported_model": "Local SSOT 1.2 CFG-CORE / CFG-CORE-R; additional local flags remain exploratory",
+  "qualification": "Local implementation and tests; upstream registry/reference, recovery and release approval outstanding"
 }

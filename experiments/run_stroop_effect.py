@@ -115,8 +115,8 @@ class EnhancedStroopRunner:
             self.apgi_runner = StandardAPGIRunner(
                 base_runner=self,
                 experiment_name="stroop_effect",
-                enable_hierarchical=True,
-                enable_precision_gap=True,
+                enable_hierarchical=False,
+                enable_precision_gap=False,
             )
 
         # Type annotations for optional attributes (legacy compatibility)

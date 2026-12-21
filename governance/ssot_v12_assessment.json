@@ -1,0 +1,342 @@
+{
+  "schema_version": "apgi-internal-assessment/1.2",
+  "purpose": "User-requested internal engineering estimate, not an SSOT verification score or certification",
+  "rubric": {
+    "demonstrated": 1,
+    "partial": 0.5,
+    "open_or_unverified": 0,
+    "weights": "equal within each index",
+    "formula": "floor(100 * earned credit / number of criteria + 0.5)",
+    "critical_blockers_override_score": true
+  },
+  "compliance": {
+    "score": 56,
+    "criteria": [
+      {
+        "id": "TC-01",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Configuration dataclasses and local manifests validated; complete authoritative registry schema absent."
+      },
+      {
+        "id": "TC-02",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Active core outputs explicitly AU; complete typed-units registry and bridge audit pending."
+      },
+      {
+        "id": "TC-03",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Canonical core names separated from explicit legacy classes; full symbol/corpus review pending."
+      },
+      {
+        "id": "TC-04",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Default adapters agree and local Decimal fixtures pass; upstream production/reference bundle absent."
+      },
+      {
+        "id": "TC-05",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Logistic midpoint/extremes and strict hard-access diagnostic implemented and tested."
+      },
+      {
+        "id": "TC-06",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Analytic fixed-window survival is invariant across step sizes; old per-step sigmoid counterexample retained."
+      },
+      {
+        "id": "TC-07",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Analytic/Monte Carlo centered drive checks and a finite Gaussian-null run exist; authoritative configurations/calibration remain unverified."
+      },
+      {
+        "id": "TC-08",
+        "status": "open",
+        "credit": 0,
+        "reason": "No complete TC-08a\u2013g practical recovery/SBC/profile-likelihood report."
+      },
+      {
+        "id": "TC-09",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Core equal-magnitude sign symmetry tested; optional Psi is not claimed."
+      },
+      {
+        "id": "TC-10",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Core precision, shared NE and post-modulation clamps and incidence reporting tested."
+      },
+      {
+        "id": "TC-11",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Readout terms remain outside persistent theta; repeated-step noncompounding fixture passes."
+      },
+      {
+        "id": "TC-12",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Kernel is the sole default owner of threshold/refraction/retention; repeated public reset is refused."
+      },
+      {
+        "id": "TC-13",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Finite input, configured dt bounds and atomic failures are tested in default paths."
+      },
+      {
+        "id": "TC-14",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Products/floors/rates reported in local runs; all upstream configurations and realized null-rate benchmarks not yet qualified."
+      },
+      {
+        "id": "TC-15",
+        "status": "open",
+        "credit": 0,
+        "reason": "No complete canonical signal-detection intervention fixture or registered control evidence."
+      },
+      {
+        "id": "TC-16",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Channel form and coupling appear in the configuration; missing intero input is declared zero error, not a hidden correlated channel."
+      },
+      {
+        "id": "TC-17",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Prior-only independent reference windows and pre-update mean precision EMA tested."
+      },
+      {
+        "id": "TC-18",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Independent 60-digit local fixtures exist; authoritative 50-digit bundle and required full trajectories pending."
+      },
+      {
+        "id": "TC-19",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Explicit PCG64, seed, scalar/batch agreement and checkpoint replay tested; cross-platform distributional evidence pending."
+      },
+      {
+        "id": "TC-20",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Analytic relaxation/hazard invariance exists; complete weak/strong refinement report pending."
+      },
+      {
+        "id": "TC-21",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Pinned uploaded bytes and generated local configs/vectors checked; complete upstream publication corpus drift checks pending."
+      },
+      {
+        "id": "TC-22",
+        "status": "open",
+        "credit": 0,
+        "reason": "Upstream Lean build/axiom evidence absent."
+      },
+      {
+        "id": "TC-23",
+        "status": "open",
+        "credit": 0,
+        "reason": "Complete registry range to theorem-precondition coverage absent."
+      },
+      {
+        "id": "TC-24",
+        "status": "open",
+        "credit": 0,
+        "reason": "Exact upstream production commits and conformance reports absent."
+      },
+      {
+        "id": "TC-25",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Local synthetic assessment/storage/analysis/consent/deletion exercised; client/database/hardware/backup integration remains outside verified scope."
+      },
+      {
+        "id": "TC-26",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Local protocol byte-lock retained and registered-form rule helpers tested; locked OSF/amendment equivalence absent."
+      }
+    ]
+  },
+  "publication_release_readiness": {
+    "score": 33,
+    "criteria": [
+      {
+        "id": "source_identity",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Uploaded SSOT pinned, external authorities unverified"
+      },
+      {
+        "id": "core_checks",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Independent local scientific conformance checks pass"
+      },
+      {
+        "id": "adapter_checks",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "Simulator/integration/batch/template equivalence tested"
+      },
+      {
+        "id": "golden_vectors",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Local 60-digit fixtures, upstream bundle pending"
+      },
+      {
+        "id": "registry_formal_proof",
+        "status": "open",
+        "credit": 0,
+        "reason": "Upstream registry/Lean/precondition reports missing"
+      },
+      {
+        "id": "registered_methods",
+        "status": "open",
+        "credit": 0,
+        "reason": "Locked OSF Amendment 2 verification missing"
+      },
+      {
+        "id": "parameter_recovery",
+        "status": "open",
+        "credit": 0,
+        "reason": "Practical recovery qualification incomplete"
+      },
+      {
+        "id": "comparators",
+        "status": "open",
+        "credit": 0,
+        "reason": "Runnable locked comparator qualification missing"
+      },
+      {
+        "id": "data_lifecycle",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Synthetic local consent/lineage/deletion evidence only"
+      },
+      {
+        "id": "dependency_build",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Standalone scientific hash-lock and wheel build/smoke; full desktop graph not locked"
+      },
+      {
+        "id": "platform_matrix",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Clean Python 3.12 tested; remote Python 3.11/other platforms pending"
+      },
+      {
+        "id": "full_regression",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Scoped new, legacy and runner checks; complete repository suite pending"
+      },
+      {
+        "id": "native_gui",
+        "status": "open",
+        "credit": 0,
+        "reason": "Native GUI acceptance not exercised"
+      },
+      {
+        "id": "security_operational",
+        "status": "open",
+        "credit": 0,
+        "reason": "Production security/fault/rollback evidence not executed for this candidate"
+      },
+      {
+        "id": "documentation_claims",
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Main docs and claim records updated; complete corpus review pending"
+      },
+      {
+        "id": "licenses",
+        "status": "demonstrated",
+        "credit": 1,
+        "reason": "MIT software license and separate source/record CC BY attribution present"
+      },
+      {
+        "id": "release_manifest",
+        "status": "open",
+        "credit": 0,
+        "reason": "Final candidate commit-specific complete release manifest absent"
+      },
+      {
+        "id": "instrument_scope",
+        "status": "open",
+        "credit": 0,
+        "reason": "Real reviewed item/form bank or approved scoped applicability missing"
+      },
+      {
+        "id": "release_decisions",
+        "status": "open",
+        "credit": 0,
+        "reason": "Named commit-specific qualification decisions missing; source review waivers remain disclosed"
+      },
+      {
+        "id": "immutable_archive",
+        "status": "open",
+        "credit": 0,
+        "reason": "No candidate release tag or archive receipt; no publication attempted"
+      }
+    ]
+  },
+  "release_decision": "BLOCKED",
+  "scope": "Local core implementation, not empirical validity or external ecosystem conformance",
+  "evidence": [
+    "tests/test_ssot_v12.py",
+    "tests/test_ssot_vectors.py",
+    "tests/test_ssot_decisions.py",
+    "tests/test_ssot_workflows.py",
+    "scripts/ssot_conformance.py"
+  ],
+  "review_status": "Agent assessment; no human sign-off implied",
+  "requested_scope_exclusions": {
+    "reason": "User requested ratings that disregard SSOT points about empirical validation and second reviewers.",
+    "compliance_excluded_criteria": [
+      "TC-07",
+      "TC-08",
+      "TC-14",
+      "TC-15",
+      "TC-20"
+    ],
+    "readiness_excluded_criteria": [
+      "registered_methods",
+      "parameter_recovery",
+      "comparators",
+      "instrument_scope",
+      "release_decisions"
+    ],
+    "note": "Excluded criteria remain open requirements under the full SSOT and are not represented as satisfied."
+  },
+  "requested_scope_scores": {
+    "compliance": {
+      "score": 60,
+      "credit": 12.5,
+      "criteria_count": 21,
+      "formula": "round-half-up(100 * 12.5 / 21)"
+    },
+    "publication_release_readiness": {
+      "score": 46,
+      "credit": 6.5,
+      "criteria_count": 14,
+      "formula": "round-half-up(100 * 6.5 / 14)"
+    },
+    "release_decision": "BLOCKED",
+    "rubric": "demonstrated=1, partial=0.5, open=0; equal weights"
+  }
+}

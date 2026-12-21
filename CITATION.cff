@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it using the metadata below."
+message: "Unreleased local 1.2.0 implementation: cite the exact commit; no new release DOI is assigned. Historical 1.1 metadata is preserved in docs/releases/."
 title: "APGI Research: Allostatic Precision-Gated Ignition — autonomous research platform"
 abstract: >-
   Autonomous, human-supervised research platform for the Allostatic
@@ -9,11 +9,9 @@ abstract: >-
   apgi-framework 1.1.0.
 type: software
 license: MIT
-version: "1.1.0"
-doi: 10.5281/zenodo.21632264
-date-released: "2026-10-17"
+version: "1.2.0"
 repository-code: "https://github.com/apgiframework/apgi-research"
-url: "https://doi.org/10.5281/zenodo.21632264"
+url: "https://github.com/apgiframework/apgi-research"
 authors:
   - family-names: Pesochin
     given-names: Dimitry

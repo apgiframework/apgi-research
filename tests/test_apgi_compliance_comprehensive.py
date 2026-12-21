@@ -427,8 +427,12 @@ class TestDeletionRoutines:
             mock_glob.return_value = ["nonexistent_file.txt"]
 
             with patch("os.remove", side_effect=OSError("Permission denied")):
-                # Should handle file deletion errors gracefully
-                self.manager._execute_deletion(record, "hard_delete")
+                # Partial deletion is audited and propagated to the caller.
+                with pytest.raises(OSError, match="hard deletion incomplete"):
+                    self.manager._execute_deletion(record, "hard_delete")
+                entry = self.manager.audit_trail[-1]
+                assert entry["status"] == "failure"
+                assert entry["details"]["deletion_errors"]
 
     def test_anonymous_deletion(self):
         """Test anonymization deletion routine."""
@@ -496,9 +500,7 @@ class TestDeletionRoutines:
             mock_glob.return_value = [str(f) for f in test_files]
 
             with patch("os.path.getsize", return_value=100):
-                with patch("builtins.open", mock_open(read_data=b"test")) as mock_file:
-                    mock_file.read.return_value = b"test"
-                    mock_file.write.return_value = None
+                with patch("builtins.open", mock_open(read_data=b"test")):
                     with patch("os.fsync"):
                         with patch("os.remove"):
                             self.manager._execute_deletion(record, "secure_erase")

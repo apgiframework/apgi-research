@@ -1,0 +1,8 @@
+# Standalone scientific conformance environment (Python 3.11 and 3.12).
+# The desktop/LLM/training dependency graph is separately maintained.
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+jsonschema==4.26.0
+pytest==9.2.0
+pytest-cov==7.1.0

@@ -8,6 +8,7 @@ and config validation. All security controls are explicit opt-in (no monkey-patc
 import hashlib
 import json
 import os
+import pickletools
 import pickle  # nosec: B403 - Used only with explicit allow_pickle flag for trusted data
 import subprocess  # nosec: B404 - Used in controlled wrapper with command validation
 from dataclasses import dataclass
@@ -176,7 +177,9 @@ def secure_run(
             f"Allowed commands: {wrapper.policy.allowed_commands}"
         )
 
-    return subprocess.run(args, **kwargs)  # nosec: B603 - Commands validated in wrapper
+    return subprocess.run(
+        args_seq, **kwargs
+    )  # nosec: B603 - Commands validated in wrapper
 
 
 # ---------------------------------------------------------------------------
@@ -221,7 +224,15 @@ class SecurePickleWrapper:
             if not isinstance(parsed, dict):
                 raise ValueError("Expected JSON object")
             return parsed
-        except json.JSONDecodeError:
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            payload = data.encode("utf-8") if isinstance(data, str) else data
+            try:
+                pickle_ops = list(pickletools.genops(payload))
+                is_pickle = bool(pickle_ops) and pickle_ops[-1][0].name == "STOP"
+            except Exception:
+                is_pickle = False
+            if is_pickle:
+                raise PickleSecurityError("Pickle is disabled")
             raise ValueError("Invalid JSON data")
         except Exception as e:
             raise ValueError(f"Deserialization failed: {str(e)}")

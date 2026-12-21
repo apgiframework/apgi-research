@@ -6,6 +6,37 @@ APGI Research is a Python desktop application and research toolkit for running p
 
 The repository contains 29 experiment runners covering 28 paradigms, including a second Change Blindness implementation with full APGI integration. Internal implementation checks and simulated results do not establish clinical validity or regulatory certification.
 
+## SSOT 1.2 implementation status
+
+The default integration, simulator and template now use one SSOT 1.2 core kernel:
+centered signed surprise, independent causal estimators, exact decay, hazard
+sampling, read-only effective thresholds and exactly-once event/reset updates.
+CFG-CORE and CFG-CORE-R have local regression evidence. Historical behavior is
+available only through explicitly named `Legacy*` classes.
+
+This is an exploratory software implementation. Upstream registry/reference
+qualification, locked OSF Amendment 2 verification, parameter recovery and
+release approval remain outstanding. The bundled protocol export stays at
+1.1.0 until its equivalence is verified; the application package is 1.2.0.
+
+Run the standalone scientific checks with a hash-locked environment:
+
+```bash
+python -m pip install --require-hashes -r requirements-ssot.lock
+python scripts/ssot_conformance.py
+mkdir -p results
+python -m utils.apgi_core_cli --steps 1000 --seed 42 --output results/null.json
+```
+
+Create the output directory first if needed. The command reports its configuration,
+RNG streams, soft floor and realized null event rate, and writes a provenance
+sidecar. `--refractory` enables the declared CFG-CORE-R design. Cost/value/reset
+coefficients are explicit unfitted design values, not estimates from data.
+
+See [implementation and release status](docs/SSOT-v1.2-IMPLEMENTATION.md) for
+completed work, remaining gates and the requested assessment rubric. Local test
+success does not authorize publication as a qualified scientific release.
+
 ## Application workflow
 
 1. Launch `python GUI_auto_improve_experiments.py` from the repository root.
@@ -58,9 +89,17 @@ Save current results as JSON and export a Markdown research report containing ex
 - Check dependency status and invoke dependency repair from the application.
 - Open built-in getting-started instructions, experiment tutorials, XPR guidance, API documentation, templates, system information, and issue/feedback dialogs.
 
-### Current interface limitations
+### Current interface scope
 
-The result-import dialog currently acknowledges a selected file without loading its data. Result saving writes JSON even if a CSV extension is selected; report export writes Markdown even if HTML or PDF is selected. Use `.json` and `.md` respectively. The Settings dialog saves values to `.apgi_settings.json`, but does not currently load or apply them to the runtime; its concurrency, autosave, and refresh controls should not be treated as active features. The additional-constraints text box in XPR configuration is displayed but is not copied into the submitted run configuration.
+Result import loads JSON/CSV and validates provenance when a sidecar is present.
+Saving writes the selected JSON/CSV format; reports support Markdown/HTML/PDF.
+Legacy files without provenance remain exploratory. Settings now restore the
+supported concurrency, autosave, optimization-iteration, debug and agent controls.
+Fixed or reserved settings are disabled in the dialog. XPR constraints use
+`protect <file glob>` and `freeze <PARAMETER>` rules; unsupported free-form rules
+are rejected rather than silently ignored. Confirmatory analyses cannot be optimized.
+Native GUI acceptance and hard timeout behavior across platforms still need
+verification; the scientific conformance suite runs without a display.
 
 ## Quick Install
 
@@ -756,8 +795,8 @@ If you use this platform in your research, please cite:
   title={APGI Research: Allostatic Precision-Gated Ignition — Autonomous Research Platform},
   author={Pesochin, Dimitry},
   year={2026},
-  version={1.1.0},
-  doi={10.5281/zenodo.21632264},
+  version={1.2.0},
+  note={Unreleased local implementation; cite the exact commit},
   url={https://github.com/apgiframework/apgi-research},
   orcid={https://orcid.org/0009-0005-0328-2896}
 }

@@ -1,0 +1,1426 @@
+{
+  "schema_version": "apgi-ssot-migration/1.2",
+  "note": "All 142 prior rows are retained. The implementation report records actual local progress; external and study gates remain unresolved.",
+  "tasks": [
+    {
+      "task_id": "S1-L1-05",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S1-L1-06",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S1-L1-10.1",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S1-L1-15",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S1-L1-16",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S1-L1-17",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-ING-02",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F15/F17",
+      "closure_route": "journal",
+      "owner_role": "App and numerical maintainers",
+      "next_action": "Wire the tested journal into the scientific session flow with full kernel, estimator, clock, configuration and RNG checkpoint state.",
+      "closure_evidence": "Recorded interrupted/resumed session equals uninterrupted execution under the declared RNG contract; retry/idempotency and corruption cases included.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-ING-02.3",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F15/F17",
+      "closure_route": "journal",
+      "owner_role": "App and numerical maintainers",
+      "next_action": "Wire the tested journal into the scientific session flow with full kernel, estimator, clock, configuration and RNG checkpoint state.",
+      "closure_evidence": "Recorded interrupted/resumed session equals uninterrupted execution under the declared RNG contract; retry/idempotency and corruption cases included.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.2",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.3",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.4",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.5",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.6",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.7",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.8",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.9",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.10",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.11",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.12",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.13",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-01.14",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S2-PR5-02",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.1.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.1.2",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.1.3",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.1.4",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.1.5",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.2",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.2.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.2.2",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.2.3",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.3",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.3.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.3.2",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.3.3",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.3.4",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.3.5",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.4",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.4.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.4.2",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.4.3",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.4.4",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.5",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.5.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.5.2",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.5.3",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.5.4",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.6",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.6.1",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.6.2",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.6.3",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.6.4",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.6.5",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-01.8",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-02",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F01/F09/F21",
+      "closure_route": "decision",
+      "owner_role": "Scientific and instrument owners",
+      "next_action": "Make the task-specific prospective design/scope decision from the pinned authority, then implement its selected version without retrospectively changing registration.",
+      "closure_evidence": "Named dated decision, versioned task wording/design, analysis applicability and corresponding client/test evidence.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-03",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-04",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F21",
+      "closure_route": "forms",
+      "owner_role": "Instrument and client owners",
+      "next_action": "Author/review the actual instrument or matched forms, freeze stable item IDs, construct mapping and counterbalancing, then exercise the responsible client.",
+      "closure_evidence": "Populated reviewed bank, matched three-form artifact, content/timing/scoring fixtures and passing real-content release gate.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-05",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-05.1",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-05.2",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-05.3",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-05.4",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-05.5",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-05.6",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-06",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-BAT-07",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F01/F09/F21",
+      "closure_route": "decision",
+      "owner_role": "Scientific and instrument owners",
+      "next_action": "Make the task-specific prospective design/scope decision from the pinned authority, then implement its selected version without retrospectively changing registration.",
+      "closure_evidence": "Named dated decision, versioned task wording/design, analysis applicability and corresponding client/test evidence.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.1",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.2",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.3",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.4",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.5",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.6",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.7",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-SCR-01.8",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F10/F14/F17/F18/F21",
+      "closure_route": "battery",
+      "owner_role": "Battery/client and methods owners",
+      "next_action": "Complete the participant interaction or estimator named by this row, using versioned observables and real timing/response/provenance integration.",
+      "closure_evidence": "Task-specific synthetic fixtures plus client interaction/timing evidence; descriptive helpers are not accepted as registered estimators or hardware proof.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-PIL-06.1",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F12/F18/F21",
+      "closure_route": "pilot",
+      "owner_role": "Study and methods owners",
+      "next_action": "After source/model, ethics/consent and client/timing prerequisites, conduct the authorized pilot and measure this row\u2019s endpoint.",
+      "closure_evidence": "Observed pilot sample/denominator, endpoint definition, exclusions, uncertainty and analysis commit; no fabricated or simulation-substituted measurements.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-PIL-06.2",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F12/F18/F21",
+      "closure_route": "pilot",
+      "owner_role": "Study and methods owners",
+      "next_action": "After source/model, ethics/consent and client/timing prerequisites, conduct the authorized pilot and measure this row\u2019s endpoint.",
+      "closure_evidence": "Observed pilot sample/denominator, endpoint definition, exclusions, uncertainty and analysis commit; no fabricated or simulation-substituted measurements.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-PIL-06.3",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F12/F18/F21",
+      "closure_route": "pilot",
+      "owner_role": "Study and methods owners",
+      "next_action": "After source/model, ethics/consent and client/timing prerequisites, conduct the authorized pilot and measure this row\u2019s endpoint.",
+      "closure_evidence": "Observed pilot sample/denominator, endpoint definition, exclusions, uncertainty and analysis commit; no fabricated or simulation-substituted measurements.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-PIL-06.4",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F12/F18/F21",
+      "closure_route": "pilot",
+      "owner_role": "Study and methods owners",
+      "next_action": "After source/model, ethics/consent and client/timing prerequisites, conduct the authorized pilot and measure this row\u2019s endpoint.",
+      "closure_evidence": "Observed pilot sample/denominator, endpoint definition, exclusions, uncertainty and analysis commit; no fabricated or simulation-substituted measurements.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-PIL-08",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F12/F18/F21",
+      "closure_route": "pilot",
+      "owner_role": "Study and methods owners",
+      "next_action": "After source/model, ethics/consent and client/timing prerequisites, conduct the authorized pilot and measure this row\u2019s endpoint.",
+      "closure_evidence": "Observed pilot sample/denominator, endpoint definition, exclusions, uncertainty and analysis commit; no fabricated or simulation-substituted measurements.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "XC-CI-04",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F19/F21",
+      "closure_route": "ci",
+      "owner_role": "CI and release owners",
+      "next_action": "Retain the passing local development gates, add the relevant SSOT scientific/real-content gates and verify actual remote workflow and branch-check settings.",
+      "closure_evidence": "Candidate-commit CI artifacts and injected-failure evidence; release gates must not pass vacuously on empty instrument/form data.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "XC-CI-04.1",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F19/F21",
+      "closure_route": "ci",
+      "owner_role": "CI and release owners",
+      "next_action": "Retain the passing local development gates, add the relevant SSOT scientific/real-content gates and verify actual remote workflow and branch-check settings.",
+      "closure_evidence": "Candidate-commit CI artifacts and injected-failure evidence; release gates must not pass vacuously on empty instrument/form data.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "XC-CI-04.2",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F19/F21",
+      "closure_route": "ci",
+      "owner_role": "CI and release owners",
+      "next_action": "Retain the passing local development gates, add the relevant SSOT scientific/real-content gates and verify actual remote workflow and branch-check settings.",
+      "closure_evidence": "Candidate-commit CI artifacts and injected-failure evidence; release gates must not pass vacuously on empty instrument/form data.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "XC-CI-04.3",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F19/F21",
+      "closure_route": "ci",
+      "owner_role": "CI and release owners",
+      "next_action": "Retain the passing local development gates, add the relevant SSOT scientific/real-content gates and verify actual remote workflow and branch-check settings.",
+      "closure_evidence": "Candidate-commit CI artifacts and injected-failure evidence; release gates must not pass vacuously on empty instrument/form data.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "XC-CI-04.4",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F19/F21",
+      "closure_route": "ci",
+      "owner_role": "CI and release owners",
+      "next_action": "Retain the passing local development gates, add the relevant SSOT scientific/real-content gates and verify actual remote workflow and branch-check settings.",
+      "closure_evidence": "Candidate-commit CI artifacts and injected-failure evidence; release gates must not pass vacuously on empty instrument/form data.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S1-REG-04",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-DEC-01",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F01/F09/F21",
+      "closure_route": "decision",
+      "owner_role": "Scientific and instrument owners",
+      "next_action": "Make the task-specific prospective design/scope decision from the pinned authority, then implement its selected version without retrospectively changing registration.",
+      "closure_evidence": "Named dated decision, versioned task wording/design, analysis applicability and corresponding client/test evidence.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S1-L1-09",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F01/F09/F21",
+      "closure_route": "decision",
+      "owner_role": "Scientific and instrument owners",
+      "next_action": "Make the task-specific prospective design/scope decision from the pinned authority, then implement its selected version without retrospectively changing registration.",
+      "closure_evidence": "Named dated decision, versioned task wording/design, analysis applicability and corresponding client/test evidence.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "S3-PIL-06",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F12/F18/F21",
+      "closure_route": "pilot",
+      "owner_role": "Study and methods owners",
+      "next_action": "After source/model, ethics/consent and client/timing prerequisites, conduct the authorized pilot and measure this row\u2019s endpoint.",
+      "closure_evidence": "Observed pilot sample/denominator, endpoint definition, exclusions, uncertainty and analysis commit; no fabricated or simulation-substituted measurements.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-PRO-001",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F13/F20",
+      "closure_route": "sources",
+      "owner_role": "Scientific and release owners",
+      "next_action": "Pin current governing sources, establish the task applicability and record the exact registered rule or approval decision.",
+      "closure_evidence": "Verified source/decision artifact, source locator and digest, linked task-specific regression result.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-PRO-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-PRO-003",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F15/F17",
+      "closure_route": "journal",
+      "owner_role": "App and numerical maintainers",
+      "next_action": "Wire the tested journal into the scientific session flow with full kernel, estimator, clock, configuration and RNG checkpoint state.",
+      "closure_evidence": "Recorded interrupted/resumed session equals uninterrupted execution under the declared RNG contract; retry/idempotency and corruption cases included.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-PRO-004",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F13/F20",
+      "closure_route": "sources",
+      "owner_role": "Scientific and release owners",
+      "next_action": "Pin current governing sources, establish the task applicability and record the exact registered rule or approval decision.",
+      "closure_evidence": "Verified source/decision artifact, source locator and digest, linked task-specific regression result.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-SCI-001",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-SCI-002",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-SCI-003",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-SCI-004",
+      "original_disposition": "DECISION_REQUIRED",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-SCI-005",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-SCI-006",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-SCI-007",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F02\u2013F12/F16",
+      "closure_route": "model",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Replace the legacy formulation with the pinned canonical kernel contract and close the specific equation, symbol, parameter or qualification residual.",
+      "closure_evidence": "Authoritative golden-vector and full trajectory conformance for the affected contract; recovery evidence when inferential use is claimed.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REP-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F12/F15/F17",
+      "closure_route": "repro",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Close the original reproducibility residual using pinned numerical assumptions, declared units/tolerances, explicit RNG and complete run/deviation provenance.",
+      "closure_evidence": "Regeneration/recovery or independent calculation artifact appropriate to the task; not just a seed helper or an unconstrained summary assertion.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REP-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F12/F15/F17",
+      "closure_route": "repro",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Close the original reproducibility residual using pinned numerical assumptions, declared units/tolerances, explicit RNG and complete run/deviation provenance.",
+      "closure_evidence": "Regeneration/recovery or independent calculation artifact appropriate to the task; not just a seed helper or an unconstrained summary assertion.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REP-003",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F11/F12/F15/F17",
+      "closure_route": "repro",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Close the original reproducibility residual using pinned numerical assumptions, declared units/tolerances, explicit RNG and complete run/deviation provenance.",
+      "closure_evidence": "Regeneration/recovery or independent calculation artifact appropriate to the task; not just a seed helper or an unconstrained summary assertion.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REP-004",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F11/F12/F15/F17",
+      "closure_route": "repro",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Close the original reproducibility residual using pinned numerical assumptions, declared units/tolerances, explicit RNG and complete run/deviation provenance.",
+      "closure_evidence": "Regeneration/recovery or independent calculation artifact appropriate to the task; not just a seed helper or an unconstrained summary assertion.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REP-005",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F11/F12/F15/F17",
+      "closure_route": "repro",
+      "owner_role": "Numerical and methods maintainers",
+      "next_action": "Close the original reproducibility residual using pinned numerical assumptions, declared units/tolerances, explicit RNG and complete run/deviation provenance.",
+      "closure_evidence": "Regeneration/recovery or independent calculation artifact appropriate to the task; not just a seed helper or an unconstrained summary assertion.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-IMP-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-IMP-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F17/F18/F19",
+      "closure_route": "interfaces",
+      "owner_role": "API, security and client owners",
+      "next_action": "Declare the actual interface scope; obtain its deployed/component contract, implement the stated compatibility/access/error/privacy behavior, or record a justified scoped N/A decision.",
+      "closure_evidence": "Consumer-version and object/operation-level negative-test evidence, schema/error contract and release compatibility record for the applicable interface.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-IMP-003",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-DAT-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-DAT-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-DAT-003",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-DAT-004",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-API-001",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F17/F18/F19",
+      "closure_route": "interfaces",
+      "owner_role": "API, security and client owners",
+      "next_action": "Declare the actual interface scope; obtain its deployed/component contract, implement the stated compatibility/access/error/privacy behavior, or record a justified scoped N/A decision.",
+      "closure_evidence": "Consumer-version and object/operation-level negative-test evidence, schema/error contract and release compatibility record for the applicable interface.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-API-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F17/F18/F19",
+      "closure_route": "interfaces",
+      "owner_role": "API, security and client owners",
+      "next_action": "Declare the actual interface scope; obtain its deployed/component contract, implement the stated compatibility/access/error/privacy behavior, or record a justified scoped N/A decision.",
+      "closure_evidence": "Consumer-version and object/operation-level negative-test evidence, schema/error contract and release compatibility record for the applicable interface.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-API-003",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F17/F18/F19",
+      "closure_route": "interfaces",
+      "owner_role": "API, security and client owners",
+      "next_action": "Declare the actual interface scope; obtain its deployed/component contract, implement the stated compatibility/access/error/privacy behavior, or record a justified scoped N/A decision.",
+      "closure_evidence": "Consumer-version and object/operation-level negative-test evidence, schema/error contract and release compatibility record for the applicable interface.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-API-004",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F17/F18/F19",
+      "closure_route": "interfaces",
+      "owner_role": "API, security and client owners",
+      "next_action": "Declare the actual interface scope; obtain its deployed/component contract, implement the stated compatibility/access/error/privacy behavior, or record a justified scoped N/A decision.",
+      "closure_evidence": "Consumer-version and object/operation-level negative-test evidence, schema/error contract and release compatibility record for the applicable interface.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-INT-001",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-INT-002",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-INT-003",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-INT-004",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F17/F18/F19",
+      "closure_route": "integration",
+      "owner_role": "API, data and client owners",
+      "next_action": "Obtain the responsible component checkouts and run the numbered synthetic cross-component scenario with explicit source/model/configuration pins.",
+      "closure_evidence": "A reproducible report for this exact step, including all component commits, schema hashes, expected/actual values and fault behavior; then full-chain TC-25.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REL-001",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REL-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REL-003",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REL-004",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-REL-005",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-CON-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-CON-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-ACQ-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F18",
+      "closure_route": "data",
+      "owner_role": "Data and app owners",
+      "next_action": "Bind the existing validation, quarantine, consent, acquisition, retention or lineage helper into every applicable production operation identified by this row.",
+      "closure_evidence": "Synthetic positive/negative end-to-end evidence with zero forbidden persistence, explicit quarantine/deletion disposition and approved hardware tolerances where relevant.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-VAL-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F13/F20",
+      "closure_route": "sources",
+      "owner_role": "Scientific and release owners",
+      "next_action": "Pin current governing sources, establish the task applicability and record the exact registered rule or approval decision.",
+      "closure_evidence": "Verified source/decision artifact, source locator and digest, linked task-specific regression result.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "APGI-CLI-001",
+      "original_disposition": "EXTERNAL_BLOCKED",
+      "finding_links": "F01/F17/F18/F19",
+      "closure_route": "interfaces",
+      "owner_role": "API, security and client owners",
+      "next_action": "Declare the actual interface scope; obtain its deployed/component contract, implement the stated compatibility/access/error/privacy behavior, or record a justified scoped N/A decision.",
+      "closure_evidence": "Consumer-version and object/operation-level negative-test evidence, schema/error contract and release compatibility record for the applicable interface.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-GOV-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-GOV-002",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-GOV-003",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-GOV-004",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-GOV-005",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-CI-001",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F11/F19/F21",
+      "closure_route": "ci",
+      "owner_role": "CI and release owners",
+      "next_action": "Retain the passing local development gates, add the relevant SSOT scientific/real-content gates and verify actual remote workflow and branch-check settings.",
+      "closure_evidence": "Candidate-commit CI artifacts and injected-failure evidence; release gates must not pass vacuously on empty instrument/form data.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-CI-002",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F11/F19/F21",
+      "closure_route": "ci",
+      "owner_role": "CI and release owners",
+      "next_action": "Retain the passing local development gates, add the relevant SSOT scientific/real-content gates and verify actual remote workflow and branch-check settings.",
+      "closure_evidence": "Candidate-commit CI artifacts and injected-failure evidence; release gates must not pass vacuously on empty instrument/form data.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-GUI-001",
+      "original_disposition": "PARTIAL",
+      "finding_links": "F17/F22",
+      "closure_route": "gui",
+      "owner_role": "Desktop maintainer",
+      "next_action": "Preserve working import/export fixes; implement settings load/apply and XPR constraint propagation/enforcement and update stale documentation.",
+      "closure_evidence": "Native GUI run/stop/import/export/settings/restart/constraint round-trip evidence with model identity and provenance preserved.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    },
+    {
+      "task_id": "AUDIT-OPS-001",
+      "original_disposition": "IMPLEMENTED",
+      "finding_links": "F01/F19/F20",
+      "closure_route": "release",
+      "owner_role": "Release and operations owners",
+      "next_action": "Close the original release/operations residual with actual immutable evidence, owner decisions, locked dependencies, compatibility and reproducible artifact generation.",
+      "closure_evidence": "Candidate commit and payload hashes verified against evidence, named gate decisions and scope-appropriate build/rollback/archival receipts.",
+      "acceptance": "pending task-specific verification; original status is not v1.2 certification"
+    }
+  ]
+}

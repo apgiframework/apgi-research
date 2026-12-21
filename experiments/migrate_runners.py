@@ -57,10 +57,10 @@ def update_imports(content: str, experiment_name: str) -> str:
 
     # Remove old APGI imports
     old_imports_patterns = [
-        r"from apgi_integration import.*APGIIntegration.*",
-        r"from apgi_integration import.*APGIParameters.*",
-        r"from apgi_integration import.*format_apgi_output.*",
-        r"from ultimate_apgi_template import.*",
+        r"from (?:utils\.)?apgi_integration import.*APGIIntegration.*",
+        r"from (?:utils\.)?apgi_integration import.*APGIParameters.*",
+        r"from (?:utils\.)?apgi_integration import.*format_apgi_output.*",
+        r"from (?:utils\.)?ultimate_apgi_template import.*",
     ]
 
     for pattern in old_imports_patterns:
@@ -100,36 +100,36 @@ def update_runner_class(content: str, experiment_name: str) -> str:
     main_class_match = matches[-1]
     class_name = main_class_match.group(1)
 
-    # Add StandardAPGIRunner integration to __init__ if it exists
-    init_pattern = rf"class {class_name}:(.*?)(?=def |\nclass |\Z)"
-    init_match = re.search(init_pattern, content, re.DOTALL)
-
-    if init_match:
-        init_section = init_match.group(1)
-
-        # Check if it already has APGI integration
-        if "StandardAPGIRunner" not in init_section:
-            # Add StandardAPGIRunner initialization
-            # Find the __init__ method
-            init_method_pattern = r"def __init__\(self.*?\):(.*?)(?=\n    def |\Z)"
-            init_method_match = re.search(init_method_pattern, init_section, re.DOTALL)
-
-            if init_method_match:
-                init_body = init_method_match.group(1)
-
-                # Add StandardAPGIRunner setup at the end of __init__
-                apgi_setup = f"""
-        # Initialize StandardAPGIRunner
-        self.apgi_runner = StandardAPGIRunner(
-            base_runner=self,
-            experiment_name="{experiment_name}",
-            enable_hierarchical=True,
-            enable_precision_gap=True,
-        )"""
-
-                # Insert before the last line of __init__
-                init_body = init_body.rstrip() + apgi_setup
-                content = content.replace(init_method_match.group(1), init_body)
+    # Add the adapter to an existing initializer, preserving its indentation.
+    class_start = re.search(rf"(?m)^class {class_name}\b[^\n]*:\s*$", content)
+    if class_start:
+        next_class = re.search(r"(?m)^class \w+\b", content[class_start.end() :])
+        class_end = (
+            class_start.end() + next_class.start() if next_class else len(content)
+        )
+        class_body = content[class_start.end() : class_end]
+        init_match = re.search(
+            r"(?ms)^(?P<indent>[ \t]+)def __init__\(self[^\n]*\):\n(?P<body>.*?)(?=^[ \t]+def |\Z)",
+            class_body,
+        )
+        if init_match and "StandardAPGIRunner" not in init_match.group("body"):
+            indent = init_match.group("indent")
+            setup = (
+                f"\n{indent}    # Initialize the supported SSOT 1.2 runner adapter\n"
+                f"{indent}    self.apgi_runner = StandardAPGIRunner(\n"
+                f"{indent}        base_runner=self,\n"
+                f"{indent}        experiment_name=\"{experiment_name}\",\n"
+                f"{indent}        enable_hierarchical=False,\n"
+                f"{indent}        enable_precision_gap=False,\n"
+                f"{indent}    )\n"
+            )
+            body = init_match.group("body").rstrip() + setup
+            class_body = (
+                class_body[: init_match.start("body")]
+                + body
+                + class_body[init_match.end("body") :]
+            )
+            content = content[: class_start.end()] + class_body + content[class_end:]
 
     return content
 
@@ -137,12 +137,18 @@ def update_runner_class(content: str, experiment_name: str) -> str:
 def update_main_entrypoint(content: str, experiment_name: str) -> str:
     """Update the __main__ block to use cli_entrypoint pattern."""
 
-    # Remove existing __main__ block
+    if 'if __name__ == "__main__":' in content and "cli_entrypoint(" in content:
+        return content
+
+    # Remove existing __main__ block and top-level main before adding the standard
+    # command entry point. This avoids two competing main functions.
     main_block_pattern = r'\nif __name__ == "__main__":.*'
     content = re.sub(main_block_pattern, "", content, flags=re.DOTALL)
-
-    # Remove existing main() function if it exists after __main__
-    # We'll add a new standardized main function
+    content = re.sub(
+        r"(?ms)^def main\([^)]*\):.*?(?=^(?:def |class |if __name__|@)|\Z)",
+        "",
+        content,
+    )
 
     # Add standardized main function and entry point
     class_name = experiment_name.replace("_", " ").title().replace(" ", "")
@@ -182,6 +188,13 @@ def migrate_file(filepath: Path, experiment_name: str) -> Tuple[bool, str]:
     try:
         with open(filepath, "r") as f:
             content = f.read()
+
+        if (
+            "from standard_apgi_runner import StandardAPGIRunner" in content
+            and 'if __name__ == "__main__":' in content
+            and "cli_entrypoint(" in content
+        ):
+            return False, "No changes needed"
 
         original_content = content
 

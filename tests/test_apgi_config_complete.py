@@ -483,7 +483,7 @@ class TestConfigManagerEdgeCases:
         exp_config = config.get_experiment_config("test")
         assert exp_config.experiment_name == "test"  # nosec: B101 - Test assertion
         # Should use default tau_S instead of invalid 999
-        assert exp_config.tau_S == 0.35  # nosec: B101 - Test assertion
+        assert exp_config.tau_S == 0.3  # nosec: B101 - Test assertion
 
     def test_get_with_none_value(self):
         """Test get with None value in cache."""

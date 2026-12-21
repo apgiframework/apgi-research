@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] — local SSOT 1.2 implementation (unreleased)
+
+- Added a shared core kernel with centered signed drive, separate causal reference/precision estimators, exact decay, hazard sampling, threshold readouts, optional refractory/urgency/somatic/normalization flags and checkpoint replay.
+- Routed the default simulator, integration, batch path and template through the kernel; preserved historical classes under explicit Legacy names.
+- Added local independent high-precision fixtures, source/configuration drift checks, synthetic consent/lineage/deletion workflow, registered-form decision helpers and a hash-locked conformance environment.
+- Added result provenance, finite-value validation, settings persistence and enforceable XPR protection rules. Parameter-range checks alone no longer grant confirmatory eligibility.
+- Added local CI evidence generation. Upstream source/reference, OSF amendment, recovery, remote CI and release decisions remain unverified. No release certification or empirical validation is claimed.
+
 All notable changes to `apgi-research` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).

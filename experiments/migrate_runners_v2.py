@@ -65,6 +65,8 @@ def add_standardized_imports(content: str) -> str:
 
 def update_main_entrypoint(content: str, filename: str) -> str:
     """Update __main__ block to use cli_entrypoint."""
+    if 'if __name__ == "__main__":' in content and "cli_entrypoint(" in content:
+        return content
     # Extract experiment name
     experiment_name = filename.replace("run_", "").replace(".py", "_")
 
@@ -72,13 +74,12 @@ def update_main_entrypoint(content: str, filename: str) -> str:
     main_block_pattern = r'\nif __name__ == "__main__":.*'
     content = re.sub(main_block_pattern, "", content, flags=re.DOTALL)
 
-    # Remove existing main() function if it's at the end
-    # Keep it if it has other uses
-    if content.strip().endswith("def main():"):
-        # Remove the simple main function
-        content = re.sub(
-            r"\ndef main\(\):.*?\n    return results\n", "", content, flags=re.DOTALL
-        )
+    # Replace an existing top-level entry function instead of leaving two mains.
+    content = re.sub(
+        r"(?ms)^def main\([^)]*\):.*?(?=^(?:def |class |if __name__|@)|\Z)",
+        "",
+        content,
+    )
 
     # Add standardized entry point
     class_name = experiment_name.replace("_", " ").title().replace(" ", "")
@@ -106,6 +107,13 @@ def migrate_file(filepath: Path) -> bool:
     try:
         with open(filepath, "r") as f:
             content = f.read()
+
+        if (
+            "from standard_apgi_runner import StandardAPGIRunner" in content
+            and 'if __name__ == "__main__":' in content
+            and "cli_entrypoint(" in content
+        ):
+            return False
 
         original = content
         content = add_standardized_imports(content)

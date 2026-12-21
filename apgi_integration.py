@@ -18,12 +18,9 @@ Usage in Experiments:
     # Initialize APGI for experiment
     apgi = APGIIntegration()
 
-    # Compute ignition probability for trial
-    ignition_prob = apgi.compute_ignition_probability(
-        prediction_error=error,
-        precision=Pi,
-        somatic_marker=M
-    )
+    # Advance the canonical pipeline, then inspect its recorded propensity.
+    state = apgi.process_trial(observed=error, predicted=0., precision_ext=Pi)
+    ignition_prob = state["B_prop"]
 
     # Track APGI metrics alongside primary metrics
     apgi_metrics = apgi.get_trial_metrics()
@@ -337,7 +334,7 @@ class NeuromodulatorSystem:
 # =============================================================================
 
 
-class RunningStatistics:
+class LegacyRunningStatistics:
     """
     Running statistics for z-score normalization using Welford's algorithm.
 
@@ -440,7 +437,7 @@ class RunningStatistics:
 # =============================================================================
 
 
-class CoreEquations:
+class LegacyCoreEquations:
     """Core APGI equations for prediction error, precision, and ignition."""
 
     @staticmethod
@@ -505,7 +502,7 @@ class CoreEquations:
 # =============================================================================
 
 
-class DynamicalSystem:
+class LegacyDynamicalSystem:
     """
     APGI dynamical system for tracking state evolution.
 
@@ -525,8 +522,8 @@ class DynamicalSystem:
         self.M = 0.0  # Somatic marker
 
         # Running statistics for errors
-        self.stats_exteroceptive = RunningStatistics()
-        self.stats_interoceptive = RunningStatistics()
+        self.stats_exteroceptive = LegacyRunningStatistics()
+        self.stats_interoceptive = LegacyRunningStatistics()
 
         # History tracking (ring-buffered to prevent memory growth)
         self.S_history: deque = deque(maxlen=10000)
@@ -568,12 +565,12 @@ class DynamicalSystem:
         # Compute effective interoceptive precision
         Pi_i_eff: float = 1.0  # Default value
         if precision_int_baseline is not None:
-            Pi_i_eff = CoreEquations.effective_interoceptive_precision(
+            Pi_i_eff = LegacyCoreEquations.effective_interoceptive_precision(
                 precision_int_baseline, self.M, params.M_0, params.beta
             )
 
         # Signal dynamics: dS/dt = -τ_S⁻¹S + input + noise
-        input_S = CoreEquations.accumulated_signal(
+        input_S = LegacyCoreEquations.accumulated_signal(
             precision_ext,
             prediction_error_ext,
             Pi_i_eff if Pi_i_eff is not None else 1.0,
@@ -600,7 +597,7 @@ class DynamicalSystem:
         self.M = np.clip(self.M + dM_dt * dt, -2.0, 2.0)
 
         # Compute ignition probability
-        ignition_prob = CoreEquations.ignition_probability(
+        ignition_prob = LegacyCoreEquations.ignition_probability(
             self.S, self.theta, params.alpha
         )
 
@@ -682,9 +679,18 @@ class DynamicalSystem:
 # =============================================================================
 
 
-class APGIIntegration:
+from utils.apgi_adapter import CanonicalDynamics
+from utils.apgi_adapter import CanonicalEquations as CoreEquations
+from utils.apgi_adapter import CanonicalPrecisionStatistics as RunningStatistics
+
+
+class DynamicalSystem(CanonicalDynamics):
+    """Default SSOT 1.2 dynamics; LegacyDynamicalSystem preserves historical results."""
+
+
+class LegacyAPGIIntegration:
     """
-    High-level APGI integration for psychological experiments.
+    Historical 1.1 integration for explicit reproduction only; not SSOT 1.2.
 
     This class provides a simplified interface for incorporating APGI
     metrics into any experimental paradigm.
@@ -696,7 +702,7 @@ class APGIIntegration:
         enable_neuromodulators: bool = True,
     ):
         self.params = params or APGIParameters()
-        self.dynamics = DynamicalSystem(self.params)
+        self.dynamics = LegacyDynamicalSystem(self.params)
 
         # Neuromodulator system for biological realism
         self.enable_neuromodulators = enable_neuromodulators
@@ -745,11 +751,11 @@ class APGIIntegration:
     # Wrapper methods for CoreEquations
     def compute_prediction_error(self, observed: float, predicted: float) -> float:
         """Compute prediction error: ε = x - x̂"""
-        return CoreEquations.prediction_error(observed, predicted)
+        return LegacyCoreEquations.prediction_error(observed, predicted)
 
     def compute_precision(self, variance: float) -> float:
         """Compute precision: Π = 0.5/σ² (adjusted for APGI dynamics)"""
-        return CoreEquations.precision(variance) * 0.5
+        return LegacyCoreEquations.precision(variance) * 0.5
 
     def compute_surprise(self, prediction_error: float, precision: float) -> float:
         """Compute surprise: S = ½Π(ε)²"""
@@ -763,7 +769,7 @@ class APGIIntegration:
         temp_S = 0.5 * precision * (prediction_error**2)
         # Apply somatic marker modulation to threshold
         effective_theta = max(0.01, self.theta - 0.1 * somatic_marker)
-        return CoreEquations.ignition_probability(
+        return LegacyCoreEquations.ignition_probability(
             temp_S, effective_theta, self.params.alpha
         )
 
@@ -843,7 +849,7 @@ class APGIIntegration:
             self.dynamics.params = effective_params
 
         # Compute prediction errors
-        error_ext = CoreEquations.prediction_error(observed, predicted)
+        error_ext = LegacyCoreEquations.prediction_error(observed, predicted)
         error_int = error_ext * 0.3  # Interoceptive coupling
 
         # Default precision based on trial type
@@ -1139,6 +1145,462 @@ class APGIIntegration:
             Dictionary of experiment-level APGI metrics including neuromodulator states
         """
         self.experiment_summary = self.dynamics.get_summary()
+
+        # Add trial-level aggregates
+        if self.trial_metrics:
+            ignition_probs = [
+                float(m.get("ignition_prob", 0.0)) for m in self.trial_metrics
+            ]
+            self.experiment_summary["mean_ignition_prob"] = float(
+                np.mean(ignition_probs)
+            )
+            self.experiment_summary["std_ignition_prob"] = float(np.std(ignition_probs))
+
+            # Precision gap statistics (Π vs Π̂ distinction)
+            if self.precision_gaps:
+                self.experiment_summary["mean_precision_gap"] = float(
+                    np.mean(self.precision_gaps)
+                )
+                self.experiment_summary["std_precision_gap"] = float(
+                    np.std(self.precision_gaps)
+                )
+                self.experiment_summary["max_anxiety_index"] = float(
+                    max(max(0.0, -gap) for gap in self.precision_gaps)
+                )
+
+            # Surprise accumulation index
+            surprise_values = [m.get("S", 0.0) for m in self.trial_metrics]
+            self.experiment_summary["surprise_accumulation_index"] = float(
+                np.sum(surprise_values)
+            )
+
+        # Add neuromodulator summary if enabled
+        if self.enable_neuromodulators and self.neuromodulators:
+            nm_summary = self.neuromodulators.get_summary()
+            if self.experiment_summary is not None:
+                self.experiment_summary["neuromodulators"] = dict(nm_summary)  # type: ignore[assignment]
+
+        return self.experiment_summary
+
+    def reset(self) -> None:
+        """Reset for new experiment."""
+        self.dynamics.reset()
+        self.trial_metrics.clear()
+        self.experiment_summary = None
+        self.precision_expectations.clear()
+        self.precision_gaps.clear()
+        if self.neuromodulators:
+            self.neuromodulators.reset()
+
+    def get_report(self) -> str:
+        """Generate human-readable APGI report."""
+        s = self.experiment_summary
+        if s is None:
+            s = self.finalize()
+
+        report = f"""
+APGI Metrics Report
+==================
+Ignition Dynamics:
+  - Ignition Rate: {s['ignition_rate']:.2%}
+  - Mean Ignition Probability: {s.get('mean_ignition_prob', 0):.3f}
+
+Surprise Accumulation:
+  - Mean Surprise: {s['mean_surprise']:.3f}
+  - Final Surprise: {s['final_surprise']:.3f}
+
+Threshold Dynamics:
+  - Mean Threshold: {s['mean_threshold']:.3f}
+  - Final Threshold: {s['final_threshold']:.3f}
+
+Somatic Markers:
+  - Mean Somatic Marker: {s['mean_somatic_marker']:.3f}
+  - Final Somatic Marker: {s['final_somatic_marker']:.3f}
+
+Metabolic Cost:
+  - Total Metabolic Cost: {s['metabolic_cost']:.3f}
+"""
+        return report
+
+
+class APGIIntegration:
+    """
+    High-level APGI integration for psychological experiments.
+
+    This class provides a simplified interface for incorporating APGI
+    metrics into any experimental paradigm.
+    """
+
+    def __init__(
+        self,
+        params: Optional[APGIParameters] = None,
+        enable_neuromodulators: bool = False,
+        *,
+        seed: Optional[int] = None,
+        config=None,
+    ):
+        self.params = params or APGIParameters()
+        self.dynamics = DynamicalSystem(params, config=config, seed=seed)
+
+        # Neuromodulator system for biological realism
+        self.enable_neuromodulators = enable_neuromodulators
+        self.neuromodulators = (
+            NeuromodulatorSystem() if enable_neuromodulators else None
+        )
+
+        # Trial-level tracking (ring-buffered)
+        self.trial_metrics: deque[Dict[str, float]] = deque(maxlen=10000)
+
+        # Precision expectation tracking (Π vs Π̂ distinction)
+        self.precision_expectations: Dict[str, float] = {}
+        self.precision_gaps: deque = deque(maxlen=10000)
+
+        # Experiment-level summary
+        self.experiment_summary: Optional[Dict[str, Any]] = None
+
+    # Proxy properties for dynamical system state
+    @property
+    def S(self) -> float:
+        """Accumulated surprise (proxy to dynamics.S)."""
+        return self.dynamics.S
+
+    @S.setter
+    def S(self, value: float) -> None:
+        self.dynamics.S = value
+
+    @property
+    def theta(self) -> float:
+        """Current threshold (proxy to dynamics.theta)."""
+        return self.dynamics.theta
+
+    @theta.setter
+    def theta(self, value: float) -> None:
+        self.dynamics.theta = value
+
+    @property
+    def M(self) -> float:
+        """Somatic marker (proxy to dynamics.M)."""
+        return self.dynamics.M
+
+    @M.setter
+    def M(self, value: float) -> None:
+        self.dynamics.M = value
+
+    # Wrapper methods for CoreEquations
+    def compute_prediction_error(self, observed: float, predicted: float) -> float:
+        """Compute prediction error: ε = x - x̂"""
+        return CoreEquations.prediction_error(observed, predicted)
+
+    def compute_precision(self, variance: float) -> float:
+        """Compute precision: Π = 0.5/σ² (adjusted for APGI dynamics)"""
+        from utils.apgi_kernel import precision
+
+        return precision(variance)
+
+    def compute_surprise(self, prediction_error: float, precision: float) -> float:
+        """One channel of centered drive; prediction_error is a standardized z."""
+        from utils.apgi_kernel import M0, finite
+
+        return finite(precision, "precision") * (
+            abs(finite(prediction_error, "z")) - M0
+        )
+
+    def compute_ignition_probability(
+        self, prediction_error=None, precision=None, somatic_marker=None
+    ):
+        """Read existing state propensity; use process_trial to ingest observations."""
+        if any(
+            value is not None for value in (prediction_error, precision, somatic_marker)
+        ):
+            raise ValueError(
+                "use process_trial for observations; propensity is a readout of existing state"
+            )
+        return self.dynamics.kernel.ignition_readout()["B_prop"]
+
+    def update_dynamics(
+        self,
+        prediction_error: float,
+        precision: float,
+        dt: float = 0.01,
+    ) -> Dict[str, float]:
+        """Update dynamical system state."""
+        # Create interoceptive error from exteroceptive
+        error_int = 0.0
+        precision_int = 1.0
+
+        return self.dynamics.step(
+            prediction_error_ext=prediction_error,
+            prediction_error_int=error_int,
+            precision_ext=precision,
+            precision_int_baseline=precision_int,
+            dt=dt,
+        )
+
+    def reset_after_ignition(self) -> None:
+        """Reset surprise after ignition event."""
+        raise RuntimeError(
+            "reset is owned by CoreKernel and already applied exactly once"
+        )
+
+    def get_trial_metrics(self) -> Dict[str, float]:
+        """Get metrics from last trial."""
+        if self.trial_metrics:
+            metrics = self.trial_metrics[-1].copy()
+            # Map internal keys to user-friendly names
+            if "S" in metrics:
+                metrics["surprise"] = float(metrics.pop("S"))
+            if "theta" in metrics:
+                metrics["threshold"] = float(metrics.pop("theta"))
+            if "M" in metrics:
+                metrics["somatic_marker"] = float(metrics.pop("M"))
+            return metrics
+        return {
+            "surprise": float(self.dynamics.S),
+            "threshold": float(self.dynamics.theta),
+            "somatic_marker": float(self.dynamics.M),
+        }
+
+    def process_trial(
+        self,
+        observed: float,
+        predicted: float,
+        trial_type: str = "neutral",
+        precision_ext: Optional[float] = None,
+        precision_int: Optional[float] = None,
+        reward: float = 0.0,
+        stress: float = 0.0,
+    ) -> Dict[str, Any]:
+        """
+        Process a single trial with APGI dynamics and neuromodulator effects.
+
+        Args:
+            observed: Observed value (response, RT, etc.)
+            predicted: Expected/predicted value
+            trial_type: "neutral", "survival", or "congruent"/"incongruent"
+            precision_ext: Optional exteroceptive precision override
+            precision_int: Optional interoceptive precision override
+            reward: Reward magnitude (affects neuromodulators)
+            stress: Stress level 0-1 (affects neuromodulators)
+
+        Returns:
+            Dictionary of APGI metrics for this trial
+        """
+        # Trial-level compatibility input. No inferred interoceptive coupling or
+        # domain-dependent precision/threshold is part of the canonical core.
+        error_ext = CoreEquations.prediction_error(observed, predicted)
+        state = self.dynamics.step(error_ext, 0.0, precision_ext, precision_int)
+        Pi_expected = state["Pi_e"]
+        Pi_actual = state["Pi_e_eff"]
+        precision_gap = Pi_expected - Pi_actual
+        self.precision_gaps.append(precision_gap)
+
+        # Add precision gap to state
+        state["precision_expected"] = Pi_expected
+        state["precision_actual"] = Pi_actual
+        state["precision_gap"] = precision_gap
+        state["anxiety_index"] = max(0.0, -precision_gap)  # Negative gap = anxiety
+
+        # effective_threshold is the kernel readout used in this decision.
+        # Create extended state dict with additional metadata
+        extended_state = dict(state)  # Copy the float state
+        extended_state["trial_type"] = str(trial_type)  # type: ignore[assignment]
+
+        # Add neuromodulator state if enabled
+        if self.enable_neuromodulators and self.neuromodulators:
+            extended_state["neuromodulators"] = dict(self.neuromodulators.state.to_dict())  # type: ignore[assignment]
+
+        # Store trial metrics
+        self.trial_metrics.append(extended_state)
+
+        return extended_state
+
+    @profile_hot_path
+    @enforce_budget(max_time_ms=500.0)
+    def process_trials(
+        self,
+        observed: np.ndarray,
+        predicted: np.ndarray,
+        trial_type: str = "neutral",
+        precision_ext_arr: Optional[np.ndarray] = None,
+        precision_int_arr: Optional[np.ndarray] = None,
+        dt: float = 0.01,
+    ) -> Dict[str, np.ndarray]:
+        """
+        High-performance batch processing API using NumPy.
+        Returns synchronized vectors of process variables across all trials.
+        Optimized hot path.
+        """
+        # Scalar and batch consume identical RNG streams and state transitions.
+        observed, predicted = np.asarray(observed), np.asarray(predicted)
+        if observed.ndim != 1 or predicted.shape != observed.shape:
+            raise ValueError(
+                "observed/predicted must be matching one-dimensional arrays"
+            )
+        if not np.all(np.isfinite(observed)) or not np.all(np.isfinite(predicted)):
+            raise ValueError("nonfinite batch input")
+        for array in (precision_ext_arr, precision_int_arr):
+            if array is not None and (
+                np.asarray(array).shape != observed.shape
+                or not np.all(np.isfinite(array))
+                or np.any(np.asarray(array) <= 0)
+            ):
+                raise ValueError("invalid batch precision array")
+        checkpoint = self.dynamics.kernel.checkpoint()
+        histories = [
+            list(h)
+            for h in (
+                self.dynamics.S_history,
+                self.dynamics.theta_history,
+                self.dynamics.M_history,
+                self.dynamics.ignition_history,
+            )
+        ]
+        cost = self.dynamics._cost_integral
+        try:
+            rows = [
+                self.dynamics.step(
+                    float(x - y),
+                    0.0,
+                    None if precision_ext_arr is None else float(precision_ext_arr[i]),
+                    None if precision_int_arr is None else float(precision_int_arr[i]),
+                    dt,
+                )
+                for i, (x, y) in enumerate(zip(observed, predicted))
+            ]
+        except Exception:
+            self.dynamics.kernel.restore(checkpoint)
+            for history, old in zip(
+                (
+                    self.dynamics.S_history,
+                    self.dynamics.theta_history,
+                    self.dynamics.M_history,
+                    self.dynamics.ignition_history,
+                ),
+                histories,
+            ):
+                history.clear()
+                history.extend(old)
+            self.dynamics._cost_integral = cost
+            raise
+        return {
+            key: np.asarray([row[key] for row in rows])
+            for key in (
+                "S",
+                "theta",
+                "M",
+                "ignited",
+                "B_prop",
+                "event_probability",
+                "theta_eff",
+            )
+        }
+
+    def process_rt_trial(
+        self, rt: float, expected_rt: float, correct: bool, trial_type: str = "neutral"
+    ) -> Dict[str, float]:
+        """
+        Process a reaction time trial.
+
+        Args:
+            rt: Observed reaction time
+            expected_rt: Expected/baseline reaction time
+            correct: Whether response was correct
+            trial_type: Trial type for domain-specific threshold
+
+        Returns:
+            Dictionary of APGI metrics
+        """
+        # Normalize RT to prediction error
+        error = (rt - expected_rt) / expected_rt
+
+        # Correctness affects precision
+        precision_ext = 3.0 if correct else 1.0
+
+        return self.process_trial(
+            observed=error,
+            predicted=0.0,  # Expected: no deviation from baseline
+            trial_type=trial_type,
+            precision_ext=precision_ext,
+        )
+
+    def process_choice_trial(
+        self,
+        choice: int,
+        expected_choice: int,
+        reward: float,
+        trial_type: str = "neutral",
+    ) -> Dict[str, float]:
+        """
+        Process a choice/decision trial.
+
+        Args:
+            choice: Made choice (0 or 1)
+            expected_choice: Expected choice
+            reward: Received reward
+            trial_type: Trial type
+
+        Returns:
+            Dictionary of APGI metrics
+        """
+        # Choice prediction error
+        choice_error = float(choice != expected_choice)
+
+        # Reward affects interoceptive precision
+        precision_int = 1.0 + reward
+
+        return self.process_trial(
+            observed=choice_error,
+            predicted=0.0,
+            trial_type=trial_type,
+            precision_int=precision_int,
+        )
+
+    def process_detection_trial(
+        self,
+        detected: bool,
+        target_present: bool,
+        confidence: Optional[float] = None,
+        trial_type: str = "neutral",
+    ) -> Dict[str, float]:
+        """
+        Process a detection trial (e.g., visual search, change blindness).
+
+        Args:
+            detected: Whether participant detected target
+            target_present: Whether target was present
+            confidence: Optional confidence rating
+            trial_type: Trial type
+
+        Returns:
+            Dictionary of APGI metrics
+        """
+        # Detection error
+        correct = detected == target_present
+        error = 0.0 if correct else 1.0
+
+        # Confidence affects precision
+        precision_ext = (
+            confidence if confidence is not None else (2.0 if correct else 1.0)
+        )
+
+        return self.process_trial(
+            observed=error,
+            predicted=0.0,
+            trial_type=trial_type,
+            precision_ext=precision_ext,
+        )
+
+    def finalize(self) -> Dict[str, Any]:
+        """
+        Finalize experiment and compute comprehensive APGI metrics.
+
+        Returns:
+            Dictionary of experiment-level APGI metrics including neuromodulator states
+        """
+        self.experiment_summary = self.dynamics.get_summary()
+        from utils.apgi_evidence import run_identity
+
+        self.experiment_summary["run_identity"] = run_identity()
 
         # Add trial-level aggregates
         if self.trial_metrics:

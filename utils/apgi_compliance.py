@@ -261,10 +261,11 @@ class ComplianceManager:
         self.logger.info(f"Applying deletion routine '{routine}' to record {record_id}")
 
         # Execute deletion based on routine type
+        completed = True
         if routine == "soft_delete":
             self._soft_delete_record(record, record_id, routine)
         elif routine == "hard_delete":
-            self._hard_delete_record(record, record_id, routine)
+            completed = self._hard_delete_record(record, record_id, routine)
         elif routine == "anonymous":
             self._anonymous_record(record, record_id, routine)
         elif routine == "secure_erase":
@@ -279,9 +280,14 @@ class ComplianceManager:
             )
             raise ValueError(f"Unsupported deletion routine: {routine}")
 
-        self.logger.info(
-            f"Successfully applied deletion routine '{routine}' to record {record_id}"
-        )
+        if completed:
+            self.logger.info(
+                f"Successfully applied deletion routine '{routine}' to record {record_id}"
+            )
+        else:
+            self.logger.error(
+                f"Deletion routine '{routine}' was incomplete for record {record_id}"
+            )
 
     def _soft_delete_record(
         self, record: Dict[str, Any], record_id: str, routine: str
@@ -319,7 +325,7 @@ class ComplianceManager:
 
     def _hard_delete_record(
         self, record: Dict[str, Any], record_id: str, routine: str
-    ) -> None:
+    ) -> bool:
         """Hard delete record - permanently remove record data."""
         self.logger.info(f"Hard deleting record {record_id}")
 
@@ -358,7 +364,11 @@ class ComplianceManager:
 
             # Add error details if there were any errors
             if deletion_errors:
-                audit_entry["details"] = {"deletion_errors": deletion_errors}
+                audit_entry["details"] = {
+                    "error": "one or more associated files could not be deleted",
+                    "deletion_errors": deletion_errors,
+                }
+                audit_entry["status"] = "failure"
 
             self.audit_trail.append(audit_entry)
 
@@ -369,6 +379,9 @@ class ComplianceManager:
             }
             if deletion_errors:
                 audit_details["deletion_errors"] = deletion_errors
+                audit_details["error"] = (
+                    "one or more associated files could not be deleted"
+                )
 
             self.audit_sink.record_event(
                 event_type=AuditEventType.DATA_DELETED,
@@ -378,8 +391,20 @@ class ComplianceManager:
                 resource_id=record_id,
                 action="hard_delete",
                 details=audit_details,
-                status="success",
+                status="failure" if deletion_errors else "success",
+                error_message=(
+                    "one or more associated files could not be deleted"
+                    if deletion_errors
+                    else None
+                ),
             )
+
+            if deletion_errors:
+                raise OSError(
+                    f"hard deletion incomplete for {record_id}: "
+                    f"{len(deletion_errors)} associated file(s) could not be removed"
+                )
+            return not deletion_errors
 
         except Exception as e:
             self.logger.error(f"Error during hard delete of {record_id}: {e}")

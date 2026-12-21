@@ -110,17 +110,15 @@ class TestVerdicts:
         assert classify_prediction(confirmed, falsified) is expected
 
     def test_conflicting_flags_raise(self):
-        from utils.apgi_protocol_spec import VerdictConflictError
-
-        with pytest.raises(VerdictConflictError):
+        with pytest.raises(Exception) as raised:
             classify_prediction(True, True)
+        assert type(raised.value).__name__ == "VerdictConflictError"
 
     @pytest.mark.parametrize("bad", [1, 0, None, "yes"])
     def test_non_boolean_flags_raise(self, bad):
-        from utils.apgi_protocol_spec import VerdictConflictError
-
-        with pytest.raises(VerdictConflictError):
+        with pytest.raises(Exception) as raised:
             classify_prediction(bad, False)
+        assert type(raised.value).__name__ == "VerdictConflictError"
 
 
 class TestRuntimeProtocolLock:
@@ -139,33 +137,31 @@ class TestRuntimeProtocolLock:
         assert len(verify_protocol_lock()) >= 10
 
     def test_altered_protocol_rejected_before_use(self, tmp_path):
-        from utils.apgi_protocol_spec import ProtocolLockError
-
         folder = self._copy(tmp_path)
         target = folder / "protocol_1_cardiac_eeg.json"
         target.write_text(target.read_text(encoding="utf-8") + " ", encoding="utf-8")
-        with pytest.raises(ProtocolLockError, match="altered"):
+        with pytest.raises(Exception, match="altered") as raised:
             load_all_protocols(folder)
+        assert type(raised.value).__name__ == "ProtocolLockError"
         from utils.apgi_protocol_spec import ProtocolSpec
 
-        with pytest.raises(ProtocolLockError):
+        with pytest.raises(Exception) as raised:
             ProtocolSpec.from_file(target)
+        assert type(raised.value).__name__ == "ProtocolLockError"
 
     def test_unlocked_extra_protocol_rejected(self, tmp_path):
-        from utils.apgi_protocol_spec import ProtocolLockError
-
         folder = self._copy(tmp_path)
         (folder / "protocol_9_extra.json").write_text("{}", encoding="utf-8")
-        with pytest.raises(ProtocolLockError, match="not covered"):
+        with pytest.raises(Exception, match="not covered") as raised:
             load_all_protocols(folder)
+        assert type(raised.value).__name__ == "ProtocolLockError"
 
     def test_missing_manifest_rejected(self, tmp_path):
-        from utils.apgi_protocol_spec import ProtocolLockError
-
         folder = self._copy(tmp_path)
         (folder / "MANIFEST.json").unlink()
-        with pytest.raises(ProtocolLockError, match="missing"):
+        with pytest.raises(Exception, match="missing") as raised:
             load_all_protocols(folder)
+        assert type(raised.value).__name__ == "ProtocolLockError"
 
 
 class TestParameterDefaults:
@@ -183,8 +179,9 @@ class TestParameterDefaults:
 
 
 class TestReleaseMetadata:
-    def test_version_is_1_1_0(self):
-        assert get_version() == "1.1.0"
+    def test_app_and_protocol_versions_are_distinct(self):
+        assert get_version() == "1.2.0"
+        assert SPECIFICATION_VERSION == "1.1.0"
 
     def test_versions_agree(self):
         version = get_version()

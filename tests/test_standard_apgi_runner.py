@@ -131,8 +131,8 @@ class TestStandardAPGIRunner:
         assert (
             runner.experiment_name == "test_experiment"
         )  # nosec: B101 - Test assertion
-        assert runner.enable_hierarchical  # nosec: B101 - Test assertion
-        assert runner.enable_precision_gap  # nosec: B101 - Test assertion
+        assert not runner.enable_hierarchical  # extensions are off in CFG-CORE
+        assert not runner.enable_precision_gap  # outside CFG-CORE
 
     @patch("experiments.standard_apgi_runner.APGIIntegration")
     @patch("experiments.standard_apgi_runner.get_experiment_apgi_config")

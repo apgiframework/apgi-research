@@ -36,6 +36,12 @@ from unittest.mock import MagicMock
 import numpy as np
 import pytest
 
+# Some legacy modules create their audit-backed singleton during test-module
+# import, before pytest has a chance to run fixtures. Use a test-only key for
+# collection so the suite remains deterministic without weakening production
+# key validation.
+os.environ.setdefault("APGI_AUDIT_KEY", "0" * 64)
+
 # Add project root to path
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))

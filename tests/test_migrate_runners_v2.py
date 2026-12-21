@@ -51,15 +51,18 @@ x = 1
 """
         result = add_standardized_imports(content)
         lines = result.split("\n")
-        import_idx = [
+        standard_import_idx = [
             i
             for i, line in enumerate(lines)
-            if line.startswith("import") or line.startswith("from ")
+            if line.startswith("from standard_apgi_runner import")
+            or line.startswith("from apgi_cli import")
         ]
-        std_idx = [
-            i for i, line in enumerate(lines) if "Standardized APGI imports" in line
-        ][0]
-        assert std_idx > max(import_idx)  # nosec: B101 - Test assertion
+        original_import_idx = [
+            i
+            for i, line in enumerate(lines)
+            if line.startswith("import sys") or line.startswith("import os")
+        ]
+        assert min(standard_import_idx) > max(original_import_idx)
 
 
 class TestUpdateMainEntrypoint:
@@ -166,7 +169,7 @@ class TestRunnerFilesList:
         assert (
             "run_attentional_blink.py" in RUNNER_FILES
         )  # nosec: B101 - Test assertion
-        assert len(RUNNER_FILES) == 28  # nosec: B101 - Test assertion
+        assert len(RUNNER_FILES) == 29  # nosec: B101 - Test assertion
 
 
 class TestMain:
