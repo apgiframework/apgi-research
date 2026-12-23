@@ -1441,8 +1441,8 @@ class MeasurementEquations:
 
         if surprise_excess <= 0:
             # No ignition → long latency (or no P3b)
-            return P3B_NO_IGNITION_LATENCY + run_rng().normal(
-                0, P3B_NO_IGNITION_NOISE_STD
+            return float(
+                P3B_NO_IGNITION_LATENCY + run_rng().normal(0, P3B_NO_IGNITION_NOISE_STD)
             )
 
         # Latency reduction with surprise excess and precision
