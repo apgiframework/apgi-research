@@ -13,14 +13,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from apgi_integration import APGIParameters
+
 # Import APGI modules
-from apgi_integration import (
-    LegacyAPGIIntegration as APGIIntegration,
-    APGIParameters,
-    LegacyCoreEquations as CoreEquations,
-    LegacyDynamicalSystem as DynamicalSystem,
-    LegacyRunningStatistics as RunningStatistics,
-)
+from apgi_integration import LegacyAPGIIntegration as APGIIntegration
+from apgi_integration import LegacyCoreEquations as CoreEquations
+from apgi_integration import LegacyDynamicalSystem as DynamicalSystem
+from apgi_integration import LegacyRunningStatistics as RunningStatistics
 from progress_tracking import ProgressTracker, TrialResult
 from utils.git_operations import GitRollbackManager
 from utils.performance_monitoring import MemorySnapshot, PerformanceMonitor
@@ -805,14 +804,14 @@ class TestPerformanceMonitoring:
         # Add baseline operations (consistent duration)
         for i in range(15):
             metrics = monitor.start_operation(f"baseline_{i}")
-            time.sleep(0.005)  # 5ms baseline
             monitor.end_operation(metrics, success=True)
+            metrics.duration = 0.005  # fixed durations: wall-clock jitter is not tested
 
         # Add recent operations (significantly slower)
         for i in range(10):
             metrics = monitor.start_operation(f"recent_{i}")
-            time.sleep(0.2)  # 200ms, large enough for a stable regression signal
             monitor.end_operation(metrics, success=True)
+            metrics.duration = 0.2
 
         # Use windows that match our data: 15 baselines and 10 recents
         regression = monitor.detect_performance_regression(

@@ -768,6 +768,7 @@ def build_model_config(depth: int, model_vocab_size: int | None = None) -> GPTCo
 # Setup: tokenizer, model, optimizer, dataloader
 # ---------------------------------------------------------------------------
 
+
 def main() -> None:
     os.environ["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
     os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
@@ -781,8 +782,6 @@ def main() -> None:
     tokenizer = Tokenizer.from_directory()
     vocab_size = tokenizer.get_vocab_size()
     print(f"Vocab size: {vocab_size:,}")
-
-
 
     config = build_model_config(DEPTH, vocab_size)
     print(f"Model config: {asdict(config)}")
@@ -841,7 +840,6 @@ def main() -> None:
     # Training loop
     # ---------------------------------------------------------------------------
 
-    t_start_training = time.time()
     smooth_train_loss = 0
     total_training_time = 0
     step = 0
@@ -934,7 +932,6 @@ def main() -> None:
 
     # Final summary
     t_end = time.time()
-    startup_time = t_start_training - t_start
     steady_state_mfu = (
         100
         * num_flops_per_token
@@ -946,7 +943,9 @@ def main() -> None:
         else 0
     )
     peak_vram_mb = (
-        torch.cuda.max_memory_allocated() / 1024 / 1024 if torch.cuda.is_available() else 0
+        torch.cuda.max_memory_allocated() / 1024 / 1024
+        if torch.cuda.is_available()
+        else 0
     )
 
     print("---")

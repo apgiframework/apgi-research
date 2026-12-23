@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from utils.apgi_profiler import enforce_budget, profile_hot_path
+from utils.apgi_profiler import profile_hot_path
 
 # =============================================================================
 # APGI PARAMETERS
@@ -724,7 +724,7 @@ class LegacyAPGIIntegration:
     @property
     def S(self) -> float:
         """Accumulated surprise (proxy to dynamics.S)."""
-        return self.dynamics.S
+        return float(self.dynamics.S)
 
     @S.setter
     def S(self, value: float) -> None:
@@ -733,7 +733,7 @@ class LegacyAPGIIntegration:
     @property
     def theta(self) -> float:
         """Current threshold (proxy to dynamics.theta)."""
-        return self.dynamics.theta
+        return float(self.dynamics.theta)
 
     @theta.setter
     def theta(self, value: float) -> None:
@@ -902,8 +902,9 @@ class LegacyAPGIIntegration:
 
         return extended_state
 
+    # No fixed latency budget here: batch run time scales with the input size, and
+    # enforce_budget raises only after the work is done, discarding the results.
     @profile_hot_path
-    @enforce_budget(max_time_ms=500.0)
     def process_trials(
         self,
         observed: np.ndarray,
@@ -1180,7 +1181,8 @@ class LegacyAPGIIntegration:
             if self.experiment_summary is not None:
                 self.experiment_summary["neuromodulators"] = dict(nm_summary)  # type: ignore[assignment]
 
-        return self.experiment_summary
+        summary: Dict[str, Any] = self.experiment_summary
+        return summary
 
     def reset(self) -> None:
         """Reset for new experiment."""
@@ -1237,8 +1239,8 @@ class APGIIntegration:
         enable_neuromodulators: bool = False,
         *,
         seed: Optional[int] = None,
-        config=None,
-    ):
+        config: Any = None,
+    ) -> None:
         self.params = params or APGIParameters()
         self.dynamics = DynamicalSystem(params, config=config, seed=seed)
 
@@ -1306,8 +1308,11 @@ class APGIIntegration:
         )
 
     def compute_ignition_probability(
-        self, prediction_error=None, precision=None, somatic_marker=None
-    ):
+        self,
+        prediction_error: Any = None,
+        precision: Any = None,
+        somatic_marker: Any = None,
+    ) -> Any:
         """Read existing state propensity; use process_trial to ingest observations."""
         if any(
             value is not None for value in (prediction_error, precision, somatic_marker)
@@ -1403,19 +1408,22 @@ class APGIIntegration:
         # effective_threshold is the kernel readout used in this decision.
         # Create extended state dict with additional metadata
         extended_state = dict(state)  # Copy the float state
-        extended_state["trial_type"] = str(trial_type)  # type: ignore[assignment]
+        extended_state["trial_type"] = str(trial_type)
 
         # Add neuromodulator state if enabled
         if self.enable_neuromodulators and self.neuromodulators:
-            extended_state["neuromodulators"] = dict(self.neuromodulators.state.to_dict())  # type: ignore[assignment]
+            extended_state["neuromodulators"] = dict(
+                self.neuromodulators.state.to_dict()
+            )
 
         # Store trial metrics
         self.trial_metrics.append(extended_state)
 
         return extended_state
 
+    # No fixed latency budget here: batch run time scales with the input size, and
+    # enforce_budget raises only after the work is done, discarding the results.
     @profile_hot_path
-    @enforce_budget(max_time_ms=500.0)
     def process_trials(
         self,
         observed: np.ndarray,
@@ -1634,9 +1642,10 @@ class APGIIntegration:
         if self.enable_neuromodulators and self.neuromodulators:
             nm_summary = self.neuromodulators.get_summary()
             if self.experiment_summary is not None:
-                self.experiment_summary["neuromodulators"] = dict(nm_summary)  # type: ignore[assignment]
+                self.experiment_summary["neuromodulators"] = dict(nm_summary)
 
-        return self.experiment_summary
+        summary: Dict[str, Any] = self.experiment_summary
+        return summary
 
     def reset(self) -> None:
         """Reset for new experiment."""

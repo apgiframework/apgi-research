@@ -447,3 +447,15 @@ class TestValidateConfigChecksumEdgeCases:
         monkeypatch.delenv("APGI_CONFIG_SECRET_KEY", raising=False)
         with pytest.raises(ValueError, match="APGI_CONFIG_SECRET_KEY"):
             validate_config_checksum({"a": 1}, "somehash")
+
+
+def test_explicit_subprocess_policy_stays_local():
+    """A per-call policy is honoured and does not replace the default."""
+    from utils import apgi_security as security
+
+    security.get_secure_subprocess_wrapper()
+    narrow = security.SubprocessSecurityPolicy(["xdg-open"])
+
+    assert security.get_secure_subprocess_wrapper(narrow).policy is narrow
+    assert security.get_secure_subprocess_wrapper().policy.is_allowed("python3")
+    assert not security.get_secure_subprocess_wrapper().policy.is_allowed("xdg-open")

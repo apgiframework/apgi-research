@@ -6,6 +6,8 @@ import os
 import sys
 from unittest.mock import patch
 
+import pytest
+
 # Add parent directory to the path to import the module
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -33,9 +35,10 @@ class TestMissingLinesCoverage:
 
             # Mock os.remove to raise an exception
             with patch("os.remove", side_effect=OSError("Permission denied")):
-                self.manager._execute_deletion(record, "hard_delete")
+                # An incomplete deletion fails closed and is still audited.
+                with pytest.raises(OSError, match="hard deletion incomplete"):
+                    self.manager._execute_deletion(record, "hard_delete")
 
-                # Per-file failures are recorded in the audit trail, not re-raised
                 entries = [
                     e
                     for e in self.manager.audit_trail

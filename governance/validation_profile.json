@@ -56,7 +56,7 @@
     "APGI-CON-002"
   ],
   "framework_version": "1.2",
-  "source_ssot_sha256": "5eed21cb377f39ed65db0b8db013a534074c14dfad83d6ee3f11af6c8458aab7",
+  "source_ssot_sha256": "8ddb491aa6e8e77d4834a3e13ef1c76cf0843a14bf86bf9072b85be895251b31",
   "supported_model": "Local SSOT 1.2 CFG-CORE / CFG-CORE-R; additional local flags remain exploratory",
   "qualification": "Local implementation and tests; upstream registry/reference, recovery and release approval outstanding"
 }

@@ -9,9 +9,9 @@ def test_long_run_memory_and_throughput(benchmark=None):
     apgi = APGIIntegration()
     n_trials = 100000
 
-    # Temporarily disable performance budget checking for stress test
+    # Bypass the profiling decorator for the stress test
     # Get the unwrapped function (without decorators) and rebind to instance
-    unwrapped_func = apgi.process_trials.__wrapped__.__wrapped__
+    unwrapped_func = apgi.process_trials.__wrapped__
     apgi.process_trials = MethodType(unwrapped_func, apgi)
 
     # Process batch trials

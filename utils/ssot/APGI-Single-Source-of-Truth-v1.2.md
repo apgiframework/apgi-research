@@ -2,14 +2,16 @@
 
 # **1\. Document control**
 
+## **Table 1\. Project Information**
+
 | Document | APGI Technical Reference and Single Source of Truth (SSOT) |
 | :---- | :---- |
 | **Framework version** | APGI v1.2 |
 | **Release date** | December 9, 2026 |
-| **Current archive** | APGI release v1.2 · DOI 10.5281/zenodo.25024109 |
+| **Current archive** | APGI release v1.2 · [https\://doi.org/10.5281/zenodo.25024109](https://doi.org/10.5281/zenodo.25024109) |
 | **Registry version** | apgi-lean specification 0.7.0 · registry hash recorded in Apgi/Spec.lean and verification/reports/release-manifest.json (not repeated here: this document is itself a pinned registry source) |
-| **Prior release** | APGI series, Zenodo release v1.1, October 22, 2026 · DOI 10.5281/zenodo.23551315 (release v1.1) · concept DOI 10.5281/zenodo.21632263 (all versions) |
-| **Registration** | OSF osf.io/yk29g; base registration August 24, 2026; Amendment 1 filed October 22, 2026; Amendment 2 recorded as filed December 9, 2026 · DOI 10.17605/OSF.IO/YK29G |
+| **Prior release** | APGI series, Zenodo release v1.1, October 22, 2026 · [https\://doi.org/10.5281/zenodo.23551315](https://doi.org/10.5281/zenodo.23551315) (release v1.1) · concept DOI 10.5281/zenodo.21632263 (all versions) |
+| **Registration** | OSF [https\://osf.io/yk29g](https://osf.io/yk29g); base registration August 24, 2026; Amendment 1 filed October 22, 2026; Amendment 2 recorded as filed December 9, 2026 · [https\://doi.org/10.17605/OSF.IO/YK29G](https://doi.org/10.17605/OSF.IO/YK29G) |
 | **Author** | Dimitry Pesochin · ORCID 0009-0005-0328-2896 · dimitry@apgiframework.com |
 | **Licenses** | Text and records: CC BY 4.0. Software: MIT |
 
@@ -30,6 +32,8 @@ Two layers follow from that decision. The **scientific layer** holds the equatio
 APGI is a computational theory of **access consciousness**: the availability of information for flexible report, decision and deliberate control. It proposes that conscious access occurs when precision-weighted prediction-error signals accumulate past a threshold that changes with metabolic cost, expected information value, bodily state and neuromodulatory context. APGI does not, by itself, establish phenomenal consciousness, subjective experience or a complete theory of consciousness. The phenomenal boundary is not an epistemic tier.
 
 ## **2.1 Load-bearing commitments**
+
+## **Table 2\. Load-Bearing Commitments**
 
 |  ID | Commitment | Content |
 | :---- | :---- | :---- |
@@ -54,7 +58,7 @@ The **minimal core** consists of the two-channel precision-weighted excess error
 * that agreement with GNWT, predictive processing, active inference or other theories supports APGI’s distinctive commitments;  
 * that a Lean proof, a passing test or a coverage figure is empirical evidence.
 
-Each item is a hypothesis that requires evidence at the level of measurement, model identification and causal inference appropriate to the claim.
+Positive empirical claims on these topics require evidence at the relevant level of measurement, model identification and causal inference. Formal verification establishes consequences of definitions; it does not by itself establish empirical correspondence.
 
 # **3\. Governing sources and precedence**
 
@@ -64,6 +68,8 @@ Each item is a hypothesis that requires evidence at the level of measurement, mo
 
 Each authority governs one kind of content, and a lower authority never overrides a higher one within that scope.
 
+## **Table 3\. Unified Precedence**
+
 |  Rank | Authority | Governs | Notes |
 | :---- | :---- | :---- | :---- |
 | **1** | **OSF registration osf.io/yk29g and its amendments (SRC-OSF)** | Registered protocol methods, prediction wording, thresholds, severities, scenarios, analysis decisions | Immutable for its own confirmatory analyses. Changes only by prospective amendment. |
@@ -72,12 +78,16 @@ Each authority governs one kind of content, and a lower authority never override
 | **4** | **Mathematical Specification (SRC-MATHSPEC)** | Equation derivations, numerical worked values, execution order (Mathematical Specification §13) | Must match rank 3; a mismatch is a CI failure. |
 | **5** | **Dynamical Formulation (SRC-DYN)** | Mechanisms and extensions | Cannot override the registered analysis plan. |
 | **6** | **Papers 1–4, Advances, Theoretical Positioning, Thermodynamic Grounding** | Explanation and argument | Never change governing equations or registration. |
-| **7** | **Software (apgi-implementation, apgi-validation, apgi-lean, apgi-verify)** | Implementation of ranks 1–4 | Must identify commit, version, configuration, seeds and deviations. |
+| **7** | **Software (apgi-implementation, apgi-validation, apgi-lean, apgi-implementation)** | Implementation of ranks 1–4 | Must identify commit, version, configuration, seeds and deviations. |
 
 * **falsification\_thresholds.py** and **criteria\_registry.py** are generated artifacts of rank 1\. CI MUST fail when any numeric threshold in them differs from the OSF record.  
 * Historical publications keep their original definitions. A discrepancy triggers a change request, not silent replacement.
 
+**Reference resolution.** Author-year citations in this technical reference resolve to APGI-References.bib in the same archive release. The archive checksum file (APGI-v1.2-SHA256SUMS.txt) records the digest of that file. SRC identifiers in section 3.2 govern source authority; an author-year citation is not a substitute for a versioned SRC record. A standalone distribution of this document must include the cited reference records.
+
 ## **3.2 Source registry**
+
+## **Table 4\. Source Registry**
 
 | Source ID | Title |
 | :---- | :---- |
@@ -98,6 +108,8 @@ Each source record MUST carry title, version, date, URI, sha256 or commit, secti
 
 APGI uses five independent classification axes. A label on one axis never implies a label on another.
 
+## **Table 5\. Classification Axes**
+
 | Axis | Allowed labels | Use |
 | :---- | :---- | :---- |
 | **Epistemic tier** | Tier 1 thermodynamic (J, W, K, ATP counts) · Tier 2 information (bits, nats, bits/s) · Tier 3 algorithmic (AU, seconds, probabilities; EEG/iEEG and behavior) | Classifies the currency of a claim. Always write the word “Tier”. |
@@ -109,6 +121,8 @@ APGI uses five independent classification axes. A label on one axis never implie
 ## 
 
 ## **4.1 Tier boundaries and bridge currencies**
+
+## **Table 6\. Tier Boundaries and Bridge Currencies**
 
 | Tier | Currency and measurement | Boundary |
 | :---- | :---- | :---- |
@@ -145,6 +159,8 @@ The registry labels every claim as **proved** (Lean theorem, axiom-audited), **t
 
 ## **5.2 State variables**
 
+## **Table 7\. State Variables**
+
 | Symbol | Definition | Unit / range |
 | :---- | :---- | :---- |
 | **xᵉ\_t, xⁱ\_t** | Observed exteroceptive and interoceptive input | channel units |
@@ -177,6 +193,8 @@ The human-readable view of apgi-lean/specification/parameters.json. Every row is
 
 ## **6.1 Core model**
 
+## **Table 8\. Core Model Parameters**
+
 | Symbol | Meaning | Unit | Default | Range / constraint |
 | :---- | :---- | :---- | :---- | :---- |
 | **dt (dt₀)** | Integration step; reference step for θ₀ and τ\_σ calibration | s | 0.01 | dt ≤ min(τ\_S, τ\_θ, τ\_Π)/10 |
@@ -208,6 +226,8 @@ The human-readable view of apgi-lean/specification/parameters.json. Every row is
 
 ## **6.2 Neuromodulation, somatic marker, cost and value**
 
+## **Table 9\. Neuromodulation, Somatic Marker, Cost and Value Parameters**
+
 | Symbol | Meaning | Unit | Default | Range / constraint |
 | :---- | :---- | :---- | :---- | :---- |
 | **g\_ACh** | Exteroceptive cholinergic gain | — | 1 | ≥ 0 |
@@ -233,6 +253,8 @@ The human-readable view of apgi-lean/specification/parameters.json. Every row is
 ## 
 
 ## **6.3 Multiscale, reservoir, valence and bridge parameters**
+
+## **Table 10\. Multiscale, Reservoir, Valence and Bridge Parameters**
 
 | Symbol | Meaning | Unit | Default | Range / constraint |
 | :---- | :---- | :---- | :---- | :---- |
@@ -265,6 +287,8 @@ The human-readable view of apgi-lean/specification/parameters.json. Every row is
 
 ## **6.4 Measurement and decision parameters**
 
+## **Table 11\. Measurement and Decision Parameters**
+
 | Symbol | Meaning | Value | Status |
 | :---- | :---- | :---- | :---- |
 | **α\_psy** | Registered Weibull shape k on linear contrast (Pred 1.E) | confirm: HDI lower ≥ 10 and ΔAIC \> 10 | Registered |
@@ -293,8 +317,6 @@ Equation identifiers follow apgi-lean/specification/equations.json where an entr
 Channel-specific rates η\_pred,e and η\_pred,i apply. This rule is the minimum executable learning update. A full generative model MAY update ϑ\_gen by a declared objective (for example free-energy descent) as a named extension; the model class, optimizer and learning rate MUST be stated.
 
 ## **7.2 Standardization**
-
-## 
 
 ## **z\_t \= (ε\_t − μ\_ref,t) / (σ\_ref,t \+ ε\_stab) EQ-STD-1**
 
@@ -336,7 +358,7 @@ The dopamine bias is non-monotonic in salience: for β\_DA \> 0, \|zⁱ \+ β\_D
 
 ## **\|z\|\_ex \= \|z\| − m₀, m₀ \= √(2/π) ≈ 0.7979 EQ-EXCESS-1**
 
-The excess correction gives S\_inst and S a stimulus-free mean of zero, so both may be negative and θ₀ is stated on this excess-surprise scale. Without it, the stimulus-free mean of S\_inst at Π\_rel ≈ 1 would be ≈ 1.60 AU, above the entire θ₀ band, and the model would ignite continuously. Equal-magnitude errors of opposite sign contribute equally. The proposed-SSOT rectified form max(\|z\| − z\_ref, 0\) is **not adopted**: it has positive stimulus-free expected drive and removes baseline centering.
+The excess correction gives S\_inst and S a stimulus-free mean of zero, so both may be negative and θ₀ is stated on this excess-surprise scale. Without it, the stimulus-free mean of S\_inst at Π\_rel ≈ 1 would be ≈ 1.60 AU, above the entire θ₀ band, and the model would ignite at a stimulus-free rate close to r\_max under the hazard sampler (EQ-HAZARD-1). Equal-magnitude errors of opposite sign contribute equally. The proposed-SSOT rectified form max(\|z\| − z\_ref, 0\) is **not adopted**: it has positive stimulus-free expected drive and removes baseline centering.
 
 R3: channel interaction. The core sums the two channels (additive form). Because each term has stimulus-free mean zero, raising Πⁱ\_rel in an exteroceptive detection task adds variance and no stimulus-locked signal: exteroceptive d′ stays at 1.31, 1.30, 1.24 for Πⁱ\_rel \= 0.7, 1.0, 1.4. A positive interoceptive effect on exteroceptive sensitivity requires a declared coupling assumption (the stimulus evokes an interoceptive error).
 
@@ -506,6 +528,8 @@ The hysteresis width 4u₀(−a/3)^{3/2} is a testable parameter, and the linear
 
 The execution order is part of the model: changing it changes results at identical parameters. v1.2 reproduces Mathematical Specification §13 (Table 3\) and adds the refractory step. The proposed-SSOT 17-step pipeline (statistics before standardization, ignition after accumulation, threshold before ignition) is **not adopted**.
 
+## **Table 12\. Canonical Computational Pipeline**
+
 | Step | Operation | Equation |
 | :---- | :---- | :---- |
 | **1** | Acquire xᵉ\_t, xⁱ\_t | — |
@@ -545,6 +569,8 @@ Results computed under the uncentered drive, per-step Bernoulli sampling, dt \= 
 
 Configuration names are reserved; parameter counts are not claimed until the manifest enumerates them (blocker B-05). Each manifest lists every active equation, parameter, default, fit range, initialization, module flag and likelihood, and counts fitted parameters separately from fixed constants, latent states, nuisance parameters and inputs.
 
+## **Table 13\. Model Configurations and Optional Extensions**
+
 | Module | Flag (default) | Equations | Status |
 | :---- | :---- | :---- | :---- |
 | **Minimal core** | always on | EQ-ERR-1 … EQ-ALLO-1, EQ-RESET-1 | Canonical |
@@ -583,11 +609,11 @@ Divisive normalization (Carandini & Heeger, 2012; Ohshiro et al., 2011\) constra
 
 # **12\. Multiscale and oscillatory architecture**
 
-## 
-
 ## **12.1 Temporal strata**
 
 Five analytical strata ℓ ∈ {0, 1, 2, 3, 4} are sampling points on a continuous cortical timescale gradient, not five discrete compartments. Ignition dynamics are defined for ℓ ≥ 1; Level 0 is reflexive processing outside the access-ignition model.
+
+## **Table 14\. Temporal Strata**
 
 | Level | Approximate domain | Proposed function | Integration / broadcast / recovery |
 | :---- | :---- | :---- | :---- |
@@ -601,9 +627,9 @@ Level-1 values are anchored to EEG and psychophysics. Values at Levels 2–4 are
 
 ## **12.2 Geometric spacing and its limitation**
 
-## 
-
 ## **τ\_ℓ \= τ₀ · k^ℓ, τ₀ \= 50 ms, k ≈ 133 EQ-GEO-1**
+
+## **Table 15\. Level Timescales Under Geometric Spacing**
 
 | Level | k \= 133 (v1.1, retained) | k \= 126 (proposed SSOT, not adopted) |
 | :---- | :---- | :---- |
@@ -644,8 +670,6 @@ The ODE describes **salience-driven** precision (attentional gain on surprising 
 **Open item PD-LOOP-GAIN (task 35).** Production defaults τ\_Π \= 1000 s, C\_down \= 0.1 s⁻¹, C\_up \= 0.05 s⁻¹, γ\_ψ \= 2 give a loop gain of 2 × 10⁴. Either set τ\_Π in \[1, 7.07) s at the current couplings (for example 5 s, gain 0.5), or keep τ\_Π and scale the couplings to the Paper 3 gains (C\_down \= 0.1/τ\_Π, C\_up \= 0.05/τ\_Π, gain 0.02). Then resolve PD-LOOP-GAIN and move the production pin.
 
 **Conjecture (not proved):** for the autonomous part of the system, a quadratic Lyapunov function V \= Σ\_ℓ\[(Π\_ℓ − Π\_ℓ\*)² \+ (θ\_ℓ − θ\_ℓ\*)²\] satisfies V̇ ≤ −λV with λ ≥ min(1/τ\_Π, 1/τ\_θ)·(1 − loop gain) \> 0, which would give local exponential stability, and input-to-state stability holds under bounded forcing.
-
-## 
 
 ## **12.6 Cross-level salience, valence transform and aggregation**
 
@@ -695,13 +719,15 @@ Magnitude, not direction, drives ignition: opposite-signed errors do not cancel 
 
 zₜ \= \[zᵉₜ, zⁱ\_eff,t\]ᵀ stacks the standardized errors (Mathematical Specification §10); the observations are xᵉₜ and xⁱₜ, and u(t) denotes urgency only (EQ-URG-1). W\_in and sparse recurrent W\_res are fixed; W\_out is trained by ridge regression on a calibration set and frozen before confirmatory testing, with its training target preregistered. Proposed N ≈ 10³; ρ\_res ∈ \[0.70, 0.95\]; fading-memory timescales ≈ 10 ms to 2 s; τ\_res \= 1/α\_res, with time-varying τ\_res(t) implementing liquid time-constant dynamics. Implementations use heterogeneous time constants; homogeneous-τ results are labeled approximate. Rectification keeps the reservoir from subtracting from S. The effective gain ρ\_eff may transiently approach criticality (ρ\_crit ≈ 1\) around ignition while the fixed spectral radius stays subcritical. A generic reservoir is not automatically a liquid neural network.
 
-**Paper 2 proof-of-concept (N \= 500, homogeneous τ; provisional pending N ≥ 1,000):** the all-or-none transition is present across ρ\_res ∈ \[0.85, 0.95\] and sharpest at 0.95; sharpness falls monotonically below 0.90; access becomes graded below ρ\_res ≈ 0.80; 0.80–0.85 is unresolved. All-or-none ignition in this model needs ρ\_res ≳ 0.85, and \[0.70, 0.80) is treated as the low-arousal regime pending validation. Prediction: manipulations that shorten fading memory should flatten single-trial ignition statistics. Hysteresis was not observed for ρ\_res ≤ 0.99.
+Paper 2 proof-of-concept (N \= 500, homogeneous τ; provisional pending N ≥ 1,000): the all-or-none transition is present across ρ\_res ∈ \[0.85, 0.95\] and sharpest at 0.95; sharpness falls monotonically below 0.90; access becomes graded below ρ\_res ≈ 0.80; 0.80–0.85 is unresolved. All-or-none ignition in this model needs ρ\_res ≳ 0.85, and \[0.70, 0.80) is treated as the low-arousal regime pending validation. Prediction: manipulations that shorten fading memory should flatten single-trial ignition statistics. Hysteresis was not observed for ρ\_res ≤ 0.99.
 
-w\_res is optional. If preregistered comparison supports a practically negligible w\_res, the readout leaves the ignition equation and the reservoir stays as substrate (framework falsifier **F\_res**, Severity B, conditional until its dataset, model and criterion are registered by amendment). Reservoir dynamics cover Levels 0–1 only; Levels 2–4 need machinery beyond its fading-memory ceiling. The proposed-SSOT generic interface EQ-14 (r \= R(r, u; W, τ\_r)) is retained only as a software abstraction over EQ-RES-1/2.
+w\_res is optional. If preregistered comparison supports a practically negligible w\_res, the readout leaves the ignition equation and the reservoir stays as substrate (framework falsifier F\_res, Severity B, conditional until its dataset, model and criterion are registered by amendment). Reservoir dynamics cover Levels 0–1 only; Levels 2–4 need machinery beyond its fading-memory ceiling. The proposed-SSOT generic interface EQ-14 (r \= R(r, u; W, τ\_r)) is retained only as a software abstraction over EQ-RES-1/2.
 
 # **14\. Biological and neuromodulatory mapping**
 
 Every association below is a hypothesis, not an exclusive assignment, and requires independent validation with receptor, dose, timing and specificity information.
+
+## **Table 16\. Biological and Neuromodulatory Mapping**
 
 | Modulator | APGI role | Rule | Notes |
 | :---- | :---- | :---- | :---- |
@@ -711,13 +737,13 @@ Every association below is a hypothesis, not an exclusive assignment, and requir
 | **Serotonin (5-HT)** | Additive threshold offset, read-out only | θ\_eff \= … \+ β\_5HT | Default 0; sign hypothesis β\_5HT \> 0 (R17, Tier 3). |
 | **vmPFC–insula marker** | Somatic-marker gain on Πⁱ | exp(β\_SM·M̂(c,a)) | Measurement EQ-SM-1; awareness rule R15. |
 
-**R4**: Pred 0.B and the ACh assignment (amendment required before Protocol 0 runs). OSF Pred 0.B treats a physostigmine-induced HEP increase (≥ 15%, BF₁₀ ≥ 100\) as evidence that HEP indexes interoceptive precision, but the role table routes ACh to exteroceptive precision only, so physostigmine has no route to Πⁱ\_eff. Reconcile by one of: (i) add a noradrenergic arm as the channel-consistent manipulation (atomoxetine is already the Tier-3 fallback of Protocol 5; Bymaster et al., 2002); (ii) restate Pred 0.B as a test of HEP sensitivity to cholinergic gain in general, in which case passing it does not support channel specificity; or (iii) revise the role table so that ACh also modulates the interoceptive channel, with that route stated and tested.
+**R4:** Pred 0.B and the ACh assignment (registered in Amendment 2, A2.2, filed December 9, 2026; the noradrenergic arm, option (i), is adopted). OSF Pred 0.B treats a physostigmine-induced HEP increase (≥ 15%, BF₁₀ ≥ 100\) as evidence that HEP indexes interoceptive precision, but the role table routes ACh to exteroceptive precision only, so physostigmine has no route to Πⁱ\_eff. Reconcile by one of: (i) add a noradrenergic arm as the channel-consistent manipulation (atomoxetine is already the Tier-3 fallback of Protocol 5; Bymaster et al., 2002); (ii) restate Pred 0.B as a test of HEP sensitivity to cholinergic gain in general, in which case passing it does not support channel specificity; or (iii) revise the role table so that ACh also modulates the interoceptive channel, with that route stated and tested.
 
-**R6**: NE sign (reporting rule, adopted). v1.1 gave γ\_NE a positive default. During elevated tonic LC discharge, monkeys’ d′ and response threshold both fell, with more responses to non-targets (Aston-Jones & Cohen, 2005). A go/no-go response threshold is not the access threshold, so this does not refute γ\_NE \> 0; it removes the grounds for assuming it. v1.2 sets no default sign, requires a prior symmetric about zero, separates tonic from phasic NE in any protocol that manipulates or indexes NE, and names the adaptive-gain inverted U as a comparator.
+**R6:** NE sign (reporting rule, adopted). v1.1 gave γ\_NE a positive default. During elevated tonic LC discharge, monkeys’ d′ and response threshold both fell, with more responses to non-targets (Aston-Jones & Cohen, 2005). A go/no-go response threshold is not the access threshold, so this does not refute γ\_NE \> 0; it removes the grounds for assuming it. v1.2 sets no default sign, requires a prior symmetric about zero, separates tonic from phasic NE in any protocol that manipulates or indexes NE, and names the adaptive-gain inverted U as a comparator.
 
-**R17**: serotonin sign (Proposed extension, Tier 3). Optogenetic activation of dorsal raphe 5-HT neurons increased mice’s ability to withhold a premature response while waiting several seconds, without appetitive or aversive effect (Fonseca et al., 2015; Miyazaki et al., 2014). Mapped onto the model this is β\_5HT \> 0: a constant criterion shift toward conservative reports that does not scale with θ. The mapping is an analogy from response withholding to access. The proposed-SSOT placement of β\_5HT inside the threshold state is not adopted.
+**R17:** serotonin sign (Proposed extension, Tier 3). Optogenetic activation of dorsal raphe 5-HT neurons increased mice’s ability to withhold a premature response while waiting several seconds, without appetitive or aversive effect (Fonseca et al., 2015; Miyazaki et al., 2014). Mapped onto the model this is β\_5HT \> 0: a constant criterion shift toward conservative reports that does not scale with θ. The mapping is an analogy from response withholding to access. The proposed-SSOT placement of β\_5HT inside the threshold state is not adopted.
 
-**R15**: somatic marker and awareness (reporting rule). Iowa Gambling Task participants report knowledge of the advantageous strategy at least as reliably as behavior shows it (Maia & McClelland, 2004), so anticipatory autonomic signals there do not establish a nonconscious marker. Any protocol interpreting M̂ as preceding access (Pred 2.C) collects a trial-level knowledge probe and reports whether M̂ leads reportable knowledge. Without the probe, M̂ is an anticipatory autonomic-valuation estimate with no claim about its conscious status.
+**R15:** somatic marker and awareness (reporting rule). Iowa Gambling Task participants report knowledge of the advantageous strategy at least as reliably as behavior shows it (Maia & McClelland, 2004), so anticipatory autonomic signals there do not establish a nonconscious marker. Any protocol interpreting M̂ as preceding access (Pred 2.C) collects a trial-level knowledge probe and reports whether M̂ leads reportable knowledge. Without the probe, M̂ is an anticipatory autonomic-valuation estimate with no claim about its conscious status.
 
 # **15\. Thermodynamic and information-theoretic bridges**
 
@@ -748,11 +774,11 @@ E\_event is incremental energy in a specified region and interval; N\_b is a spe
 
 “Bit” has no fixed meaning until the estimator names its level. Behavioral throughput is ≈ 10 bits/s against ≈ 10⁹ bits/s gathered by the senses (Zheng & Meister, 2025), so a 300 ms ignition window carries ≈ 3 behavioral bits. Whole-brain power is ≈ 20 W. If one ignition claimed only 0.1% of that for 300 ms (6 × 10⁻³ J), it would consume ≈ 7 × 10¹⁶ ATP, so κ\_beh ≈ 2 × 10¹⁶ ATP/bit, more than twelve orders of magnitude above the retirement band under an assumption that favors the band. The band \[10, 10⁴\] matches synapse- and sensory-neuron-level estimates (Laughlin et al., 1998). v1.2 therefore requires:
 
-1. The estimator level (synaptic, population code or behavioral) is fixed and justified before calibration, and κ carries it as a subscript: κ\_syn, κ\_pop, κ\_beh.
-
-2. The registered retirement band applies to κ\_syn. A separate band for κ\_pop or κ\_beh needs a prospective amendment.
-
+1. The estimator level (synaptic, population code or behavioral) is fixed and justified before calibration, and κ carries it as a subscript: κ\_syn, κ\_pop, κ\_beh.  
+2. The registered retirement band applies to κ\_syn. A separate band for κ\_pop or κ\_beh needs a prospective amendment.  
 3. The gap between κ\_syn and κ\_beh is reported as a quantity of interest: the energy a broadcast spends per bit of behaviorally expressed information. It links the bridge to the selectivity argument (energy limits the fraction of neurons active at once; Lennie, 2003; Attwell & Laughlin, 2001).
+
+## **Table 17\. Illustrative Information Denominators**
 
 | Illustrative denominator | Interpretation |
 | :---- | :---- |
@@ -765,6 +791,8 @@ E\_event is incremental energy in a specified region and interval; N\_b is a spe
 Thermodynamic normalization of cost, C \= E/E\_ref with E\_ref \> 0 and c\_θ mapping C into threshold modulation (c\_θ \= κ·Δb·λ\_c is an interpretive factorization only), is retained as a proposed empirical coefficient for future calibration. It does not replace EQ-COST-1.
 
 # **16\. Measurement and operationalization**
+
+## **Table 18\. Measurement and Operationalization of Constructs**
 
 | Construct | Candidate observable | Limitation |
 | :---- | :---- | :---- |
@@ -792,6 +820,8 @@ The Appendix-A simulation of the canonical loop (trial-window read-out, per-step
 
 Independent support exists for “θ moves the criterion”: lower pre-stimulus alpha yields a more liberal criterion (Iemi et al., 2017); pre-stimulus power predicts awareness ratings but not accuracy (Benwell et al., 2017\) and biases confidence but not accuracy (Samaha et al., 2017). In one data set, cardiac phase changed d′ (1.59 diastole vs. 1.48 systole) without a criterion difference, while HEP tracked the criterion (Al et al., 2020).
 
+## **Table 19\. Signal-Detection Signatures of the Core Model**
+
 | Claim type | Registered dependent variable |
 | :---- | :---- |
 | **Exteroceptive precision Πᵉ** | d′ |
@@ -808,15 +838,19 @@ A criterion effect counts toward a threshold claim only with a control that sepa
 
 Before fitting participant data, implementations MUST demonstrate practical recovery on synthetic data generated across the intended parameter range and publish the code and results. Recovery failure is never falsification.
 
+## **Table 20\. Parameter Recovery Standards**
+
 | Standard | Role | Status |
 | :---- | :---- | :---- |
 | **Pearson r \> 0.85 (recovered vs. true)** | OSF target for the HIGH recovery tier; not yet established for the registered parameters | Registered target |
-| **Median range-scaled error \< 20%** | Gates the validity of the decisive model comparison; an ungated comparison is not run. Not a falsifier at any severity. | Proposed reading, pending amendment |
-| **Failed recovery disposition** | Before data collection, exactly one of: fixed from external measurement; constrained by a stated informative prior; redesignated as requiring auxiliary measurement. Never retained as freely fitted. | Proposed reading, pending amendment |
+| **Median range-scaled error \< 20%** | Gates the validity of the decisive model comparison; an ungated comparison is not run. Not a falsifier at any severity. | Registered in Amendment 2 (A2.5) |
+| **Failed recovery disposition** | Before data collection, exactly one of: fixed from external measurement; constrained by a stated informative prior; redesignated as requiring auxiliary measurement. Never retained as freely fitted. | Registered in Amendment 2 (A2.5) |
 
 ## 
 
 ## **17.1 Structural degeneracies and their recovery tests**
+
+## **Table 21\. Structural Degeneracies and Recovery Tests**
 
 | Relationship | Problem | Required handling / test |
 | :---- | :---- | :---- |
@@ -831,11 +865,11 @@ Before fitting participant data, implementations MUST demonstrate practical reco
 
 **Required diagnostics:** posterior correlations, profile likelihood, simulation-based calibration and out-of-sample prediction. Report failure to identify; do not interpret unidentified parameters biologically.
 
-# 
-
 # **18\. Competing model registry (R13)**
 
 A “serious comparator” is a published, runnable model whose version is locked before fitting, compared on shared observables, data splits and likelihoods, with matched or penalized complexity. Comparison against broad theory labels (GNWT, IIT 4.0, PP/FEP, RPT, graded access) is insufficient, and one proxy implementation cannot falsify a broad theory. Each protocol selects the comparators that apply and reports the rest as not applicable.
+
+## **Table 22\. Competing Model Registry**
 
 | ID | Comparator | Tests |
 | :---- | :---- | :---- |
@@ -861,6 +895,8 @@ This section reproduces the locked registration (osf.io/yk29g, Amendment 1, SRC-
 
 ## **19.1 Falsifiable hypothesis register (OSF Table 12\)**
 
+## **Table 23\. Falsifiable Hypothesis Register**
+
 | H | Pred-ID | Hypothesis | Benchmark | Falsifier | Min n | Severity |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
 | **H1** | **1.C** | Interoceptive accuracy (continuous) moderates 1.A/1.B | IA × condition on P3b, β\_std ≥ 0.30, α \= 0.0125 | β\_std \< 0.10 with BF₀₁ ≥ 6 | 62 / 48 | B |
@@ -880,6 +916,8 @@ This section reproduces the locked registration (osf.io/yk29g, Amendment 1, SRC-
 
 ## **19.2 Non-falsifiable, conditional or asymmetric commitments (OSF Table 13\)**
 
+## **Table 24\. Non-Falsifiable, Conditional and Asymmetric Commitments**
+
 | H | ID | Commitment | Status |
 | :---- | :---- | :---- | :---- |
 | **H7** | **Bridge-T1 (κ)** | Energy–information bridge | Conditional calibration target (§15.2) |
@@ -889,6 +927,8 @@ This section reproduces the locked registration (osf.io/yk29g, Amendment 1, SRC-
 ## 
 
 ## **19.3 Master prediction register (OSF Table 15\)**
+
+## **Table 25\. Master Prediction Register**
 
 | Pred | Protocol | Construct | Standard | Severity | HEP-dep. |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -931,7 +971,9 @@ Any code absent from this register by omission is exploratory; a code carrying a
 
 # **20\. Experimental protocol registry**
 
-All protocols were pre-collection at registration; ethics approval was not yet submitted and the sponsoring institution was added by amendment before enrollment. Do not imply approvals, recruitment or results without later records. Each protocol declares its model form (core or named extension) and its sampling model (hazard or trial window) before fitting.
+All protocols were pre-collection at registration. At registration, ethics approval was pending wherever it is required, and the sponsoring institution and reference number are to be added by a timestamped OSF amendment before enrollment (OSF section 3.4.1). This specification does not establish that any approval, submission or institution record exists. Do not imply approvals, recruitment or results without later dated records. Each protocol declares its model form (core or named extension) and its sampling model (hazard or trial window) before fitting.
+
+## **Table 26\. Experimental Protocol Registry**
 
 | Protocol | Name | Design | Primary purpose |
 | :---- | :---- | :---- | :---- |
@@ -957,19 +999,17 @@ All protocols were pre-collection at registration; ethics approval was not yet s
 * **P6:** bimodality, limited intermediate dwell, rising pre-ignition autocorrelation. Failure rejects the bifurcation interpretation, not the minimal threshold account. R11 safeguards apply.  
 * **P7:** Pred 7.G is the confirmatory primary after Amendment 1: baseline HEP (250–400 ms post-R, Cz) predicts 3-month CRS-R beyond age and four-level etiology in N \= 80 patients; patients with \< 300 artifact-free heartbeat epochs are excluded; no LOCF; MICE (m \= 50\) sensitivity analysis.
 
-**R8**: scalar threshold vs. selective metabolic prediction (amendment required before P4 collects data). Pred 4.A predicts selective threshold elevation for high-interoceptive-load stimuli and counts uniform suppression as a falsifier. A scalar θ cannot produce that selectivity: raising θ from 0.50 to 0.70 changes d′ by −2% (strong stream) and −6% (weak stream) while hit rates fall 16 and 26 points (Appendix A). The core predicts the pattern the registration counts against APGI. Further problems: direction (a larger v₂ under homeostatic deficit lowers θ, as Pred 2.B implies); operationalization (load defined partly by systolic onset confounds Pred 1.B); manipulation strength (ketones replace glucose during prolonged fasting, Owen et al., 1967; short-term fasting has equivocal cognitive effects, Benau et al., 2014; a 16-h fast may not move S\_met). Required: (1) derive the registered direction and selectivity, or re-register a uniform conservative criterion shift with any selectivity carried by written channel-specific terms; (2) add criterion c as a registered DV; (3) turn the glucose and β-hydroxybutyrate check into a gate (failed check → indeterminate) and record β-hydroxybutyrate as a covariate; (4) replace or fully cross cardiac-phase synchronization with load; (5) treat the vigilance arm as fatigue (Wylie et al., 2021; Hagger et al., 2016).
+**R8:** scalar threshold vs. selective metabolic prediction (registered in Amendment 2, A2.4, filed December 9, 2026: Pred 4.A re-registered as a uniform conservative criterion shift). Pred 4.A predicts selective threshold elevation for high-interoceptive-load stimuli and counts uniform suppression as a falsifier. A scalar θ cannot produce that selectivity: raising θ from 0.50 to 0.70 changes d′ by −2% (strong stream) and −6% (weak stream) while hit rates fall 16 and 26 points (Appendix A). The core predicts the pattern the registration counts against APGI. Further problems: direction (a larger v₂ under homeostatic deficit lowers θ, as Pred 2.B implies); operationalization (load defined partly by systolic onset confounds Pred 1.B); manipulation strength (ketones replace glucose during prolonged fasting, Owen et al., 1967; short-term fasting has equivocal cognitive effects, Benau et al., 2014; a 16-h fast may not move S\_met). Required: (1) derive the registered direction and selectivity, or re-register a uniform conservative criterion shift with any selectivity carried by written channel-specific terms; (2) add criterion c as a registered DV; (3) turn the glucose and β-hydroxybutyrate check into a gate (failed check → indeterminate) and record β-hydroxybutyrate as a covariate; (4) replace or fully cross cardiac-phase synchronization with load; (5) treat the vigilance arm as fatigue (Wylie et al., 2021; Hagger et al., 2016).
 
-**R11**: critical-slowing safeguards (amendment required to change Pred 6.C). Critical-slowing indicators precede many non-catastrophic transitions (Kéfi et al., 2013); trend statistics have severe error rates (Boettiger & Hastings, 2012); cortex sits slightly subcritical with high baseline autocorrelation (Priesemann et al., 2014; Wilting & Priesemann, 2018), and power laws arise without criticality (Touboul & Destexhe, 2017); time-locking to a leaky accumulator’s crossing creates apparent build-up from noise (Schurger et al., 2012). Safeguards: (1) before unblinding, simulate Pred 6.C under the canonical core (no saddle-node) with the registered window, sampling rate and trial counts; if Kendall τ ≥ 0.40 arises in \> 5% of simulated data sets, report 6.C as exploratory; (2) add the Boettiger–Hastings likelihood comparison of a stationary Ornstein–Uhlenbeck model against a declining-return-rate model, with simulated error rates; (3) report effective independent samples in the 500 ms window after high-gamma smoothing; (4) estimate distance to criticality with the subsampling-invariant estimator (Wilting & Priesemann, 2018\) for baseline and pre-ignition epochs.
+**R11:** critical-slowing safeguards (amendment required to change Pred 6.C). Critical-slowing indicators precede many non-catastrophic transitions (Kéfi et al., 2013); trend statistics have severe error rates (Boettiger & Hastings, 2012); cortex sits slightly subcritical with high baseline autocorrelation (Priesemann et al., 2014; Wilting & Priesemann, 2018), and power laws arise without criticality (Touboul & Destexhe, 2017); time-locking to a leaky accumulator’s crossing creates apparent build-up from noise (Schurger et al., 2012). Safeguards: (1) before unblinding, simulate Pred 6.C under the canonical core (no saddle-node) with the registered window, sampling rate and trial counts; if Kendall τ ≥ 0.40 arises in \> 5% of simulated data sets, report 6.C as exploratory; (2) add the Boettiger–Hastings likelihood comparison of a stationary Ornstein–Uhlenbeck model against a declining-return-rate model, with simulated error rates; (3) report effective independent samples in the 500 ms window after high-gamma smoothing; (4) estimate distance to criticality with the subsampling-invariant estimator (Wilting & Priesemann, 2018\) for baseline and pre-ignition epochs.
 
-**R14**: stimulus offset (Proposed, exploratory). Cogitate reported a general lack of offset ignition against GNWT’s registered prediction (Cogitate Consortium, 2025); proponents reply that offset ignition requires attended offsets (Naccache et al., 2025; add to the bibliography). APGI’s drive is a prediction error, so an unexpected offset is one. Prediction: offset-locked S and offset-ignition probability rise with offset surprise (precision of the duration expectation) and with the exteroceptive precision of the stream, falling toward zero for predictable durations or task-irrelevant streams. The open Cogitate data (0.5, 1.0, 1.5 s durations) allow a reanalysis, registered as exploratory before the data are examined.
-
-# 
+**R14:** stimulus offset (Proposed, exploratory). Cogitate reported a general lack of offset ignition against GNWT’s registered prediction (Cogitate Consortium, 2025); proponents reply that offset ignition requires attended offsets (Naccache et al., 2025). APGI’s drive is a prediction error, so an unexpected offset is one. Prediction: offset-locked S and offset-ignition probability rise with offset surprise (precision of the duration expectation) and with the exteroceptive precision of the stream, falling toward zero for predictable durations or task-irrelevant streams. The open Cogitate data (0.5, 1.0, 1.5 s durations) allow a reanalysis, registered as exploratory before the data are examined.
 
 # **21\. Statistical adjudication and falsification**
 
-## 
-
 ## **21.1 Discordance scenarios (Registered, OSF Table 14\)**
+
+## **Table 27\. Statistical Discordance Scenarios**
 
 |  | BF₁₀ ≥ 100 | 3 ≤ BF₁₀ \< 100 | 1/6 \< BF₁₀ \< 3 | BF₀₁ ≥ 6 |
 | :---- | :---- | :---- | :---- | :---- |
@@ -985,6 +1025,8 @@ All protocols were pre-collection at registration; ethics approval was not yet s
 **Status of the SSOT-candidate matrix.** The candidate matrix (A at BF₁₀ ≥ 100, B at 10 ≤ BF₁₀ \< 100, E at BF₁₀ ≤ 1/6) differs from the registered thresholds and is not adopted for any registered prediction. It is retained only as a proposed standard for future registrations.
 
 ## **21.2 Framework-level falsifiers (Registered, OSF Table 16\)**
+
+## **Table 28\. Framework-Level Falsifiers**
 
 | ID | Source | Trigger |
 | :---- | :---- | :---- |
@@ -1002,24 +1044,26 @@ The SSOT-candidate F1/F2 proposals (replicated core failure; matched-comparator 
 * **Indeterminate**: everything else, including conflicting interval and model-comparison results (5 ≤ α\_psy \< 10 triggers replication).  
 * Classical contrast-detection fits give k ≈ 3–4, inside the evidence-against region, so this is a strong commitment. α\_psy,log carries no decision weight.
 
-**R10: status of the steepness test (amendment required).** Three problems: task level (graded findings come from low-level tasks, dichotomous ones from high-level tasks; Windey et al., 2013; contrast detection is low-level); transducer (k on linear contrast confounds the early nonlinear transducer with any access transition; Nachmias, 1981; Strasburger, 2001); severity (H3 is Severity A while the γ\_sig-to-k bridge carries no decision weight). Amendment options in order of preference: (1) keep Pred 1.E as registered at Severity B and name as the Severity-A test a no-report bifurcation measure (bimodal late sustained activity at ≈ 250–300 ms without a task; Sergent et al., 2021); (2) add a level-of-processing factor on identical stimuli and register the interaction; (3) estimate the transducer from criterion-free 2AFC on the same stimuli and register the excess steepness of yes/no visibility. Until an amendment is filed, the registered rule governs.
+**R10: status of the steepness test (registered in Amendment 2, A2.3, filed December 9, 2026).** Three problems: task level (graded findings come from low-level tasks, dichotomous ones from high-level tasks; Windey et al., 2013; contrast detection is low-level); transducer (k on linear contrast confounds the early nonlinear transducer with any access transition; Nachmias, 1981; Strasburger, 2001); severity (H3 is Severity A while the γ\_sig-to-k bridge carries no decision weight). Amendment options in order of preference: (1) keep Pred 1.E as registered at Severity B and name as the Severity-A test a no-report bifurcation measure (bimodal late sustained activity at ≈ 250–300 ms without a task; Sergent et al., 2021); (2) add a level-of-processing factor on identical stimuli and register the interaction; (3) estimate the transducer from criterion-free 2AFC on the same stimuli and register the excess steepness of yes/no visibility. Amendment 2 (A2.3) adopts option (1): Pred 1.E moves to Severity B and the no-report neural bifurcation test Pred 1.G becomes the Severity-A test.
 
 # **22\. Scientific revisions R1–R18**
 
-The eighteen revisions are part of v1.2. The proposed SSOT preserved none of them fully (eight partial, nine missing, one incorrectly reformulated); v1.2 restores all eighteen. “Amendment required” items stay governed by the registered rule until a prospective OSF amendment (Amendment 2\) is filed.
+The eighteen revisions define the v1.2 specification. Amendment 2 was filed on OSF on December 9, 2026 as an update to registration osf.io/yk29g, which keeps its DOI 10.17605/OSF.IO/YK29G. The registered changes (A2.1 to A2.6, including R4, R8 and R10) govern from that filing; proposed extensions outside it remain unregistered.
+
+## **Table 29\. Scientific Revisions R1–R18**
 
 | ID | Revision | Type | Status |
 | :---- | :---- | :---- | :---- |
 | **R1** | **Soft-threshold propensity floor** | Derived; reporting rule | Adopted; operating point open (B-13) |
 | **R2** | **Signal-detection signature of the core** | Reporting rule | Adopted; conformance fixture TC-15 |
 | **R3** | **Additive vs. normalized channel interaction** | Extension (Severity B) | Adopted; additive default |
-| **R4** | **Pred 0.B and ACh assignment contradiction** | Amendment required | Open (B-14) |
+| **R4** | **Pred 0.B and ACh assignment contradiction** | Registered in Amendment 2 | Open (B-14) |
 | **R5** | **Refractory substrate and discriminating test** | Proposed (Severity C) | Recorded |
 | **R6** | **NE sign; tonic vs. phasic** | Reporting rule | Adopted |
 | **R7** | **Urgency and competing cost mechanisms** | Extension, default off | Adopted; θ\* derivation open |
-| **R8** | **Scalar threshold vs. selective metabolic prediction** | Amendment required | Open (B-14) |
+| **R8** | **Scalar threshold vs. selective metabolic prediction** | Registered in Amendment 2 | Open (B-14) |
 | **R9** | **Continuous timescale gradient and anchors** | Reporting rule | Adopted |
-| **R10** | **Registered steepness test limitations** | Amendment required | Open (B-14) |
+| **R10** | **Registered steepness test limitations** | Registered in Amendment 2 | Open (B-14) |
 | **R11** | **Critical-slowing safeguards** | Amendment required for 6.C changes | Safeguard 1 MUST run before unblinding |
 | **R12** | **Level-dependent thermodynamic cost** | Reporting rule | Adopted |
 | **R13** | **Named computational comparators** | Reporting rule | Adopted |
@@ -1035,6 +1079,8 @@ The eighteen revisions are part of v1.2. The proposed SSOT preserved none of the
 
 DoC tests whether interoceptive precision and ignition capacity jointly predict clinical state or recovery. The joint biomarker is the theoretical primary test because APGI asserts both are jointly required; reduction to one biomarker does not test that claim.
 
+## **Table 30\. Disorders-of-Consciousness Extension Components**
+
 | Component | Role | Constraint |
 | :---- | :---- | :---- |
 | **HEP** | Candidate Πⁱ proxy | Conditional on P0; exploratory under proxy failure |
@@ -1047,13 +1093,15 @@ DoC tests whether interoceptive precision and ignition capacity jointly predict 
 | **Anterior/posterior insula control** | Specificity | Required for anterior-specific claims (R16) |
 | **Attention control** | Reporting | HEP rises under interoceptive attention (Petzschner et al., 2019\) |
 
-**R16: HEP measurement constraints (adopted).** Low-intensity focused ultrasound to the anterior and to the posterior insula each decreased HEP (Strohman et al., 2024), while low-frequency deep TMS of the anterior insula failed to engage the target (Spagnolo et al., 2019); the registration ranks ultrasound first, and Pred 5.B needs a posterior-insula control site. DoC recordings state how attention was or could not be controlled. In 127 patients, global auditory regularity violations shifted cardiac-cycle phase only in the minimally conscious group, and cardiac markers improved EEG classification (Raimondo et al., 2017); resting HEP has been used to detect residual consciousness (Candia-Rivera et al., 2021; findings not yet extracted). These support prognostic use of brain–heart measures and do not test the precision interpretation.
+**R16: HEP measurement constraints (adopted).** Low-intensity focused ultrasound to the anterior and to the posterior insula each decreased HEP (Strohman et al., 2024), while low-frequency deep TMS of the anterior insula failed to engage the target (Spagnolo et al., 2019); the registration ranks ultrasound first, and Pred 5.B needs a posterior-insula control site. DoC recordings state how attention was or could not be controlled. In 127 patients, global auditory regularity violations shifted cardiac-cycle phase only in the minimally conscious group, and cardiac markers improved EEG classification (Raimondo et al., 2017); resting-state HEP separated unresponsive wakefulness from minimally conscious patients (n \= 68; 87% validation accuracy, 50% specificity; Candia-Rivera et al., 2021). These support brain–heart measures as markers of residual consciousness and do not test the precision interpretation.
 
 Clinical prediction does not independently prove APGI’s mechanism, and no clinical classifier is validated for diagnosis or treatment. Pred 7.G interpretation is fixed in advance: if the HEP coefficient stays positive with a 95% CI excluding zero after adding baseline severity, it is reported as prognostic beyond baseline severity; otherwise a confirmed 7.G is reported as information shared with the bedside examination.
 
 # **24\. Computational verification and golden vectors**
 
 A release candidate conforms only if every test below passes. Tests merge the v1.1 acceptance criteria with the SSOT-candidate test identifiers. The candidate bound test “S ≥ 0” is replaced by the null-operating-point test, because S is signed in APGI.
+
+## **Table 31\. Computational Verification Tests**
 
 | Test | Requirement |
 | :---- | :---- |
@@ -1109,9 +1157,11 @@ verification/python/golden\_vectors.json, generated by make\_golden.py at 50-dig
 
 # **25\. Lean 4 formal verification**
 
+## **Table 32\. Lean 4 Formal Verification Summary**
+
 | Item | Value |
 | :---- | :---- |
-| **Repository** | github.com/apgiframework/apgi-lean, branch main |
+| **Repository** | [https\://github.com/apgiframework/apgi-lean](https://github.com/apgiframework/apgi-lean) , branch main |
 | **Toolchain** | leanprover/lean4:v4.36.0; Mathlib v4.36.0 (lake-manifest pin) |
 | **Specification** | version 0.7.0; Apgi/Spec.lean generated from the registry (specification/\*.json) and hash-pinned |
 | **Modules** | 10 modules with theorems: Apgi/Core.lean (23); Apgi/Coverage.lean (82); Apgi/Dynamics.lean (27); Apgi/Epistemic.lean (11); Apgi/Extensions.lean (25); Apgi/Identifiability.lean (24); Apgi/Pilot.lean (14); Apgi/Pipeline.lean (27); Apgi/Stability.lean (7); Apgi/Strata.lean (13) |
@@ -1134,6 +1184,8 @@ verification/python/golden\_vectors.json, generated by make\_golden.py at 50-dig
 * Traceability: source → parameters.json → Spec.lean → theorem → twin test → apgi\_ref.py → empirical evidence (epistemic-claims.json).
 
 ## **25.2 Theorem register**
+
+## **Table 33\. Lean 4 Theorem Register**
 
 | Equation | Theorems | Claim |
 | :---- | :---- | :---- |
@@ -1202,6 +1254,8 @@ verification/python/golden\_vectors.json, generated by make\_golden.py at 50-dig
 ## 
 
 ## **25.3 Claim register**
+
+## **Table 34\. Claim Register**
 
 | Claim | Statement | Status |
 | :---- | :---- | :---- |
@@ -1272,6 +1326,8 @@ APGI Verify (verify.apgiframework.com; repository apgi-verify; records CC BY 4.0
 
 ## **26.1 Six verification layers**
 
+## **Table 35\. APGI Verification Layers**
+
 | Layer | Question | Checked by |
 | :---- | :---- | :---- |
 | **1 Mathematical** | Do conclusions follow from assumptions? | Lean 4 build |
@@ -1316,7 +1372,7 @@ Later phases open only at scientific gates, not calendar dates; identifiability 
 
 ## **27.1 Claim-level evidence records**
 
-Each claim record holds the exact claim, citation DOI (Crossref-verified), study design, population, endpoint, effect and uncertainty, directness, limitations, evidence grade (E0–E5), inclusion decision, coder A and coder B classifications, adjudicated class and retraction-check date. Established background does not validate APGI predictions: Landauer (1961, doi:10.1147/rd.53.0183), Dehaene and Changeux (2011, doi:10.1016/j.neuron.2011.03.018) and Friston (2010, doi:10.1038/nrn2787) are background references, not APGI evidence. The full claim-level bibliography is generated from APGI-References.bib; Naccache et al. (2025) is cited in the registration but missing from the .bib file and MUST be added (B-18).
+Each claim record holds the exact claim, citation DOI (Crossref-verified), study design, population, endpoint, effect and uncertainty, directness, limitations, evidence grade (E0–E5), inclusion decision, coder A and coder B classifications, adjudicated class and retraction-check date. Established background does not validate APGI predictions: Landauer (1961, doi:10.1147/rd.53.0183), Dehaene and Changeux (2011, doi:10.1016/j.neuron.2011.03.018) and Friston (2010, doi:10.1038/nrn2787) are background references, not APGI evidence. The full claim-level bibliography is generated from APGI-References.bib; Naccache et al. (2025) is in APGI-References.bib (B-18 closed).
 
 ## **27.2 Study and data records**
 
@@ -1327,6 +1383,8 @@ Each study record holds registration ID, ethics approval, consent version, datas
 # **28\. Machine-readable registry architecture**
 
 The registry lives in apgi-lean/specification as JSON validated by schema; this document and the Notation Appendix tables are generated views. The SSOT candidate’s YAML layout maps onto JSON files as follows.
+
+## **Table 36\. Machine-Readable Registry Files**
 
 | File | Content | Status |
 | :---- | :---- | :---- |
@@ -1365,6 +1423,8 @@ SHA-256 is recorded for every generated file. Patch releases fix non-semantic de
 
 ## **30.1 Release-blocker register**
 
+## **Table 37\. Release-Blocker Register**
+
 | ID | Blocker | Closure evidence | Status |
 | :---- | :---- | :---- | :---- |
 | **B-01** | **θ scale, bounds, baseline, normalization** | Band \[0.25, 0.85\] AU, default 0.35, floor 0 (KC-THETA-ROLE) | Closed |
@@ -1377,14 +1437,14 @@ SHA-256 is recorded for every generated file. Patch releases fix non-semantic de
 | **B-08** | **C1/C2 adjudication; F1/F2** | Registered rules govern | Closed |
 | **B-09** | **Registry completeness** | Add “add to registry” parameters and new EQ IDs | Closed |
 | **B-10** | **Golden-vector coverage** | New families | Closed |
-| **B-11** | **Administrative records** | v1.2 DOI, release tag, software licenses, manifest | Open (author: v1.2 tag v1.2.0; Zenodo version DOI 10.5281/zenodo.25024109 assigned) |
+| **B-11** | **Administrative records** | v1.2 DOI, release tag, software licenses, manifest | Open (author: v1.2 tag v1.2; Zenodo version [https\://doi.org/10.5281/zenodo.25024109](https://doi.org/10.5281/zenodo.25024109) assigned) |
 | **B-12** | **PD-LOOP-GAIN** | Author choice of τ\_Π or couplings (task 35\) | Closed |
 | **B-13** | **Operating point and r\_max** | Declared θ₀, γ\_sig and r\_max design value with reported floor and baseline rate (single-level and multi-scale); the r\_max fit is an estimation task for the first data that identify the stimulus-free event rate, not a release condition | Closed (declared operating point; r\_max stays a design value until fitted to data) |
-| **B-14** | **OSF Amendment 2** | R4 (before P0), R10 (before P1 steepness), R8 (before P4), the A2.6 data-admissibility errata (before P4 and P6), recovery readings | Open (author: filed on OSF, osf.io/yk29g, 2026-12-09; closes at the Zenodo v1.2 release) |
+| **B-14** | **OSF Amendment 2** | R4 (before P0), R10 (before P1 steepness), R8 (before P4), the A2.6 data-admissibility errata (before P4 and P6), recovery readings | Open (author: filed on OSF, osf.io/yk29g, 2026-12-09; closes when the Amendment 2 filing record and digest are entered in the release manifest) |
 | **B-15** | **Reproducible CI report** | apgi-lean main shows 4 jobs green and 7 of 7 criteria (task 43\) | Closed |
 | **B-16** | **Corpus hygiene for publication** | Tasks 22 (κ overhead), 23 (file names), 44 (θ̃ wording), 25 (re-hash and re-source) | Open (author: task 25 at the v1.2 release, by release\_repin.py; tasks 22, 23 and 44 done) |
 | **B-17** | **Independent review** | Scientific, mathematical, implementation, statistical reviewers | Open (author: independent review waived 2026-12-09; not performed) |
-| **B-18** | **Bibliography** | Add Naccache et al. (2025); Crossref-verify all DOIs | Closed |
+| **B-18** | **Bibliography** | Bibliography and DOI verification: record the completed check, its corpus version, date, evidence report and unresolved exceptions | Closed |
 
 13 of 18 blockers closed. Gate records: §32. 
 
@@ -1418,6 +1478,8 @@ A perfect specification-quality score is not a claim of scientific truth.
 
 One record per release blocker: reviewer or decision owner, date, commit and decision (acceptance criterion 6). Generated from apgi-lean/specification/blockers.json; never edited by hand.
 
+## **Table 38\. Release Gate Records**
+
 | Blocker | Date | Commit | Decision | Independent reviewer |
 | :---- | :---- | :---- | :---- | :---- |
 | **B-01** | 2026-11-24 | 850c627 | θ clip floor set to 0 (= θ\_floor); band and default from the published corpus | pending (B-17) |
@@ -1430,10 +1492,10 @@ One record per release blocker: reviewer or decision owner, date, commit and dec
 | **B-08** | 2026-11-26 | bba9f0f | the registered rules govern | pending (B-17) |
 | **B-09** | 2026-11-27 | 351cad2 | 53 of 53 SSOT equation IDs and every SSOT parameter row registered; no row flagged ‘add to registry’ | pending (B-17) |
 | **B-10** | 2026-11-26 | bba9f0f | 57 vectors in 14 families, generated at 50-digit precision | pending (B-17) |
-| **B-11** | — | — | Licenses (MIT) and the release manifest done; SSOT prior-release DOIs corrected (D13: 23551315 is the v1.1 release, 21632263 the concept DOI); the v1.2 tag (v1.2.0) and version DOI 10.5281/zenodo.25024109 are recorded for the release | pending (B-17) |
+| **B-11** | — | — | Licenses (MIT) and the release manifest done; SSOT prior-release DOIs corrected (D13: 23551315 is the v1.1 release, 21632263 the concept DOI); the v1.2 tag (v1.2) and version DOI 10.5281/zenodo.25024109 are recorded for the release | pending (B-17) |
 | **B-12** | 2026-11-25 | bba9f0f | couplings scaled to the Paper 3 gains (C\_down \= 0.1/τ\_Π, C\_up \= 0.05/τ\_Π); loop gain 0.02 | pending (B-17) |
 | **B-13** | 2026-11-30 | dde6cf3 | Declared design operating point OP-V12: γ\_sig \= 7.5, θ₀ \= 0.62 AU, r\_max \= 10 s⁻¹ (floor 0.0095, stimulus-free hazard 0.095 s⁻¹ before noise); canonical default θ₀ \= 0.35 unchanged; r\_max to be fitted when data exist. Closed 2026-11-30 at the author’s instruction to decide B-13 to fit the series: the v1.2 release is a specification released before any protocol collects data (OSF, Amendment 2 filing), so a fitted r\_max cannot be a release condition; the release states OP-V12 with its floor (0.0095) and stimulus-free rates (single level 0.130 s⁻¹, multi-scale 0.092 s⁻¹, ms-event-rate.json, commit dde6cf3), and every prediction reported at OP-V12 names r\_max \= 10 s⁻¹ as a design value (configurations.json fit\_status). The fit remains an open estimation task, recorded in docs/REMAINING-TASKS.md | pending (B-17) |
-| **B-14** | 2026-11-27 | — | R4, R8, R10, the OSF tier errata and the §17 gate and dispositions decided 2026-11-27 and drafted; the A2.6 errata A2-E1 to A2-E41 adopted at the author’s instruction 2026-11-29 (A2-E3, the Protocol 4 rule, confirmed by the author 2026-11-29); the four A2.1-A2.4 values accepted by the author 2026-11-29 (the A2.2 atomoxetine values stay subject to the study physician and the IND/CTA). Author, 2026-12-09: Amendment 2 filed at osf.io/yk29g; no Protocol 0, 1 or 4 data have been collected before filing. B-14 closes when the author gives the amendment DOI | pending (B-17) |
+| **B-14** | 2026-11-27 | — | R4, R8, R10, the OSF tier errata and the §17 gate and dispositions decided 2026-11-27 and drafted; the A2.6 errata A2-E1 to A2-E41 adopted at the author’s instruction 2026-11-29 (A2-E3, the Protocol 4 rule, confirmed by the author 2026-11-29); the four A2.1-A2.4 values accepted by the author 2026-11-29 (the A2.2 atomoxetine values stay subject to the study physician and the IND/CTA). Author, 2026-12-09: Amendment 2 filed on OSF as an update to [https\://osf.io/yk29g](https://osf.io/yk29g), which keeps its [https\://doi.org/10.17605/OSF.IO/YK29G](https://doi.org/10.17605/OSF.IO/YK29G); no Protocol 0, 1 or 4 data had been collected before filing. No separate amendment DOI exists. B-14 closes when the verified filing record (the OSF page for Amendment 2\) and its source digest are entered in the release manifest | pending (B-17) |
 | **B-15** | 2026-11-26 | fb0ad00 | the CI report job reproduces the verification report | pending (B-17) |
 | **B-16** | 2026-11-30 | — | Task 44 applied; task 22 decided (remove the κ overhead sentence in the next APGI-Advances release) and satisfied: author confirmation 2026-11-29 that the v1.1 deposit APGI-Advances.pdf, which lacks the sentence, meets it; task 23 decided and done 2026-11-30: the v1.2 deposit keeps the v1.1 deposit names (APGI-.pdf, no version in the name; the version is in each file’s version line and the Zenodo record), and every source pin that is byte-identical to a deposit file now names it (older corpus names kept as corpus\_file); task 25 decided 2026-11-30 and planned by release\_repin.py: at the release every pin is re-hashed to the v1.2 file of the same name, the 34 SSOT-only parameter rows whose symbol the v1.2 Notation Appendix or Mathematical Specification writes are re-sourced after their value and range are read in the published file, and the 10 rows neither document states keep the SSOT, published at v1.2 (B-11) | pending (B-17) |
 | **B-17** | — | — | Review packet prepared 2026-11-27; the author waived independent review for release v1.2 on 2026-12-09 and it was not performed | pending (B-17) |

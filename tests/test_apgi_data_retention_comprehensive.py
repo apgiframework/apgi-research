@@ -1121,7 +1121,9 @@ class TestFailClosedDeletion:
     def test_kms_requires_callback_then_succeeds(self, tmp_path):
         f = tmp_path / "x.bin"
         f.write_bytes(b"1")
-        rec = self._subject(cats=["experiment", "kms_key"], data_paths={"experiment": [str(f)]})
+        rec = self._subject(
+            cats=["experiment", "kms_key"], data_paths={"experiment": [str(f)]}
+        )
         assert self.sched._execute_subject_deletion(rec) is False  # no callback
         f.write_bytes(b"1")
         self.sched.kms_callback = lambda key_id: key_id == "key_s"
@@ -1131,7 +1133,10 @@ class TestFailClosedDeletion:
     def test_residual_blocks_completion(self, tmp_path):
         f = tmp_path / "x.bin"
         f.write_bytes(b"1")
-        rec = self._subject(cats=["experiment"], data_paths={"experiment": [str(f), str(tmp_path / "derived.bin")]})
+        rec = self._subject(
+            cats=["experiment"],
+            data_paths={"experiment": [str(f), str(tmp_path / "derived.bin")]},
+        )
         (tmp_path / "derived.bin").write_bytes(b"2")
         # delete only the first store, leaving derived data behind
         self.sched.deletion_executor.delete_experiment_data("s", "e", str(f))

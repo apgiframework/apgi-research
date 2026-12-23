@@ -1975,7 +1975,7 @@ class LegacyEnhancedSurpriseIgnitionSystem:
         Returns:
             Surprise value S
         """
-        return self.ignition_system.accumulated_signal(  # type: ignore[attr-defined,no-any-return]
+        return self.ignition_system.accumulated_signal(
             eps_e=prediction_error,
             eps_i=0.0,  # Not used for exteroceptive surprise
             Pi_e=precision,
@@ -2309,7 +2309,7 @@ class FoundationalEquations:
     """Stateless SSOT 1.2 helpers; reference and EMA state live in CoreKernel."""
 
     @staticmethod
-    def prediction_error(observed, predicted):
+    def prediction_error(observed: Any, predicted: Any) -> Any:
         from utils.apgi_kernel import finite
 
         return finite(
@@ -2317,7 +2317,7 @@ class FoundationalEquations:
         )
 
     @staticmethod
-    def z_score(error, mean, std):
+    def z_score(error: Any, mean: Any, std: Any) -> Any:
         from utils.apgi_kernel import EPS, finite
 
         error, mean, std = (
@@ -2330,7 +2330,7 @@ class FoundationalEquations:
         return finite((error - mean) / (std + EPS), "z")
 
     @staticmethod
-    def precision(variance):
+    def precision(variance: Any) -> Any:
         """Legacy v1.1 precision helper with a finite upper cap.
 
         The v1.2 kernel rejects invalid negative variance; this compatibility
@@ -2348,13 +2348,15 @@ class CoreIgnitionSystem:
     """Inputs to accumulated_signal are standardized errors and relative gains."""
 
     @staticmethod
-    def accumulated_signal(Pi_e, eps_e, Pi_i_eff, eps_i):
+    def accumulated_signal(Pi_e: Any, eps_e: Any, Pi_i_eff: Any, eps_i: Any) -> Any:
         from utils.apgi_kernel import drive
 
         return drive(eps_e, eps_i, Pi_e, Pi_i_eff)
 
     @staticmethod
-    def effective_interoceptive_precision(Pi_i_baseline, M, M_0, beta_som):
+    def effective_interoceptive_precision(
+        Pi_i_baseline: Any, M: Any, M_0: Any, beta_som: Any
+    ) -> Any:
         from utils.apgi_kernel import finite
 
         baseline = finite(Pi_i_baseline, "baseline precision")
@@ -2369,7 +2371,7 @@ class CoreIgnitionSystem:
         )
 
     @staticmethod
-    def ignition_probability(S, theta, alpha):
+    def ignition_probability(S: Any, theta: Any, alpha: Any) -> Any:
         from utils.apgi_kernel import finite, sigmoid
 
         return sigmoid(
@@ -2381,7 +2383,17 @@ class DynamicalSystemEquations:
     """Canonical helpers. Threshold and event updates are owned by CoreKernel."""
 
     @staticmethod
-    def signal_dynamics(S, Pi_e, eps_e, Pi_i_eff, eps_i, tau_S, sigma_S, dt, rng=None):
+    def signal_dynamics(
+        S: Any,
+        Pi_e: Any,
+        eps_e: Any,
+        Pi_i_eff: Any,
+        eps_i: Any,
+        tau_S: Any,
+        sigma_S: Any,
+        dt: Any,
+        rng: Any = None,
+    ) -> Any:
         from utils.apgi_kernel import drive, leak_step
 
         if sigma_S != 0:
@@ -2392,7 +2404,7 @@ class DynamicalSystemEquations:
 class RunningStatistics:
     """Two-step precision EMA; never use this estimator for reference z-scoring."""
 
-    def __init__(self, window=5.0):
+    def __init__(self, window: Any = 5.0) -> None:
         from utils.apgi_kernel import _Estimator, finite
 
         self._estimator = _Estimator(finite(window, "window"))
@@ -2401,14 +2413,14 @@ class RunningStatistics:
         self.time = 0.0
 
     @property
-    def mu(self):
+    def mu(self) -> Any:
         return self._estimator.mean
 
     @property
-    def variance(self):
+    def variance(self) -> Any:
         return self._estimator.variance
 
-    def update(self, error, dt=0.01):
+    def update(self, error: Any, dt: Any = 0.01) -> Any:
         from utils.apgi_kernel import finite
 
         error, dt = finite(error, "error"), finite(dt, "dt")
@@ -2423,8 +2435,13 @@ class EnhancedSurpriseIgnitionSystem:
     """SSOT 1.2 simulator. Historical dynamics are explicitly LegacyEnhancedSurpriseIgnitionSystem."""
 
     def __init__(
-        self, params=None, neuromodulator_system=None, *, config=None, seed=None
-    ):
+        self,
+        params: Any = None,
+        neuromodulator_system: Any = None,
+        *,
+        config: Any = None,
+        seed: Any = None,
+    ) -> None:
         from utils.apgi_adapter import CanonicalDynamics
 
         if neuromodulator_system is not None:
@@ -2438,53 +2455,55 @@ class EnhancedSurpriseIgnitionSystem:
         self.reset()
 
     @property
-    def S(self):
+    def S(self) -> Any:
         return self.kernel.S
 
     @S.setter
-    def S(self, value):
+    def S(self, value: Any) -> None:
         self._adapter.S = value
 
     @property
-    def theta(self):
+    def theta(self) -> Any:
         return self.kernel.theta
 
     @theta.setter
-    def theta(self, value):
+    def theta(self, value: Any) -> None:
         self._adapter.theta = value
 
-    def reset(self):
+    def reset(self) -> None:
         self._adapter.reset()
-        self.history = defaultdict(list)
-        self.state_history = []
-        self.S_history = []
-        self.ignition_history = []
+        self.history: defaultdict[str, list[Any]] = defaultdict(list)
+        self.state_history: list[Any] = []
+        self.S_history: list[Any] = []
+        self.ignition_history: list[Any] = []
         self.M, self.A, self.B = 0.0, 0.5, 0
         self.Pi_e, self.Pi_i = 1.0, 1.0
         self.eps_e, self.eps_i, self.time = 0.0, 0.0, 0.0
         self.content_domain = "neutral"
 
-    def sigmoid(self, x):
+    def sigmoid(self, x: Any) -> Any:
         from utils.apgi_kernel import sigmoid
 
         return sigmoid(self.kernel.config.gamma_sig * x)
 
-    def compute_surprise(self, prediction_error, precision):
+    def compute_surprise(self, prediction_error: Any, precision: Any) -> Any:
         from utils.apgi_kernel import M0, finite
 
         return finite(precision, "precision") * (
             abs(finite(prediction_error, "z")) - M0
         )
 
-    def compute_ignition_probability(self, accumulated_signal, threshold):
+    def compute_ignition_probability(
+        self, accumulated_signal: Any, threshold: Any
+    ) -> Any:
         from utils.apgi_kernel import sigmoid
 
         return sigmoid(self.kernel.config.gamma_sig * (accumulated_signal - threshold))
 
-    def compute_domain_threshold(self, content_domain):
+    def compute_domain_threshold(self, content_domain: Any) -> Any:
         return self.theta
 
-    def step(self, inputs, dt=0.01):
+    def step(self, inputs: Any, dt: Any = 0.01) -> Any:
         if isinstance(inputs, (int, float)):
             inputs = {"observed_e": inputs}
         if not isinstance(inputs, dict):
@@ -2517,7 +2536,7 @@ class EnhancedSurpriseIgnitionSystem:
         self.ignition_history.append(self.B)
         return result
 
-    def get_system_state(self):
+    def get_system_state(self) -> Any:
         return dict(
             S=self.S,
             theta=self.theta,
@@ -2531,7 +2550,7 @@ class EnhancedSurpriseIgnitionSystem:
             time=self.time,
         )
 
-    def run_simulation(self, duration, dt, input_generator):
+    def run_simulation(self, duration: Any, dt: Any, input_generator: Any) -> Any:
         from utils.apgi_kernel import finite
 
         duration, dt = finite(duration, "duration"), finite(dt, "dt")
@@ -3448,14 +3467,14 @@ def verify_legacy_equations() -> bool:
 # =============================================================================
 
 
-def run_complete_demo(seed=42, steps=1000):
+def run_complete_demo(seed: Any = 42, steps: Any = 1000) -> Any:
     """Run an explicitly synthetic SSOT 1.2 null demonstration."""
     from utils.apgi_core_cli import simulate_null
 
     return simulate_null(steps, seed)
 
 
-def verify_all_equations():
+def verify_all_equations() -> Any:
     """Quick core smoke check; full conformance is scripts/ssot_conformance.py."""
     from utils.apgi_kernel import M0, CoreConfig, CoreKernel, hazard_probability
 

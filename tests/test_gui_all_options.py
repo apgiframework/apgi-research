@@ -20,7 +20,7 @@ if sys.platform == "darwin":
         pass
 
 # Add research directory to path
-RESEARCH_DIR = Path(os.path.dirname(os.path.abspath(__file__)))
+RESEARCH_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RESEARCH_DIR))
 
 print("=" * 70)

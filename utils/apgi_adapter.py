@@ -12,7 +12,7 @@ from utils.apgi_kernel import CoreConfig, CoreKernel, drive, finite, precision, 
 class CanonicalPrecisionStatistics:
     """Precision EMA diagnostics; never also a reference z-score estimator."""
 
-    def __init__(self, window=5.0):
+    def __init__(self, window: Any = 5.0) -> None:
         from utils.apgi_kernel import _Estimator
 
         window = finite(window, "window")
@@ -21,7 +21,7 @@ class CanonicalPrecisionStatistics:
         self.estimator = _Estimator(window)
         self.time = 0.0
 
-    def update(self, error, dt=0.01):
+    def update(self, error: Any, dt: Any = 0.01) -> Any:
         error, dt = finite(error, "error"), finite(dt, "dt")
         if dt <= 0:
             raise ValueError("dt must be positive")
@@ -29,8 +29,9 @@ class CanonicalPrecisionStatistics:
         self.time += dt
         return self.estimator.mean, float(np.sqrt(self.estimator.variance))
 
-    def reset(self):
-        self.__init__(self.estimator.window)
+    def reset(self) -> None:
+        self.estimator = type(self.estimator)(self.estimator.window)
+        self.time = 0.0
 
 
 def config_from_parameters(params: Any = None) -> CoreConfig:
@@ -70,29 +71,29 @@ class CanonicalDynamics:
         self.M = 0.0
 
     @property
-    def S(self):
-        return self.kernel.S
+    def S(self) -> float:
+        return float(self.kernel.S)
 
     @S.setter
-    def S(self, value):
+    def S(self, value: Any) -> None:
         self.kernel.S = finite(value, "S")
 
     @property
-    def theta(self):
-        return self.kernel.theta
+    def theta(self) -> float:
+        return float(self.kernel.theta)
 
     @theta.setter
-    def theta(self, value):
+    def theta(self, value: Any) -> None:
         value = finite(value, "theta")
         if value < 0:
             raise ValueError("theta must be nonnegative")
         self.kernel.theta = value
 
     @property
-    def rng(self):
+    def rng(self) -> Any:
         return self.kernel.rng
 
-    def checkpoint(self):
+    def checkpoint(self) -> Any:
         return {
             "kernel": self.kernel.checkpoint(),
             "cost_integral": self._cost_integral,
@@ -107,7 +108,7 @@ class CanonicalDynamics:
             ],
         }
 
-    def restore(self, record):
+    def restore(self, record: Any) -> None:
         # Validate ancillary state before restoring the kernel.
         cost = finite(record["cost_integral"], "cost integral")
         histories = record["histories"]
@@ -130,7 +131,7 @@ class CanonicalDynamics:
         precision_ext: float | None = None,
         precision_int_baseline: float | None = None,
         dt: float | None = None,
-        **modulators,
+        **modulators: Any,
     ) -> dict:
         result = self.kernel.step(
             prediction_error_ext,
@@ -150,7 +151,7 @@ class CanonicalDynamics:
         self.M = result["M"]
         return result
 
-    def reset(self):
+    def reset(self) -> None:
         self.kernel.reset()
         for history in (
             self.S_history,
@@ -161,15 +162,15 @@ class CanonicalDynamics:
             history.clear()
         self._cost_integral = self.M = 0.0
 
-    def get_metabolic_cost(self):
+    def get_metabolic_cost(self) -> Any:
         """Algorithmic cost deviation integral, never calibrated energy."""
         return self._cost_integral
 
-    def get_ignition_rate(self):
+    def get_ignition_rate(self) -> Any:
         """Legacy summary field is a fraction; event_rate_per_second is separate."""
         return self.kernel.summary()["event_fraction"]
 
-    def get_summary(self):
+    def get_summary(self) -> Any:
         return dict(
             self.kernel.summary(),
             mean_surprise=float(np.mean(self.S_history)) if self.S_history else 0.0,

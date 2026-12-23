@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import asdict
+from typing import Any
 
 import numpy as np
 
@@ -9,7 +10,7 @@ from utils.apgi_kernel import CoreConfig, CoreKernel
 from utils.results_io import save_results
 
 
-def simulate_null(steps=1000, seed=42, config=None):
+def simulate_null(steps: Any = 1000, seed: Any = 42, config: Any = None) -> Any:
     if type(steps) is not int or steps < 1:
         raise ValueError("steps must be a positive integer")
     config = config or CoreConfig.op_v12()
@@ -32,7 +33,7 @@ def simulate_null(steps=1000, seed=42, config=None):
     )
 
 
-def main(argv=None):
+def main(argv: Any = None) -> Any:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--steps", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)

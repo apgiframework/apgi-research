@@ -246,9 +246,7 @@ class TestErrorHandling:
         """A full disk surfaces as an OSError rather than being swallowed."""
         with (
             patch.object(prepare, "DATA_DIR", tmp_path / "data"),
-            patch.object(
-                Path, "mkdir", side_effect=OSError("No space left on device")
-            ),
+            patch.object(Path, "mkdir", side_effect=OSError("No space left on device")),
         ):
             with pytest.raises(OSError, match="No space left"):
                 download_data(num_shards=1)

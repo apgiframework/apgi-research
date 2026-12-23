@@ -31,14 +31,23 @@ jobs:
         python-version: '3.12'
     - name: Install security tools
       run: |
-        python -m pip install --upgrade pip
-        pip install bandit semgrep safety
+        # Scanners get their own environment so that their dependencies are
+        # not reported as findings against this project
+        python -m venv "$RUNNER_TEMP/scanners"
+        "$RUNNER_TEMP/scanners/bin/pip" install --upgrade pip bandit semgrep safety
+        echo "$RUNNER_TEMP/scanners/bin" >> "$GITHUB_PATH"
+    - name: Resolve project dependencies
+      run: |
+        python -m venv "$RUNNER_TEMP/project"
+        "$RUNNER_TEMP/project/bin/pip" install --upgrade pip setuptools
+        "$RUNNER_TEMP/project/bin/pip" install -e ".[dev]"
+        "$RUNNER_TEMP/project/bin/pip" freeze --all --exclude-editable > "$RUNNER_TEMP/project-requirements.txt"
     - name: Bandit (Python SAST)
       run: bandit -r . -f json -o bandit-results.json --exit-zero
     - name: Semgrep (Pattern scanning)
       run: semgrep --config=auto --json --output=semgrep-results.json .
     - name: Dependency scan (Safety)
-      run: safety check --output json > safety-results.json 2> safety-stderr.log || true
+      run: safety check -r "$RUNNER_TEMP/project-requirements.txt" --output json > safety-results.json 2> safety-stderr.log || true
     - name: Enforce security gate (fails on unresolved high/critical findings)
       run: python scripts/security_gate.py
     - name: Upload security results

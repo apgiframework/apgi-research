@@ -96,7 +96,7 @@ def recovery_summary(true_values, recovered_values, parameter_ranges):
         pearson_r=correlations,
         median_range_scaled_error=error,
         high_target_met=all(r is not None and r > 0.85 for r in correlations),
-        proposed_error_gate_met=error < 0.2,
+        error_gate_met=error < 0.2,  # registered: Amendment 2, A2.5
         qualification="incomplete: SBC/profile likelihood/posterior tradeoffs/held-out report required",
         decisive_comparison_authorized=False,
         failure_is_falsification=False,

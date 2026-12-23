@@ -73,7 +73,7 @@ import matplotlib
 
 # Import hypothesis approval board
 from hypothesis_approval_board import ApprovalBoard, Hypothesis, HypothesisStatus
-from utils.apgi_security import secure_popen, secure_run
+from utils.apgi_security import SubprocessSecurityPolicy, secure_popen, secure_run
 
 # Import ProgressTracker for type annotations
 try:
@@ -120,6 +120,11 @@ OPTIONAL_DEPENDENCIES = {
     "tqdm": "tqdm - Progress bars",
     "PIL": "Pillow - Image processing",
 }
+
+
+def _interpreter_first_path(env: Dict[str, str]) -> str:
+    """PATH with the running interpreter's directory first."""
+    return os.path.dirname(sys.executable) + os.pathsep + env.get("PATH", "")
 
 
 class ExperimentRunnerGUI(ctk.CTk):
@@ -1880,7 +1885,9 @@ class ExperimentRunnerGUI(ctk.CTk):
             if sys.platform == "darwin":
                 env["OBJC_DISABLE_INITIALIZE_FORK_SAFETY"] = "YES"
             # Run as module to support relative imports
-            # Use python3 explicitly for consistency
+            # "python3" is the allowlisted name; put this interpreter first on
+            # PATH so the experiment sees the same packages as the GUI
+            env["PATH"] = _interpreter_first_path(env)
             proc = secure_popen(
                 ["python3", "-m", module_name],
                 cwd=self.research_dir,
@@ -1898,9 +1905,10 @@ class ExperimentRunnerGUI(ctk.CTk):
                 stream: Any, prefix: str, buffer: List[str]
             ) -> None:
                 try:
+                    # Read to EOF even after "Stop All": terminating the
+                    # process closes the pipe. Breaking early lost the output
+                    # of every later run, because stop_all stays set.
                     for line in iter(stream.readline, ""):
-                        if self.stop_all:
-                            break
                         if line:
                             buffer.append(f"[{prefix}] {line.rstrip()}")
                 except (ValueError, IOError):
@@ -2096,6 +2104,9 @@ class ExperimentRunnerGUI(ctk.CTk):
                     json_buffer = [line]
                 elif in_json:
                     json_buffer.append(line)
+
+                # A single-line object opens and closes on the same line
+                if in_json:
                     if line.endswith("}"):
                         # Try to parse complete JSON
                         try:
@@ -3542,13 +3553,21 @@ class ExperimentRunnerGUI(ctk.CTk):
             if self.stop_all:
                 break
 
-            # Create a proper closure to avoid race condition
-            experiment_data = (name, script)
+            # Start on the main thread, then wait until it has actually run:
+            # otherwise the check below sees the experiment as not running yet,
+            # starts the next one, and the concurrency limit drops it
+            started = threading.Event()
 
-            # Use main thread to start run with proper closure
-            self.after(
-                0, lambda data=experiment_data: self._run_experiment(data[0], data[1])
-            )
+            def start(n: str = name, s: str = script, done: Any = started) -> None:
+                try:
+                    if not self.stop_all:
+                        self._run_experiment(n, s)
+                finally:
+                    done.set()
+
+            self.after(0, start)
+            while not started.wait(0.1) and not self.stop_all:
+                pass
 
             # Wait for this experiment to finish with timeout
             wait_time = 0.0
@@ -3693,6 +3712,7 @@ class ExperimentRunnerGUI(ctk.CTk):
         def install() -> None:
             try:
                 env = os.environ.copy()
+                env["PATH"] = _interpreter_first_path(env)
                 if sys.platform == "darwin":
                     env["OBJC_DISABLE_INITIALIZE_FORK_SAFETY"] = "YES"
                 proc = secure_popen(
@@ -5067,18 +5087,25 @@ if __name__ == "__main__":
     def _open_experiment_directory(self) -> None:
         """Open the experiments directory in file explorer."""
         import platform
-        import subprocess  # subprocess is used in _open_experiment_directory method
 
         experiments_dir = self.research_dir / "experiments"
 
         try:
-            if platform.system() == "Windows":
-                subprocess.run(["explorer", str(experiments_dir)], check=True)
-                secure_run(["explorer", str(experiments_dir)], check=True)
-            elif platform.system() == "Darwin":  # macOS
-                secure_run(["open", str(experiments_dir)], check=True)
+            system = platform.system()
+            if system == "Windows":
+                opener = "explorer"
+            elif system == "Darwin":  # macOS
+                opener = "open"
             else:  # Linux
-                secure_run(["xdg-open", str(experiments_dir)], check=True)
+                opener = "xdg-open"
+
+            # Fixed file-manager commands are not on the default allowlist.
+            # explorer exits with status 1 even when it succeeds.
+            secure_run(
+                [opener, str(experiments_dir)],
+                policy=SubprocessSecurityPolicy([opener]),
+                check=system != "Windows",
+            )
 
             self._log(f"Opened experiments directory: {experiments_dir}", "#3498db")
         except Exception as e:

@@ -726,19 +726,19 @@ legacy_effective_interoceptive_precision = effective_interoceptive_precision
 legacy_enforce_stability = enforce_stability
 
 
-def compute_signal(z_e, z_i, pi_e, pi_i_eff):
+def compute_signal(z_e: Any, z_i: Any, pi_e: Any, pi_i_eff: Any) -> Any:  # type: ignore[no-redef]  # intentional v1.2 rebinding
     from utils.apgi_kernel import drive
 
     return drive(z_e, z_i, pi_e, pi_i_eff)
 
 
-def effective_interoceptive_precision(pi_i, beta, M, M0=0.0):
+def effective_interoceptive_precision(pi_i: Any, beta: Any, M: Any, M0: Any = 0.0) -> Any:  # type: ignore[no-redef]  # intentional v1.2 rebinding
     from APGI_System import CoreIgnitionSystem
 
     return CoreIgnitionSystem.effective_interoceptive_precision(pi_i, M, M0, beta)
 
 
-def enforce_stability(state):
+def enforce_stability(state: Any) -> Any:  # type: ignore[no-redef]  # intentional v1.2 rebinding
     from utils.apgi_kernel import finite
 
     result = dict(state)
@@ -753,7 +753,7 @@ def enforce_stability(state):
 class APGIModel:
     """SSOT 1.2 core; hierarchy/proxy experiments are LegacyAPGIModel only."""
 
-    def __init__(self, config=None, *, seed=None):
+    def __init__(self, config: Any = None, *, seed: Any = None) -> None:
         from utils.apgi_kernel import CoreConfig, CoreKernel
 
         if config is None:
@@ -780,28 +780,28 @@ class APGIModel:
             )
         self.kernel = CoreKernel(cfg, seed)
         self.cfg = cfg
-        self.history = []
+        self.history: list[Any] = []
 
     @property
-    def S(self):
+    def S(self) -> Any:
         return self.kernel.S
 
     @property
-    def theta(self):
+    def theta(self) -> Any:
         return self.kernel.theta
 
-    def step(self, x, observed_i=0.0):
+    def step(self, x: Any, observed_i: Any = 0.0) -> Any:
         result = self.kernel.step(x, observed_i)
         self.history.append(result)
         return result
 
-    def run(self, inputs):
+    def run(self, inputs: Any) -> Any:
         return [self.step(x) for x in inputs]
 
-    def get_summary(self):
+    def get_summary(self) -> Any:
         return self.kernel.summary()
 
-    def reset(self):
+    def reset(self) -> None:
         self.kernel.reset()
         self.history.clear()
 

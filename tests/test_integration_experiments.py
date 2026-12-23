@@ -557,9 +557,9 @@ class TestEndToEndSimulation:
     @pytest.mark.e2e
     def test_full_dynamical_system_simulation(self) -> None:
         """Test full dynamical system simulation end-to-end."""
+        from APGI_System import APGIParameters
+        from APGI_System import LegacyCoreIgnitionSystem as CoreIgnitionSystem
         from APGI_System import (
-            APGIParameters,
-            LegacyCoreIgnitionSystem as CoreIgnitionSystem,
             LegacyDynamicalSystemEquations as DynamicalSystemEquations,
         )
 

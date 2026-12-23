@@ -46,7 +46,7 @@ def test_steepness_special_rule_and_conflicts(lo, hi, aic, expected):
 
 def test_recovery_does_not_upgrade_qualification():
     out = recovery_summary([[0], [1], [2]], [[0], [1], [2]], [2])
-    assert out["high_target_met"] and out["proposed_error_gate_met"]
+    assert out["high_target_met"] and out["error_gate_met"]
     assert not out["decisive_comparison_authorized"]
     assert not out["failure_is_falsification"]
 

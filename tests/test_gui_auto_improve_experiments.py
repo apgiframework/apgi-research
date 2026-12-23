@@ -5,6 +5,7 @@ Tests GUI functionality for APGI experiment management.
 """
 
 import importlib
+import io
 import os
 
 # Add the parent directory to the path to import the module
@@ -17,7 +18,7 @@ import pytest
 pytest.importorskip("tkinter", reason="GUI tests require tkinter")
 if not os.environ.get("DISPLAY"):
     pytestmark = pytest.mark.skip(
-        reason="legacy GUI suite needs a display; baseline has 46 known failures"
+        reason="GUI tests need a display (run under xvfb-run)"
     )
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -111,6 +112,33 @@ def mock_gui_dependencies():
         sys.modules["matplotlib.backends.backend_tkagg"] = original_matplotlib_backend
     elif "matplotlib.backends.backend_tkagg" in sys.modules:
         del sys.modules["matplotlib.backends.backend_tkagg"]
+
+
+def _dialog_commands(mock_gui, method, entry_text):
+    """Build a dialog with mocked widgets; return its buttons' callbacks."""
+    commands = {}
+
+    def button(*_args, **kwargs):
+        commands[kwargs.get("text")] = kwargs.get("command")
+        return MagicMock()
+
+    field = MagicMock()
+    field.get.return_value = entry_text
+    widgets = ["CTkToplevel", "CTkFrame", "CTkLabel", "CTkScrollableFrame"]
+    patches = [patch.object(gui.ctk, w, MagicMock(), create=True) for w in widgets]
+    patches += [
+        patch.object(gui.ctk, w, MagicMock(return_value=field), create=True)
+        for w in ["CTkEntry", "CTkTextbox", "CTkOptionMenu"]
+    ]
+    patches.append(patch.object(gui.ctk, "CTkButton", button, create=True))
+    for item in patches:
+        item.start()
+    try:
+        method(mock_gui)
+    finally:
+        for item in reversed(patches):
+            item.stop()
+    return commands
 
 
 class TestConstants:
@@ -686,86 +714,61 @@ class TestGUIMethodBehavior:
             # Verify _log was called with the theme change message
             mock_gui._log.assert_called_once_with("Theme changed to: Light", "#3498db")
 
-    def test_check_dependencies_missing_optional(self):
-        """Test dependency check with missing optional dependencies."""
+    def test_check_dependencies_missing_optional(self, capsys):
+        """Missing optional dependencies are reported without exiting."""
+
+        def fake_import(name, *args, **kwargs):
+            if name in gui.OPTIONAL_DEPENDENCIES:
+                raise ImportError(name)
+            return MagicMock()
+
+        with patch("importlib.import_module", side_effect=fake_import):
+            gui.ExperimentRunnerGUI._check_dependencies(MagicMock())
+
+        assert "Optional dependencies missing" in capsys.readouterr().out
+
+    def test_find_experiments_filters_correctly(self, tmp_path):
+        """Only run_*.py files are listed, and run_tests.py is left out."""
+        experiments_dir = tmp_path / "experiments"
+        experiments_dir.mkdir()
+        for name in [
+            "run_valid.py",
+            "run_another.py",
+            "run_tests.py",
+            "prepare_file.py",
+            "run_test.txt",
+            "other_file.py",
+        ]:
+            (experiments_dir / name).write_text("")
         mock_gui = MagicMock()
-        mock_gui.research_dir = Path("/tmp")
-        mock_gui.console_text = MagicMock()
+        mock_gui.research_dir = tmp_path
 
-        # Mock only core dependencies as available
-        with patch.dict(
-            "sys.modules",
-            {
-                "numpy": MagicMock(),
-                "pandas": MagicMock(),
-                "matplotlib": MagicMock(),
-                "customtkinter": MagicMock(),
-                "scipy": MagicMock(),
-            },
-            clear=True,
-        ):
-            # Remove optional dependencies
-            for mod in ["torch", "sklearn", "requests", "tqdm", "PIL"]:
-                if mod in sys.modules:
-                    del sys.modules[mod]
-
-            with patch("tkinter.messagebox"):
-                # Should not exit, just show warnings for optional deps
-                gui.ExperimentRunnerGUI._check_dependencies(mock_gui)
-
-    def test_find_experiments_filters_correctly(self):
-        """Test that _find_experiments filters files correctly."""
-        mock_gui = MagicMock()
-        mock_gui.research_dir = Path("/tmp/test_research")
-
-        # Mock mixed files
-        all_files = [
-            Path("run_valid.py"),
-            Path("run_another.py"),
-            Path("prepare_file.py"),  # Doesn't start with 'run_'
-            Path("run_test.txt"),  # Doesn't end with '.py'
-            Path("other_file.py"),  # Doesn't start with 'run_'
-            Path("run_third.py"),
+        assert gui.ExperimentRunnerGUI._find_experiments(mock_gui) == [
+            ("Another", "experiments/run_another.py"),
+            ("Valid", "experiments/run_valid.py"),
         ]
 
-        with patch("gui.Path.glob") as mock_glob:
-            mock_glob.return_value = [Path(f) for f in all_files]
-
-            experiments = gui.ExperimentRunnerGUI._find_experiments(mock_gui)
-
-            # Should only find files starting with 'run_' and ending with '.py'
-            expected = [
-                ("Valid", "experiments/run_valid.py"),
-                ("Another", "experiments/run_another.py"),
-                ("Third", "experiments/run_third.py"),
-            ]
-            assert experiments == expected  # nosec: B101 - Test assertion
-
-    def test_execute_script_success(self):
-        """Test _execute_script with successful execution."""
+    def test_execute_script_success(self, tmp_path):
+        """Output is logged and the process is released, even after Stop All."""
+        (tmp_path / "run_test.py").write_text("")
         mock_gui = MagicMock()
-        mock_gui.research_dir = Path("/tmp")
-        mock_gui.console_text = MagicMock()
+        mock_gui.research_dir = tmp_path
         mock_gui.active_processes = {}
+        mock_gui.stop_all = True  # left over from an earlier "Stop All"
 
         mock_process = MagicMock()
-        mock_process.stdout.readline.side_effect = ["Test output\n", ""]
-        mock_process.poll.return_value = None
+        mock_process.stdout = io.StringIO("Test output\n")
+        mock_process.stderr = io.StringIO("")
         mock_process.wait.return_value = 0
 
-        with patch("gui.secure_popen", return_value=mock_process):
-            with patch("gui.threading.Thread") as mock_thread:
-                mock_thread.return_value = MagicMock()
+        with patch("gui.secure_popen", return_value=mock_process) as popen:
+            gui.ExperimentRunnerGUI._execute_script(mock_gui, "test_exp", "run_test.py")
 
-                gui.ExperimentRunnerGUI._execute_script(
-                    mock_gui, "test_exp", "run_test.py"
-                )
-
-                # Should start thread and log output
-                mock_thread.assert_called_once()
-                assert (
-                    mock_gui.active_processes.get("test_exp") == mock_process
-                )  # nosec: B101 - Test assertion
+        assert popen.call_args.args[0] == ["python3", "-m", "run_test"]
+        child_path = popen.call_args.kwargs["env"]["PATH"]
+        assert child_path.split(os.pathsep)[0] == os.path.dirname(sys.executable)
+        mock_gui._log.assert_any_call("[test_exp] Test output")
+        assert mock_gui.active_processes == {}
 
     def test_execute_script_failure(self):
         """Test _execute_script with failed execution."""
@@ -793,117 +796,88 @@ class TestGUIMethodBehavior:
                 )  # nosec: B101 - Test assertion
 
     def test_parse_experiment_results_basic(self):
-        """Test basic experiment results parsing."""
+        """Line-by-line metrics are stored as a flat mapping."""
         mock_gui = MagicMock()
         mock_gui.experiment_results = {}
-        mock_gui.current_figure = MagicMock()
-        mock_gui.current_canvas = MagicMock()
-
-        # Sample output lines with metrics
-        output_lines = [
-            "Experiment completed successfully",
-            "Accuracy: 0.85",
-            "Precision: 0.82",
-            "Recall: 0.88",
-            "F1-Score: 0.85",
-            "Loss: 0.25",
-        ]
 
         gui.ExperimentRunnerGUI._parse_experiment_results(
-            mock_gui, "test_exp", output_lines
+            mock_gui, "test_exp", ["[test_exp] Accuracy: 0.85", "d_prime: 1.5"]
         )
 
-        # Should parse and store results
-        assert "test_exp" in mock_gui.experiment_results  # nosec: B101 - Test assertion
         results = mock_gui.experiment_results["test_exp"]
-        assert "metrics" in results  # nosec: B101 - Test assertion
-        assert results["metrics"]["accuracy"] == 0.85  # nosec: B101 - Test assertion
-        assert results["metrics"]["precision"] == 0.82  # nosec: B101 - Test assertion
+        assert results["accuracy"] == 0.85
+        assert results["d_prime"] == 1.5
+        assert results["primary_metric"] == 1.5
 
     def test_parse_experiment_results_with_guardrails(self):
-        """Test parsing results with guardrail information."""
+        """A log line in front of the JSON block does not swallow it."""
         mock_gui = MagicMock()
         mock_gui.experiment_results = {}
-        mock_gui.current_figure = MagicMock()
-        mock_gui.current_canvas = MagicMock()
-
-        output_lines = [
-            "APGI Guardrail Status:",
-            "Confidence: 0.92",
-            "Escalations: 2",
-            "Warnings: 1",
-            "Safety Score: 0.88",
-            "Accuracy: 0.90",
-        ]
 
         gui.ExperimentRunnerGUI._parse_experiment_results(
-            mock_gui, "test_exp", output_lines
+            mock_gui,
+            "test_exp",
+            [
+                '{"level": "INFO", "message": "Starting"}',
+                "{",
+                '"accuracy": 0.9,',
+                '"apgi_ignition_rate": 0.25',
+                "}",
+            ],
         )
 
         results = mock_gui.experiment_results["test_exp"]
-        assert "guardrails" in results  # nosec: B101 - Test assertion
-        assert (
-            results["guardrails"]["confidence"] == 0.92
-        )  # nosec: B101 - Test assertion
-        assert results["guardrails"]["escalations"] == 2  # nosec: B101 - Test assertion
-        assert (
-            results["guardrails"]["safety_score"] == 0.88
-        )  # nosec: B101 - Test assertion
+        assert results["accuracy"] == 0.9
+        assert results["ignition_rate"] == 0.25
 
     def test_update_guardrail_dashboard(self):
-        """Test guardrail dashboard update."""
+        """Status, confidence, regression and escalations are all refreshed."""
         mock_gui = MagicMock()
-        mock_gui.guardrail_confidence_label = MagicMock()
-        mock_gui.guardrail_escalations_label = MagicMock()
-        mock_gui.guardrail_warnings_label = MagicMock()
-        mock_gui.guardrail_safety_label = MagicMock()
+        mock_gui.guardrail_state = {"escalation_count": 2}
 
         gui.ExperimentRunnerGUI._update_guardrail_dashboard(
-            mock_gui, "ACTIVE", 0.85, 3, 2, 0.90
+            mock_gui, "OK", 0.85, 0.03, "test_exp"
         )
 
-        # Should update all labels
-        mock_gui.guardrail_confidence_label.configure.assert_called()
-        mock_gui.guardrail_escalations_label.configure.assert_called()
-        mock_gui.guardrail_warnings_label.configure.assert_called()
-        mock_gui.guardrail_safety_label.configure.assert_called()
+        assert mock_gui.guardrail_state["last_experiment"] == "test_exp"
+        mock_gui.guardrail_confidence_label.configure.assert_called_once_with(
+            text="85%", text_color="#2ecc71"
+        )
+        mock_gui.guardrail_regression_label.configure.assert_called_once_with(
+            text="3.0%", text_color="#f39c12"
+        )
+        mock_gui.guardrail_escalation_label.configure.assert_called_once_with(
+            text="2", text_color="#e74c3c"
+        )
 
     def test_notify_guardrail_escalation(self):
-        """Test guardrail escalation notification."""
+        """An escalation is counted, logged and shown in an alert window."""
         mock_gui = MagicMock()
-        mock_gui._log = MagicMock()
+        mock_gui.guardrail_state = {"escalation_count": 0}
 
-        with patch("tkinter.messagebox.showwarning") as mock_warning:
+        with patch("gui.ctk.CTkToplevel") as alert:
             gui.ExperimentRunnerGUI._notify_guardrail_escalation(
-                mock_gui, "test_exp", 0.75, "Low confidence detected"
+                mock_gui, "test_exp", 0.3, "Low confidence detected"
             )
 
-            # Should show warning and log message
-            mock_warning.assert_called_once()
-            mock_gui._log.assert_called()
+        assert mock_gui.guardrail_state["escalation_count"] == 1
+        mock_gui._log.assert_called_once()
+        alert.assert_called_once_with(mock_gui)
 
     def test_run_all_sequential(self):
-        """Test running all experiments sequentially."""
+        """Every experiment is started once, on the main thread."""
         mock_gui = MagicMock()
-        mock_gui.experiments = [
-            ("exp1", "run_exp1.py"),
-            ("exp2", "run_exp2.py"),
-        ]
+        mock_gui.experiments = [("exp1", "run_exp1.py"), ("exp2", "run_exp2.py")]
         mock_gui.running_experiments = set()
         mock_gui.stop_all = False
-        mock_gui._run_experiment = MagicMock()
-        mock_gui._log = MagicMock()
+        mock_gui.after.side_effect = lambda _ms, callback: callback()
 
-        # Mock time.sleep to avoid actual delays
-        with patch("time.sleep"):
-            gui.ExperimentRunnerGUI._run_all_sequential(mock_gui)
+        gui.ExperimentRunnerGUI._run_all_sequential(mock_gui)
 
-            # Should run all experiments
-            assert (
-                mock_gui._run_experiment.call_count == 2
-            )  # nosec: B101 - Test assertion
-            mock_gui._run_experiment.assert_any_call("exp1", "run_exp1.py")
-            mock_gui._run_experiment.assert_any_call("exp2", "run_exp2.py")
+        assert mock_gui._run_experiment.call_args_list == [
+            (("exp1", "run_exp1.py"),),
+            (("exp2", "run_exp2.py"),),
+        ]
 
     def test_run_all_sequential_with_stop(self):
         """Test sequential run with stop flag."""
@@ -923,45 +897,26 @@ class TestGUIMethodBehavior:
             mock_gui._run_experiment.assert_not_called()
 
     def test_display_dependencies_status(self):
-        """Test dependency status display."""
+        """Each dependency is reported through the console log."""
         mock_gui = MagicMock()
-        mock_gui.console_text = MagicMock()
-        mock_gui.research_dir = Path("/tmp")
 
-        # Mock all dependencies as available
-        with patch.dict(
-            "sys.modules",
-            {
-                "numpy": MagicMock(),
-                "pandas": MagicMock(),
-                "matplotlib": MagicMock(),
-                "customtkinter": MagicMock(),
-                "scipy": MagicMock(),
-                "torch": MagicMock(),
-                "sklearn": MagicMock(),
-                "requests": MagicMock(),
-                "tqdm": MagicMock(),
-                "PIL": MagicMock(),
-            },
-        ):
+        with patch("importlib.util.find_spec", return_value=MagicMock()):
             gui.ExperimentRunnerGUI._display_dependencies_status(mock_gui)
 
-            # Should log status information
-            assert mock_gui.console_text.insert.called  # nosec: B101 - Test assertion
+        mock_gui._log.assert_any_call("\n✅ All dependencies are installed!")
 
     def test_repair_dependencies(self):
-        """Test dependency repair functionality."""
+        """With nothing missing, repair only reports and installs nothing."""
         mock_gui = MagicMock()
-        mock_gui._display_dependencies_status = MagicMock()
-        mock_gui._log = MagicMock()
 
-        with patch("gui.subprocess.run") as mock_run:
-            mock_run.return_value = MagicMock(returncode=0)
+        with patch("importlib.util.find_spec", return_value=MagicMock()):
+            with patch("tkinter.messagebox.showinfo") as info:
+                with patch("gui.secure_popen") as popen:
+                    gui.ExperimentRunnerGUI._repair_dependencies(mock_gui)
 
-            gui.ExperimentRunnerGUI._repair_dependencies(mock_gui)
-
-            # Should display status and attempt repairs
-            mock_gui._display_dependencies_status.assert_called_once()
+        mock_gui._display_dependencies_status.assert_called_once()
+        info.assert_called_once()
+        popen.assert_not_called()
 
     def test_create_visualization_panel(self):
         """Test visualization panel creation."""
@@ -982,25 +937,16 @@ class TestGUIMethodBehavior:
                     mock_toolbar.assert_called_once()
 
     def test_plot_experiment_results(self):
-        """Test plotting experiment results."""
+        """Core metrics are drawn as bars and the canvas is redrawn."""
         mock_gui = MagicMock()
-        mock_gui.current_figure = MagicMock()
-        mock_gui.current_canvas = MagicMock()
         mock_ax = MagicMock()
         mock_gui.current_figure.add_subplot.return_value = mock_ax
 
-        results = {
-            "metrics": {
-                "accuracy": 0.85,
-                "precision": 0.82,
-                "recall": 0.88,
-                "f1_score": 0.85,
-            }
-        }
+        with patch("matplotlib.gridspec.GridSpec"):
+            gui.ExperimentRunnerGUI._plot_experiment_results(
+                mock_gui, "test_exp", {"ignition_rate": 0.4, "mean_surprise": 1.2}
+            )
 
-        gui.ExperimentRunnerGUI._plot_experiment_results(mock_gui, "test_exp", results)
-
-        # Should create plot and update canvas
         mock_ax.bar.assert_called()
         mock_gui.current_canvas.draw.assert_called()
 
@@ -1069,69 +1015,47 @@ class TestFileMenuFunctionality:
         )  # nosec: B101 - Test assertion
 
     def test_create_new_experiment_functionality(self):
-        """Test creating a new experiment dialog."""
+        """The command opens the "Add Experiment" dialog."""
         mock_gui = MagicMock()
-        mock_gui.research_dir = Path("/tmp/test_experiments")
 
-        with patch("tkinter.simpledialog.askstring") as mock_dialog:
-            mock_dialog.return_value = "test_experiment"
+        with patch("gui.ctk.CTkToplevel") as dialog:
+            gui.ExperimentRunnerGUI._create_new_experiment(mock_gui)
 
-            with patch("pathlib.Path.mkdir"):
-                with patch("gui.ctk.CTkTextbox") as mock_textbox:
-                    with patch("gui.ctk.CTkButton") as mock_button:
-                        gui.ExperimentRunnerGUI._create_new_experiment(mock_gui)
-
-                        # Should ask for experiment name
-                        mock_dialog.assert_called_once()
-                        # Should create UI elements
-                        assert (
-                            mock_textbox.called or mock_button.called
-                        )  # nosec: B101 - Test assertion
+        dialog.assert_called_once_with(mock_gui)
 
     def test_load_experiment_functionality(self):
-        """Test loading experiment from file."""
+        """Reloading rediscovers experiments and redraws the list."""
         mock_gui = MagicMock()
-        mock_gui.research_dir = Path("/tmp/test_experiments")
+        mock_gui._find_experiments.return_value = [("A", "experiments/run_a.py")]
 
-        with patch("tkinter.filedialog.askopenfilename") as mock_dialog:
-            mock_dialog.return_value = "/path/to/experiment.py"
+        gui.ExperimentRunnerGUI._reload_experiments(mock_gui)
 
-            with patch("pathlib.Path.read_text", return_value="print('test code')"):
-                with patch("gui.ctk.CTkTextbox") as mock_textbox:
-                    gui.ExperimentRunnerGUI._load_experiment(mock_gui)
-
-                    mock_dialog.assert_called_once()
-                    mock_textbox.assert_called()
+        assert mock_gui.experiments == [("A", "experiments/run_a.py")]
+        mock_gui._refresh_experiment_display.assert_called_once()
 
 
 class TestExperimentExecution:
     """Test experiment execution functionality."""
 
-    def test_execute_script_success(self):
-        """Test successful script execution."""
+    def test_execute_script_success(self, tmp_path):
+        """A zero exit status finishes the experiment as a success."""
+        (tmp_path / "run_test.py").write_text("")
         mock_gui = MagicMock()
-        mock_gui.stop_all = False
-        mock_gui.log_text = MagicMock()
+        mock_gui.research_dir = tmp_path
+        mock_gui.active_processes = {}
+        mock_gui.after.side_effect = lambda _ms, callback: callback()
 
-        with patch("utils.apgi_security.secure_popen") as mock_popen:
-            mock_process = MagicMock()
-            mock_process.communicate.return_value = ("output", "")
-            mock_process.returncode = 0
-            mock_popen.return_value = mock_process
+        mock_process = MagicMock()
+        mock_process.stdout = io.StringIO("")
+        mock_process.stderr = io.StringIO("")
+        mock_process.wait.return_value = 0
 
-            gui.ExperimentRunnerGUI._execute_script(
-                mock_gui, "test_script.py", "test_exp"
-            )
+        with patch("gui.secure_popen", return_value=mock_process):
+            gui.ExperimentRunnerGUI._execute_script(mock_gui, "test_exp", "run_test.py")
 
-            # Check that the result was set by the callback
-            # The callback sets result via _finish_experiment which stores in experiment_results
-            assert (
-                "test_exp" in mock_gui.experiment_results
-            )  # nosec: B101 - Test assertion
-            assert (
-                mock_gui.experiment_results["test_exp"]["status"] == "Success"
-            )  # nosec: B101 - Test assertion
-            mock_popen.assert_called_once()
+        mock_gui._finish_experiment.assert_called_once_with(
+            "test_exp", "Success", "#2ecc71"
+        )
 
     def test_execute_script_failure(self):
         """Test script execution failure."""
@@ -1161,239 +1085,247 @@ class TestExperimentExecution:
         # Result is handled via callback, no direct return value to check
 
     def test_parse_experiment_results(self):
-        """Test parsing experiment results."""
+        """A single-line JSON result is parsed."""
         mock_gui = MagicMock()
         mock_gui.experiment_results = {}
 
-        # Test with valid JSON output
-        test_output = '{"accuracy": 0.85, "loss": 0.15}'
         gui.ExperimentRunnerGUI._parse_experiment_results(
-            mock_gui, "test_exp", test_output
+            mock_gui, "test_exp", ['{"accuracy": 0.85, "loss": 0.15}']
         )
 
-        assert "test_exp" in mock_gui.experiment_results  # nosec: B101 - Test assertion
-        assert (
-            mock_gui.experiment_results["test_exp"]["accuracy"] == 0.85
-        )  # nosec: B101 - Test assertion
+        assert mock_gui.experiment_results["test_exp"]["accuracy"] == 0.85
 
     def test_parse_experiment_results_invalid_json(self):
-        """Test parsing experiment results with invalid JSON."""
+        """Unparseable output stores nothing and does not raise."""
         mock_gui = MagicMock()
         mock_gui.experiment_results = {}
 
-        # Test with invalid JSON
-        test_output = "invalid json output"
         gui.ExperimentRunnerGUI._parse_experiment_results(
-            mock_gui, "test_exp", test_output
+            mock_gui, "test_exp", ["{not json}", "invalid output"]
         )
 
-        # Should handle gracefully without crashing
-        assert "test_exp" in mock_gui.experiment_results  # nosec: B101 - Test assertion
+        assert mock_gui.experiment_results == {}
 
     def test_finish_experiment(self):
-        """Test finishing experiment execution."""
+        """Finishing releases the experiment and re-enables its button."""
         mock_gui = MagicMock()
         mock_gui.running_experiments = {"test_exp"}
         mock_gui.experiment_buttons = {"test_exp": MagicMock()}
         mock_gui.status_indicators = {"test_exp": MagicMock()}
-        mock_gui.experiment_results = {"test_exp": {"accuracy": 0.85}}
 
-        with patch("gui.ctk.CTkProgressBar"):
-            gui.ExperimentRunnerGUI._finish_experiment(mock_gui, "test_exp")
+        gui.ExperimentRunnerGUI._finish_experiment(
+            mock_gui, "test_exp", "Success", "#2ecc71"
+        )
 
-            assert (
-                "test_exp" not in mock_gui.running_experiments
-            )  # nosec: B101 - Test assertion
-            mock_gui.experiment_buttons["test_exp"].configure.assert_called()
+        assert "test_exp" not in mock_gui.running_experiments
+        mock_gui.experiment_buttons["test_exp"].configure.assert_called_once_with(
+            state="normal"
+        )
 
 
 class TestAutoImproveFunctionality:
     """Test auto-improve functionality."""
 
     def test_run_auto_improve_with_llm(self):
-        """Test auto-improve with LLM available."""
+        """With optimization enabled, the configuration dialog opens."""
         mock_gui = MagicMock()
-        mock_gui.stop_all = False
-        mock_gui.code_text = MagicMock()
-        mock_gui.code_text.get.return_value = "print('test code')"
+        mock_gui.settings = {"agent_enabled": True, "max_iterations": 3}
 
-        # Mock LLM available
-        with patch("gui.LLM_AVAILABLE", True):
-            with patch("gui.litellm.completion") as mock_completion:
-                mock_completion.return_value = "improved_code"
+        with patch("gui.ctk.CTkToplevel") as dialog:
+            with patch("gui.threading.Thread"):
+                gui.ExperimentRunnerGUI._run_auto_improve(
+                    mock_gui, "test_exp", "experiments/run_test.py"
+                )
 
-                with patch("gui.ctk.CTkTextbox"):
-                    gui.ExperimentRunnerGUI._run_auto_improve(mock_gui)
-
-                    mock_completion.assert_called_once()
+        dialog.assert_called_once_with(mock_gui)
 
     def test_run_auto_improve_no_llm(self):
-        """Test auto-improve without LLM."""
+        """With optimization disabled, only a message is logged."""
         mock_gui = MagicMock()
-        mock_gui.stop_all = False
+        mock_gui.settings = {"agent_enabled": False}
 
-        # Mock LLM not available
-        with patch("gui.LLM_AVAILABLE", False):
-            with patch("tkinter.messagebox.showinfo") as mock_info:
-                gui.ExperimentRunnerGUI._run_auto_improve(mock_gui)
+        with patch("gui.ctk.CTkToplevel") as dialog:
+            gui.ExperimentRunnerGUI._run_auto_improve(
+                mock_gui, "test_exp", "experiments/run_test.py"
+            )
 
-                mock_info.assert_called_once()
+        dialog.assert_not_called()
+        mock_gui._log.assert_called_once()
 
 
 class TestUtilityMethods:
     """Test utility methods."""
 
     def test_log_method(self):
-        """Test logging method."""
+        """Messages are appended to the console and scrolled into view."""
         mock_gui = MagicMock()
-        mock_gui.log_text = MagicMock()
-        mock_gui.log_text.insert = MagicMock()
 
         gui.ExperimentRunnerGUI._log(mock_gui, "Test message")
 
-        mock_gui.log_text.insert.assert_called()
+        mock_gui.console_text.insert.assert_called_once_with("end", "Test message\n")
+        mock_gui.console_text.see.assert_called_once_with("end")
 
     def test_clear_console(self):
-        """Test clearing console."""
+        """Clearing empties the console and says so."""
         mock_gui = MagicMock()
-        mock_gui.log_text = MagicMock()
-        mock_gui.log_text.delete = MagicMock()
 
         gui.ExperimentRunnerGUI._clear_console(mock_gui)
 
-        mock_gui.log_text.delete.assert_called_once()
+        mock_gui.console_text.delete.assert_called_once_with("1.0", "end")
 
     def test_display_dependencies_status(self):
-        """Test displaying dependencies status."""
+        """Missing dependencies are counted in the log."""
         mock_gui = MagicMock()
-        mock_gui.deps_frame = MagicMock()
 
-        with patch("gui.ctk.CTkLabel") as mock_label:
+        with patch("importlib.util.find_spec", return_value=None):
             gui.ExperimentRunnerGUI._display_dependencies_status(mock_gui)
 
-            mock_label.assert_called()
+        total = len({**gui.CORE_DEPENDENCIES, **gui.OPTIONAL_DEPENDENCIES})
+        mock_gui._log.assert_any_call(f"\n⚠️ Missing {total} dependencies:")
 
     def test_repair_dependencies(self):
-        """Test repairing dependencies."""
+        """Declining the prompt installs nothing."""
         mock_gui = MagicMock()
 
-        with patch("subprocess.run") as mock_run:
-            mock_run.return_value.returncode = 0
+        with patch("importlib.util.find_spec", return_value=None):
+            with patch("tkinter.messagebox.askyesno", return_value=False) as ask:
+                with patch("gui.secure_popen") as popen:
+                    gui.ExperimentRunnerGUI._repair_dependencies(mock_gui)
 
-            with patch("tkinter.messagebox.showinfo") as mock_info:
-                gui.ExperimentRunnerGUI._repair_dependencies(mock_gui)
-
-                mock_run.assert_called()
-                mock_info.assert_called()
+        ask.assert_called_once()
+        popen.assert_not_called()
 
 
 class TestVisualizationFunctionality:
     """Test visualization functionality."""
 
     def test_create_visualization_panel(self):
-        """Test creating visualization panel."""
+        """The panel embeds a figure and toolbar in its parent frame."""
         mock_gui = MagicMock()
+        parent = MagicMock()
 
-        with patch("gui.matplotlib.figure.Figure") as mock_figure:
-            with patch("gui.FigureCanvasTkAgg") as mock_canvas:
-                gui.ExperimentRunnerGUI._create_visualization_panel(mock_gui)
+        with patch("gui.Figure") as figure:
+            with patch("gui.FigureCanvasTkAgg") as canvas:
+                with patch("gui.NavigationToolbar2Tk") as toolbar:
+                    gui.ExperimentRunnerGUI._create_visualization_panel(
+                        mock_gui, parent
+                    )
 
-                mock_figure.assert_called_once()
-                mock_canvas.assert_called_once()
+        figure.assert_called_once()
+        canvas.assert_called_once_with(figure.return_value, master=parent)
+        toolbar.assert_called_once_with(canvas.return_value, parent)
 
     def test_update_guardrail_dashboard(self):
-        """Test updating guardrail dashboard."""
+        """The defaults show an idle, fully confident guardrail."""
         mock_gui = MagicMock()
-        mock_gui.guardrail_canvas = MagicMock()
-        mock_gui.guardrail_canvas.get_tk_widget = MagicMock()
+        mock_gui.guardrail_state = {}
 
-        with patch("gui.matplotlib.figure.Figure"):
-            gui.ExperimentRunnerGUI._update_guardrail_dashboard(mock_gui)
+        gui.ExperimentRunnerGUI._update_guardrail_dashboard(mock_gui)
 
-            # Should attempt to update visualization
-            assert mock_gui.guardrail_canvas.called  # nosec: B101 - Test assertion
+        mock_gui.guardrail_status_label.configure.assert_called_once_with(
+            text="IDLE", text_color="#2ecc71"
+        )
 
 
 class TestHypothesisManagement:
     """Test hypothesis management functionality."""
 
     def test_create_hypothesis_success(self):
-        """Test successful hypothesis creation."""
+        """The dialog's Create button submits the hypothesis to the board."""
         mock_gui = MagicMock()
-        mock_gui.approval_board = MagicMock()
-        mock_gui.hypothesis_entry = MagicMock()
-        mock_gui.hypothesis_entry.get.return_value = "Test hypothesis"
+        commands = _dialog_commands(
+            mock_gui, gui.ExperimentRunnerGUI._show_create_hypothesis_dialog, "0.7"
+        )
 
-        with patch("tkinter.messagebox.showinfo") as mock_info:
-            gui.ExperimentRunnerGUI._create_hypothesis(mock_gui)
+        commands["Create"]()
 
-            mock_gui.approval_board.submit_hypothesis.assert_called_once()
-            mock_info.assert_called_once()
+        created = mock_gui.approval_board.create_hypothesis.call_args.kwargs
+        assert created["confidence_score"] == 0.7
+        mock_gui._refresh_hypothesis_display.assert_called_once()
 
     def test_create_hypothesis_empty(self):
-        """Test hypothesis creation with empty input."""
+        """An empty confidence field shows an error and creates nothing."""
         mock_gui = MagicMock()
-        mock_gui.hypothesis_entry = MagicMock()
-        mock_gui.hypothesis_entry.get.return_value = ""
+        commands = _dialog_commands(
+            mock_gui, gui.ExperimentRunnerGUI._show_create_hypothesis_dialog, ""
+        )
 
-        with patch("tkinter.messagebox.showwarning") as mock_warning:
-            gui.ExperimentRunnerGUI._create_hypothesis(mock_gui)
+        with patch("tkinter.messagebox.showerror") as error:
+            commands["Create"]()
 
-            mock_warning.assert_called_once()
+        error.assert_called_once()
+        mock_gui.approval_board.create_hypothesis.assert_not_called()
 
     def test_approve_hypothesis(self):
-        """Test approving a hypothesis."""
+        """The review item's button records the decision."""
         mock_gui = MagicMock()
-        mock_gui.approval_board = MagicMock()
-        mock_hypothesis = MagicMock()
-        mock_hypothesis.id = "test_id"
+        hypothesis = MagicMock()
+        hypothesis.id = "test_id"
+        hypothesis.confidence_score = 0.7
+        commands = _dialog_commands(
+            mock_gui,
+            lambda g: gui.ExperimentRunnerGUI._create_hypothesis_review_item(
+                g, MagicMock(), hypothesis, None
+            ),
+            "",
+        )
 
-        gui.ExperimentRunnerGUI._approve_hypothesis(mock_gui, mock_hypothesis)
+        commands["✅ Approve"]()
 
-        mock_gui.approval_board.approve_hypothesis.assert_called_once_with("test_id")
+        args = mock_gui.approval_board.update_hypothesis_status.call_args.args
+        assert args[:2] == ("test_id", gui.HypothesisStatus.APPROVED)
 
     def test_reject_hypothesis(self):
-        """Test rejecting a hypothesis."""
+        """The review item's button records the decision."""
         mock_gui = MagicMock()
-        mock_gui.approval_board = MagicMock()
-        mock_hypothesis = MagicMock()
-        mock_hypothesis.id = "test_id"
+        hypothesis = MagicMock()
+        hypothesis.id = "test_id"
+        hypothesis.confidence_score = 0.7
+        commands = _dialog_commands(
+            mock_gui,
+            lambda g: gui.ExperimentRunnerGUI._create_hypothesis_review_item(
+                g, MagicMock(), hypothesis, None
+            ),
+            "",
+        )
 
-        gui.ExperimentRunnerGUI._reject_hypothesis(mock_gui, mock_hypothesis)
+        commands["❌ Reject"]()
 
-        mock_gui.approval_board.reject_hypothesis.assert_called_once_with("test_id")
+        args = mock_gui.approval_board.update_hypothesis_status.call_args.args
+        assert args[:2] == ("test_id", gui.HypothesisStatus.REJECTED)
 
 
 class TestExperimentManagement:
     """Test experiment management functionality."""
 
     def test_run_all_experiments(self):
-        """Test running all experiments."""
+        """Run All starts the sequential runner on a background thread."""
         mock_gui = MagicMock()
-        mock_gui.stop_all = False
-        mock_gui.experiment_cards = ["exp1", "exp2"]
+        mock_gui.running_experiments = set()
 
-        with patch.object(gui.ExperimentRunnerGUI, "_run_experiment"):
+        with patch("gui.threading.Thread") as thread:
             gui.ExperimentRunnerGUI._run_all(mock_gui)
 
-            # Should attempt to run all experiments
-            assert (
-                gui.ExperimentRunnerGUI._run_experiment.call_count == 2
-            )  # nosec: B101 - Test assertion
+        assert mock_gui.stop_all is False
+        thread.assert_called_once_with(target=mock_gui._run_all_sequential)
+        thread.return_value.start.assert_called_once()
 
     def test_run_all_sequential(self):
-        """Test running all experiments sequentially."""
+        """Stopping during the run prevents later experiments from starting."""
         mock_gui = MagicMock()
+        mock_gui.experiments = [("exp1", "run_exp1.py"), ("exp2", "run_exp2.py")]
+        mock_gui.running_experiments = set()
         mock_gui.stop_all = False
-        mock_gui.experiment_cards = ["exp1", "exp2"]
+        mock_gui.after.side_effect = lambda _ms, callback: callback()
 
-        with patch.object(gui.ExperimentRunnerGUI, "_run_experiment"):
-            gui.ExperimentRunnerGUI._run_all_sequential(mock_gui)
+        def stop(*_args):
+            mock_gui.stop_all = True
 
-            # Should run experiments sequentially
-            assert (
-                gui.ExperimentRunnerGUI._run_experiment.call_count == 2
-            )  # nosec: B101 - Test assertion
+        mock_gui._run_experiment.side_effect = stop
+
+        gui.ExperimentRunnerGUI._run_all_sequential(mock_gui)
+
+        mock_gui._run_experiment.assert_called_once_with("exp1", "run_exp1.py")
 
     def test_stop_all_experiments(self):
         """Test stopping all experiments."""
@@ -1636,7 +1568,8 @@ class TestEditMenuFunctionality:
 
         mock_askyesno.return_value = True
 
-        gui.ExperimentRunnerGUI._reset_guardrails(mock_gui)
+        with patch("tkinter.messagebox.showinfo"):
+            gui.ExperimentRunnerGUI._reset_guardrails(mock_gui)
 
         mock_askyesno.assert_called_once()
         assert (
@@ -1722,27 +1655,23 @@ class TestViewMenuFunctionality:
 
     @patch("tkinter.messagebox.showinfo")
     def test_close_all_windows_with_count(self, mock_showinfo):
-        """Test close all windows shows count."""
+        """Only popup windows are closed, and the count is reported."""
+
+        class FakeToplevel:
+            def __init__(self):
+                self.destroy = MagicMock()
+
+        other = MagicMock()
+        popups = [FakeToplevel(), FakeToplevel()]
         mock_gui = MagicMock()
-        mock_gui._log = MagicMock()
-        mock_gui.winfo_children.return_value = [
-            MagicMock(spec=gui.ctk.CTkToplevel),
-            MagicMock(spec=gui.ctk.CTkToplevel),
-            MagicMock(),  # Not a CTkToplevel
-        ]
+        mock_gui.winfo_children.return_value = [*popups, other]
 
-        gui.ExperimentRunnerGUI._close_all_windows(mock_gui)
+        with patch.object(gui.ctk, "CTkToplevel", FakeToplevel, create=True):
+            gui.ExperimentRunnerGUI._close_all_windows(mock_gui)
 
-        # Should destroy 2 CTkToplevel windows
-        assert mock_gui.winfo_children.return_value[
-            0
-        ].destroy.called  # nosec: B101 - Test assertion
-        assert mock_gui.winfo_children.return_value[
-            1
-        ].destroy.called  # nosec: B101 - Test assertion
-        assert not mock_gui.winfo_children.return_value[
-            2
-        ].destroy.called  # nosec: B101 - Test assertion
+        for popup in popups:
+            popup.destroy.assert_called_once()
+        other.destroy.assert_not_called()
         mock_showinfo.assert_called_once_with("Success", "Closed 2 popup windows.")
 
 
@@ -1850,17 +1779,14 @@ class TestHelpMenuFunctionality:
 
     @patch("tkinter.messagebox.showinfo")
     def test_report_issue_submission(self, mock_showinfo):
-        """Test issue report submission."""
+        """The dialog's submit button confirms receipt."""
         mock_gui = MagicMock()
-        mock_gui._log = MagicMock()
+        commands = _dialog_commands(
+            mock_gui, gui.ExperimentRunnerGUI._report_issue, "Some text"
+        )
+        submit = next(cmd for label, cmd in commands.items() if "Submit" in label)
 
-        with patch("gui.ctk.CTkToplevel"):
-            with patch("gui.ctk.CTkLabel"):
-                with patch("gui.ctk.CTkOptionMenu"):
-                    with patch("gui.ctk.CTkTextbox"):
-                        with patch("gui.ctk.CTkFrame"):
-                            with patch("gui.ctk.CTkButton"):
-                                gui.ExperimentRunnerGUI._report_issue(mock_gui)
+        submit()
 
         mock_showinfo.assert_called_once_with(
             "Thank You", "Your issue has been reported. We'll look into it!"
@@ -1868,16 +1794,14 @@ class TestHelpMenuFunctionality:
 
     @patch("tkinter.messagebox.showinfo")
     def test_send_feedback_submission(self, mock_showinfo):
-        """Test feedback submission."""
+        """The dialog's submit button confirms receipt."""
         mock_gui = MagicMock()
-        mock_gui._log = MagicMock()
+        commands = _dialog_commands(
+            mock_gui, gui.ExperimentRunnerGUI._send_feedback, "Some text"
+        )
+        submit = next(cmd for label, cmd in commands.items() if "Send" in label)
 
-        with patch("gui.ctk.CTkToplevel"):
-            with patch("gui.ctk.CTkLabel"):
-                with patch("gui.ctk.CTkTextbox"):
-                    with patch("gui.ctk.CTkFrame"):
-                        with patch("gui.ctk.CTkButton"):
-                            gui.ExperimentRunnerGUI._send_feedback(mock_gui)
+        submit()
 
         mock_showinfo.assert_called_once_with(
             "Thank You!", "Your feedback has been submitted. We appreciate your input!"
@@ -1918,79 +1842,78 @@ class TestGUICoreFunctionality:
         assert "Hypotheses" in report  # nosec: B101 - Test assertion
 
     def test_get_experiment_template_basic(self):
-        """Test experiment template generation."""
+        """The template names the experiment and is valid Python."""
         template = gui.ExperimentRunnerGUI._get_experiment_template(
-            "Test Experiment", "Test description", "Basic Experiment"
+            MagicMock(), "Test Experiment", "A description", "Basic Experiment"
         )
 
-        assert "Test Experiment" in template  # nosec: B101 - Test assertion
-        assert "Test description" in template  # nosec: B101 - Test assertion
-        assert "def main() -> None:" in template  # nosec: B101 - Test assertion
-        assert (
-            "def run_experiment() -> dict:" in template
-        )  # nosec: B101 - Test assertion
+        assert "Test Experiment" in template
+        assert "A description" in template
+        assert "def run_experiment() -> dict:" in template
+        compile(template, "<template>", "exec")
 
     def test_get_experiment_template_data_analysis(self):
-        """Test data analysis template generation."""
+        """The template names the experiment and is valid Python."""
         template = gui.ExperimentRunnerGUI._get_experiment_template(
-            "Data Analysis", "Data analysis experiment", "Data Analysis"
+            MagicMock(), "Data Analysis", "A description", "Data Analysis"
         )
 
-        assert "Data Analysis" in template  # nosec: B101 - Test assertion
-        assert "def main() -> None:" in template  # nosec: B101 - Test assertion
-        assert (
-            "def run_experiment() -> dict:" in template
-        )  # nosec: B101 - Test assertion
+        assert "Data Analysis" in template
+        assert "A description" in template
+        assert "def run_experiment() -> dict:" in template
+        compile(template, "<template>", "exec")
 
     def test_get_experiment_template_model_training(self):
-        """Test model training template generation."""
+        """The template names the experiment and is valid Python."""
         template = gui.ExperimentRunnerGUI._get_experiment_template(
-            "Model Training", "Model training experiment", "Model Training"
+            MagicMock(), "Model Training", "A description", "Model Training"
         )
 
-        assert "Model Training" in template  # nosec: B101 - Test assertion
-        assert "def main() -> None:" in template  # nosec: B101 - Test assertion
-        assert (
-            "def run_experiment() -> dict:" in template
-        )  # nosec: B101 - Test assertion
+        assert "Model Training" in template
+        assert "A description" in template
+        assert "def run_experiment() -> dict:" in template
+        compile(template, "<template>", "exec")
 
     def test_get_experiment_template_visualization(self):
-        """Test visualization template generation."""
+        """The template names the experiment and is valid Python."""
         template = gui.ExperimentRunnerGUI._get_experiment_template(
-            "Visualization", "Visualization experiment", "Visualization"
+            MagicMock(), "Visualization", "A description", "Visualization"
         )
 
-        assert "Visualization" in template  # nosec: B101 - Test assertion
-        assert "def main() -> None:" in template  # nosec: B101 - Test assertion
-        assert (
-            "def run_experiment() -> dict:" in template
-        )  # nosec: B101 - Test assertion
+        assert "Visualization" in template
+        assert "A description" in template
+        assert "def run_experiment() -> dict:" in template
+        compile(template, "<template>", "exec")
 
     @patch("tkinter.filedialog.askopenfilename")
-    def test_import_experiment_results_success(self, mock_filedialog):
-        """Test successful import of experiment results."""
+    def test_import_experiment_results_success(self, mock_filedialog, tmp_path):
+        """Results loaded from a file are merged and reported."""
+        path = tmp_path / "results.json"
+        path.write_text('{"Test": {"accuracy": 0.9}}')
         mock_gui = MagicMock()
-        mock_gui._log = MagicMock()
-        mock_filedialog.return_value = "/path/to/results.json"
+        mock_gui.research_dir = tmp_path
+        mock_gui.experiment_results = {}
+        mock_filedialog.return_value = str(path)
 
-        gui.ExperimentRunnerGUI._import_experiment_results(mock_gui)
+        with patch("tkinter.messagebox.showinfo") as info:
+            gui.ExperimentRunnerGUI._import_experiment_results(mock_gui)
 
-        mock_filedialog.assert_called_once()
-        mock_gui._log.assert_called_once()
+        assert mock_gui.experiment_results == {"Test": {"accuracy": 0.9}}
+        info.assert_called_once()
 
     @patch("tkinter.filedialog.asksaveasfilename")
-    @patch("json.dump")
-    def test_save_experiment_results_success(self, mock_json_dump, mock_filedialog):
-        """Test successful save of experiment results."""
+    def test_save_experiment_results_success(self, mock_filedialog, tmp_path):
+        """Results are written to the chosen file."""
+        path = tmp_path / "save.json"
         mock_gui = MagicMock()
-        mock_gui.experiment_results = {"test": "data"}
-        mock_gui._log = MagicMock()
-        mock_filedialog.return_value = "/path/to/save.json"
+        mock_gui.research_dir = tmp_path
+        mock_gui.experiment_results = {"Test": {"accuracy": 0.9}}
+        mock_filedialog.return_value = str(path)
 
-        gui.ExperimentRunnerGUI._save_experiment_results(mock_gui)
+        with patch("tkinter.messagebox.showinfo"):
+            gui.ExperimentRunnerGUI._save_experiment_results(mock_gui)
 
-        mock_filedialog.assert_called_once()
-        mock_json_dump.assert_called_once()
+        assert "accuracy" in path.read_text()
         mock_gui._log.assert_called_once()
 
     @patch("tkinter.filedialog.asksaveasfilename")
@@ -2021,63 +1944,58 @@ class TestGUICoreFunctionality:
         mock_askyesno.assert_called_once()
         mock_gui._log.assert_not_called()
 
-    @patch("tkinter.messagebox.askyesno")
-    @patch("tkinter.messagebox.askyesnocancel")
-    def test_confirm_exit_save_results_cancel(self, mock_askyesnocancel, mock_askyesno):
-        """Test exit confirmation with save results cancelled."""
+    @patch("tkinter.messagebox.askyesnocancel", return_value=None)
+    def test_confirm_exit_save_results_cancel(self, mock_askyesnocancel):
+        """Cancelling the save prompt keeps the application open."""
         mock_gui = MagicMock()
         mock_gui.running_experiments = set()
         mock_gui.experiment_results = {"test": "data"}
-        mock_gui._log = MagicMock()
-        mock_askyesno.return_value = True
-        mock_askyesnocancel.return_value = None  # Cancel
 
         gui.ExperimentRunnerGUI._confirm_exit(mock_gui)
 
-        mock_askyesno.assert_called_once()
         mock_askyesnocancel.assert_called_once()
-        mock_gui._log.assert_not_called()
+        mock_gui.quit.assert_not_called()
 
-    @patch("subprocess.run")
-    def test_open_experiment_directory_macos(self, mock_subprocess):
-        """Test opening experiment directory on macOS."""
+    def test_open_experiment_directory_macos(self):
+        """The file manager opens once and passes the subprocess allowlist."""
         mock_gui = MagicMock()
         mock_gui.research_dir = Path("/test/dir")
-        mock_gui._log = MagicMock()
-        mock_subprocess.return_value.returncode = 0
 
         with patch("platform.system", return_value="Darwin"):
-            gui.ExperimentRunnerGUI._open_experiment_directory(mock_gui)
+            with patch("subprocess.run") as run:
+                gui.ExperimentRunnerGUI._open_experiment_directory(mock_gui)
 
-        mock_subprocess.assert_called_once_with(["open", "/test/dir"], check=True)
+        run.assert_called_once_with(
+            ["open", str(Path("/test/dir/experiments"))], check=True
+        )
         mock_gui._log.assert_called_once()
 
-    @patch("subprocess.run")
-    def test_open_experiment_directory_windows(self, mock_subprocess):
-        """Test opening experiment directory on Windows."""
+    def test_open_experiment_directory_windows(self):
+        """The file manager opens once and passes the subprocess allowlist."""
         mock_gui = MagicMock()
         mock_gui.research_dir = Path("/test/dir")
-        mock_gui._log = MagicMock()
-        mock_subprocess.return_value.returncode = 0
 
         with patch("platform.system", return_value="Windows"):
-            gui.ExperimentRunnerGUI._open_experiment_directory(mock_gui)
+            with patch("subprocess.run") as run:
+                gui.ExperimentRunnerGUI._open_experiment_directory(mock_gui)
 
-        mock_subprocess.assert_called_once_with(["explorer", "/test/dir"], check=True)
+        run.assert_called_once_with(
+            ["explorer", str(Path("/test/dir/experiments"))], check=False
+        )
         mock_gui._log.assert_called_once()
 
-    @patch("subprocess.run")
-    def test_open_experiment_directory_linux(self, mock_subprocess):
-        """Test opening experiment directory on Linux."""
+    def test_open_experiment_directory_linux(self):
+        """The file manager opens once and passes the subprocess allowlist."""
         mock_gui = MagicMock()
         mock_gui.research_dir = Path("/test/dir")
-        mock_gui._log = MagicMock()
-        mock_subprocess.return_value.returncode = 0
 
         with patch("platform.system", return_value="Linux"):
-            gui.ExperimentRunnerGUI._open_experiment_directory(mock_gui)
+            with patch("subprocess.run") as run:
+                gui.ExperimentRunnerGUI._open_experiment_directory(mock_gui)
 
-        mock_subprocess.assert_called_once_with(["xdg-open", "/test/dir"], check=True)
+        run.assert_called_once_with(
+            ["xdg-open", str(Path("/test/dir/experiments"))], check=True
+        )
         mock_gui._log.assert_called_once()
 
     def test_zoom_in_increases_font_size(self):

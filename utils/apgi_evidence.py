@@ -6,11 +6,12 @@ import platform
 import subprocess
 from importlib import metadata
 from pathlib import Path
+from typing import Any
 
 from utils.apgi_kernel import SSOT_SHA256
 
 
-def source_identity():
+def source_identity() -> Any:
     path = Path(__file__).with_name("ssot") / "APGI-Single-Source-of-Truth-v1.2.md"
     manifest = json.loads((path.parent / "source-manifest.json").read_text())
     entries = [row for row in manifest["sources"] if row.get("id") == "SRC-SSOT-V12D"]
@@ -32,7 +33,7 @@ def source_identity():
     )
 
 
-def run_identity():
+def run_identity() -> Any:
     from utils.apgi_version import get_version
 
     root = Path(__file__).resolve().parents[1]
@@ -55,7 +56,7 @@ def run_identity():
         )
     except (OSError, subprocess.SubprocessError):
         commit, dirty = None, None
-    dependencies = {}
+    dependencies: dict[str, str | None] = {}
     for name in ("numpy", "scipy"):
         try:
             dependencies[name] = metadata.version(name)
@@ -75,7 +76,7 @@ def run_identity():
     )
 
 
-def write_result_provenance(path):
+def write_result_provenance(path: Any) -> Any:
     path = Path(path)
     record = dict(
         run_identity(),
@@ -89,7 +90,7 @@ def write_result_provenance(path):
     return record
 
 
-def verify_result_provenance(path):
+def verify_result_provenance(path: Any) -> Any:
     path = Path(path)
     sidecar = Path(str(path) + ".provenance.json")
     if not sidecar.exists():
