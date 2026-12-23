@@ -9,7 +9,7 @@ This module provides comprehensive APGI metrics calculation including:
 
 import logging
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 from scipy import stats
@@ -422,12 +422,12 @@ class LegacyEnhancedAPGIMetrics:
 class EnhancedAPGIMetrics:
     """Describe recorded kernel events; RT is never substituted for ignition."""
 
-    def calculate_ignition_metrics(self, *args, **kwargs):
+    def calculate_ignition_metrics(self, *args: Any, **kwargs: Any) -> None:
         raise ValueError(
             "reaction times do not identify ignition; provide a kernel trace to from_trace"
         )
 
-    def from_trace(self, trace):
+    def from_trace(self, trace: Any) -> Any:
         from utils.apgi_kernel import finite
 
         if not isinstance(trace, list) or not trace:
@@ -474,6 +474,7 @@ class EnhancedAPGIMetrics:
             rows.append(values)
         exposure = sum(row["dt"] for row in rows)
         events = int(sum(row["B"] for row in rows))
+        assert identity is not None  # rows is non-empty, checked above
         return dict(
             status="exploratory",
             measurement_status="simulation_only",
@@ -491,14 +492,14 @@ class EnhancedAPGIMetrics:
             empirical_significance=None,
         )
 
-    def calculate_comprehensive_metrics(self, experiment_data):
+    def calculate_comprehensive_metrics(self, experiment_data: Any) -> Any:
         if "trace" not in experiment_data:
             raise ValueError(
                 "recorded kernel trace required; no RT-derived ignition or energy estimate"
             )
         return self.from_trace(experiment_data["trace"])
 
-    def format_metrics_summary(self, metrics):
+    def format_metrics_summary(self, metrics: Any) -> Any:
         return (
             f"APGI synthetic event summary: {metrics['events']} events / "
             f"{metrics['exposure_seconds']:.6f} s; "

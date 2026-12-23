@@ -118,7 +118,7 @@ def update_runner_class(content: str, experiment_name: str) -> str:
                 f"\n{indent}    # Initialize the supported SSOT 1.2 runner adapter\n"
                 f"{indent}    self.apgi_runner = StandardAPGIRunner(\n"
                 f"{indent}        base_runner=self,\n"
-                f"{indent}        experiment_name=\"{experiment_name}\",\n"
+                f'{indent}        experiment_name="{experiment_name}",\n'
                 f"{indent}        enable_hierarchical=False,\n"
                 f"{indent}        enable_precision_gap=False,\n"
                 f"{indent}    )\n"

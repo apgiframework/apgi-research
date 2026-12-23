@@ -1,0 +1,47 @@
+{
+  "record_version": "apgi-local-amendment/1.2",
+  "amendment": "OSF Amendment 2",
+  "registration": "osf.io/yk29g",
+  "filed": "2026-12-09",
+  "source": "SSOT v1.2 sections 17, 20, 21.3 and 22",
+  "authority": "local summary; the OSF text governs every word",
+  "registration_verified": false,
+  "changes": [
+    {
+      "item": "A2.2",
+      "revision": "R4",
+      "predictions": ["0.B"],
+      "change": "A noradrenergic arm is adopted as the channel-consistent manipulation."
+    },
+    {
+      "item": "A2.3",
+      "revision": "R10",
+      "predictions": ["1.E"],
+      "severity": "B",
+      "change": "Pred 1.E moves from Severity A to Severity B; its registered estimand is unchanged."
+    },
+    {
+      "item": "A2.3",
+      "revision": "R10",
+      "predictions": ["1.G"],
+      "severity": "A",
+      "change": "New no-report neural bifurcation test, Severity A."
+    },
+    {
+      "item": "A2.4",
+      "revision": "R8",
+      "predictions": ["4.A"],
+      "change": "Re-registered as a uniform conservative criterion shift."
+    },
+    {
+      "item": "A2.5",
+      "predictions": [],
+      "change": "Decisive comparison requires median range-scaled recovery error below 0.20. A failed parameter is fixed externally, given a stated informative prior, or redesignated as needing auxiliary measurement; it is never retained as freely fitted."
+    },
+    {
+      "item": "A2.6",
+      "predictions": [],
+      "change": "Data-admissibility errata (before Protocols 4 and 6). Their text is not reproduced in SSOT v1.2 and is not implemented here."
+    }
+  ]
+}

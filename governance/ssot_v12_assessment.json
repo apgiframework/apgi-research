@@ -10,7 +10,7 @@
     "critical_blockers_override_score": true
   },
   "compliance": {
-    "score": 56,
+    "score": 58,
     "criteria": [
       {
         "id": "TC-01",
@@ -98,9 +98,9 @@
       },
       {
         "id": "TC-15",
-        "status": "open",
-        "credit": 0,
-        "reason": "No complete canonical signal-detection intervention fixture or registered control evidence."
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Local analytic sensitivity/criterion intervention checks pass; registered control evidence absent."
       },
       {
         "id": "TC-16",
@@ -171,7 +171,7 @@
     ]
   },
   "publication_release_readiness": {
-    "score": 33,
+    "score": 35,
     "criteria": [
       {
         "id": "source_identity",
@@ -247,9 +247,9 @@
       },
       {
         "id": "native_gui",
-        "status": "open",
-        "credit": 0,
-        "reason": "Native GUI acceptance not exercised"
+        "status": "partial",
+        "credit": 0.5,
+        "reason": "Linux/Xvfb: GUI tests pass and all 29 runners succeed via Run All; macOS/Windows and human acceptance pending."
       },
       {
         "id": "security_operational",
@@ -302,7 +302,8 @@
     "tests/test_ssot_vectors.py",
     "tests/test_ssot_decisions.py",
     "tests/test_ssot_workflows.py",
-    "scripts/ssot_conformance.py"
+    "scripts/ssot_conformance.py",
+    "tests/test_ssot_conformance_v12.py"
   ],
   "review_status": "Agent assessment; no human sign-off implied",
   "requested_scope_exclusions": {
@@ -331,10 +332,10 @@
       "formula": "round-half-up(100 * 12.5 / 21)"
     },
     "publication_release_readiness": {
-      "score": 46,
-      "credit": 6.5,
-      "criteria_count": 14,
-      "formula": "round-half-up(100 * 6.5 / 14)"
+      "score": 47,
+      "credit": 7.0,
+      "criteria_count": 15,
+      "formula": "round-half-up(100 * 7.0 / 15)"
     },
     "release_decision": "BLOCKED",
     "rubric": "demonstrated=1, partial=0.5, open=0; equal weights"

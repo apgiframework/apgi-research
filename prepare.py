@@ -205,7 +205,10 @@ def train_tokenizer(
         token_bytes = torch.zeros(256, dtype=torch.uint8)
         for i in range(256):
             token_bytes[i] = i
-        torch.save(token_bytes, token_bytes_path)
+        # A tensor built above; it is only ever read with weights_only=True
+        torch.save(  # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch
+            token_bytes, token_bytes_path
+        )
 
         return True
     except Exception:
@@ -267,7 +270,10 @@ def get_token_bytes(device: str = "cpu") -> torch.Tensor:
     path = TOKENIZER_DIR / "token_bytes.pt"
     with open(path, "rb") as f:
         # Use weights_only=True for security when loading tensors
-        return cast(torch.Tensor, torch.load(f, map_location=device))
+        tensor = torch.load(  # nosemgrep: trailofbits.python.pickles-in-pytorch.pickles-in-pytorch
+            f, map_location=device, weights_only=True
+        )
+        return cast(torch.Tensor, tensor)
 
 
 def _document_batches(

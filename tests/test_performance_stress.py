@@ -106,7 +106,9 @@ class TestPerformanceBenchmarks:
         self, performance_monitor: Callable[..., Any]
     ) -> None:
         """Benchmark signal_dynamics function performance."""
-        from APGI_System import LegacyDynamicalSystemEquations as DynamicalSystemEquations
+        from APGI_System import (
+            LegacyDynamicalSystemEquations as DynamicalSystemEquations,
+        )
 
         with performance_monitor(threshold_ms=2000, track_memory=False) as metrics:
             for _ in range(10000):
@@ -237,9 +239,9 @@ class TestStressTests:
     @pytest.mark.stress
     def test_simulation_under_load(self) -> None:
         """Test full simulation under load."""
+        from APGI_System import APGIParameters
+        from APGI_System import LegacyCoreIgnitionSystem as CoreIgnitionSystem
         from APGI_System import (
-            APGIParameters,
-            LegacyCoreIgnitionSystem as CoreIgnitionSystem,
             LegacyDynamicalSystemEquations as DynamicalSystemEquations,
         )
 
@@ -300,7 +302,8 @@ class TestStressTests:
         """Test running multiple concurrent simulations."""
         import threading
 
-        from APGI_System import APGIParameters, LegacyCoreIgnitionSystem as CoreIgnitionSystem
+        from APGI_System import APGIParameters
+        from APGI_System import LegacyCoreIgnitionSystem as CoreIgnitionSystem
 
         results = []
         errors = []
@@ -426,10 +429,8 @@ class TestResourceLeaks:
 
     def test_memory_leak_object_creation(self) -> None:
         """Test for memory leaks in object creation."""
-        from APGI_System import (
-            APGIParameters,
-            LegacyRunningStatistics as RunningStatistics,
-        )
+        from APGI_System import APGIParameters
+        from APGI_System import LegacyRunningStatistics as RunningStatistics
 
         gc.collect()
         tracemalloc.start()

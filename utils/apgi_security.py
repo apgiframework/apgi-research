@@ -8,8 +8,8 @@ and config validation. All security controls are explicit opt-in (no monkey-patc
 import hashlib
 import json
 import os
-import pickletools
 import pickle  # nosec: B403 - Used only with explicit allow_pickle flag for trusted data
+import pickletools
 import subprocess  # nosec: B404 - Used in controlled wrapper with command validation
 from dataclasses import dataclass
 from functools import wraps
@@ -122,10 +122,13 @@ _default_subprocess_wrapper: Optional[SecureSubprocessWrapper] = None
 def get_secure_subprocess_wrapper(
     policy: Optional[SubprocessSecurityPolicy] = None,
 ) -> SecureSubprocessWrapper:
-    """Get or create secure subprocess wrapper."""
+    """Return a wrapper for ``policy``, or the cached default wrapper."""
     global _default_subprocess_wrapper
+    if policy is not None:
+        # Applies to this caller only; never becomes the shared default
+        return SecureSubprocessWrapper(policy)
     if _default_subprocess_wrapper is None:
-        _default_subprocess_wrapper = SecureSubprocessWrapper(policy)
+        _default_subprocess_wrapper = SecureSubprocessWrapper()
     return _default_subprocess_wrapper
 
 

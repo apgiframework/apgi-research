@@ -55,8 +55,9 @@ MASK_DURATION_EFFECT = -0.002  # Per ms of mask
 
 # APGI Integration Parameters
 APGI_ENABLED = True
-ENABLE_HIERARCHICAL = True
-ENABLE_PRECISION_GAP = True
+# Legacy overlays are not qualified SSOT 1.2 extensions.
+ENABLE_HIERARCHICAL = False
+ENABLE_PRECISION_GAP = False
 HIERARCHICAL_LEVELS = [1, 2, 3]  # Which levels to use
 
 # ---------------------------------------------------------------------------

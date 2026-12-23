@@ -16,6 +16,17 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed (2026-12-23 conformance pass)
+- Kernel: window statistics no longer drift after outliers; the somatic path clips
+  precision once; trial-window decisions draw only on the declared step.
+- GUI: output is no longer lost after "Stop All"; "Run All" no longer drops
+  experiments; child processes use the GUI's interpreter; single-line JSON
+  results are parsed; "Open Experiments Directory" works.
+- Security: a per-call subprocess policy is honoured and never cached; token bytes
+  load with `weights_only=True`; CI scans project dependencies, not scanner ones.
+- `change_blindness_full_apgi` runs again; `process_trials` no longer fails on a
+  500 ms wall-clock budget.
+
 Work against the open-items register and APGI-VAL-SPEC-1.2 gap audit. Nothing here is a
 scientific or release approval; see `docs/TASK-DISPOSITION.md` for per-task status and residuals.
 

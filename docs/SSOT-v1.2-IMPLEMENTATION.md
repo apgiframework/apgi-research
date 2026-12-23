@@ -1,7 +1,7 @@
 # SSOT 1.2 implementation and release status
 
 **Current scoped assessment: SSOT implementation compliance 60/100; software
-publication/release readiness 46/100. Release decision: BLOCKED.** Per the user's
+publication/release readiness 47/100. Release decision: BLOCKED.** Per the user's
 request, empirical-validation criteria and second-reviewer/sign-off criteria are
 excluded from these scores. The full SSOT still has those requirements; excluding
 them here does not close them. These are internal engineering estimates, not an
@@ -12,9 +12,9 @@ Compliance gives equal weight to 21 included criteria after excluding TC-07,
 TC-08, TC-14, TC-15 and TC-20 as empirical-validation criteria. Their included
 credits total 12.5/21, rounded to 60/100. Local demonstrations remain scoped to
 the supported core and do not upgrade external verification layers. Software
-readiness uses 14 included delivery gates after excluding registered-methods,
+readiness uses 15 included delivery gates after excluding registered-methods,
 parameter-recovery, comparator, instrument-coverage and release-decision gates:
-6.5/14, rounded to 46/100. Critical software and provenance blockers still block
+7/15, rounded to 47/100 (an earlier revision divided by 14 in error). Critical software and provenance blockers still block
 release regardless of score. This estimate is agent-produced.
 
 ## Implemented locally
@@ -74,6 +74,31 @@ release regardless of score. This estimate is agent-produced.
   protocol-lock verification and the `apgi-core --help` entry point passed. A
   byte inventory is available in `/workspace/apgi-ssot-audit/candidate-manifest.json`;
   it accurately records a dirty tree and `release_qualified: false`.
+
+## Conformance pass of 2026-12-23
+
+- The vendored SSOT was replaced by the newer uploaded revision (Amendment 2
+  filed, A2.5 registered). `utils/ssot/amendment-2.json` overlays the amendment
+  on the protocols; the locked 1.1.0 protocol files are unchanged, and OSF
+  registration is recorded as unverified.
+- Kernel: the estimators compute window statistics from the retained samples
+  (running sums drifted after a large outlier), the somatic path clips once, a
+  trial-window draw happens only on the declared decision step, and
+  `new_episode()` restarts the episode clock.
+- `tests/test_ssot_conformance_v12.py` adds local checks for TC-08 sub-items,
+  TC-10, TC-15, TC-20 and the amendment overlay. These do not replace recovery
+  or registered control evidence.
+- GUI: fixed lost output after "Stop All", experiments dropped by "Run All",
+  the interpreter used for child processes, single-line JSON results and "Open
+  Experiments Directory". An explicit subprocess policy no longer becomes, or is
+  ignored in favour of, the cached default.
+- On Linux under Xvfb, all 29 runners succeeded through "Run All". The GUI tests
+  need a display and are skipped in CI, which has none.
+
+Open source-text questions for the SSOT owner: §3.1 rank 7 lists
+"apgi-implementation" twice; Table 11 still calls `err_gate` a proposed reading
+while Table 20 records it as registered (A2.5); and literal EQ-STD-1 yields very
+large z values when a reference window holds identical samples.
 
 ## Reproduce local evidence
 

@@ -53,7 +53,7 @@ class APGIExperimentConfigSchema(BaseModel):
     neuromodulator_tracking: bool = Field(default=False)
 
     @model_validator(mode="after")
-    def validate_core_scope(self):
+    def validate_core_scope(self) -> "APGIExperimentConfigSchema":
         if (
             self.hierarchical_enabled
             or self.precision_gap_enabled
@@ -352,7 +352,7 @@ class ConfigManager:
         # Build config from cached values with experiment prefix
         prefix = f"experiment_{experiment_name}_"
 
-        config_dict = {
+        config_dict: Dict[str, Any] = {
             "experiment_name": experiment_name,
             "tau_S": self.get(f"{prefix}tau_s", self.get("tau_s", 0.3)),
             "beta": self.get(f"{prefix}beta", self.get("beta", 1.5)),
@@ -402,7 +402,7 @@ class ConfigManager:
 
     def get_security_config(self) -> APGISecurityConfigSchema:
         """Get security configuration."""
-        config_dict = {
+        config_dict: Dict[str, Any] = {
             "audit_enabled": self.get("security_audit_enabled", True, bool),
             "authz_enabled": self.get("security_authz_enabled", True, bool),
             "subprocess_allowlist": self.get(
@@ -418,7 +418,7 @@ class ConfigManager:
 
     def get_metrics_config(self) -> APGIMetricsConfigSchema:
         """Get metrics configuration."""
-        config_dict = {
+        config_dict: Dict[str, Any] = {
             "profiling_enabled": self.get("metrics_profiling_enabled", False, bool),
             "performance_budget_ms": self.get(
                 "metrics_performance_budget_ms", 600000.0, float

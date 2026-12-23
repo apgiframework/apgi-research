@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 
 FRAMEWORK_VERSION = "1.2"
-SSOT_SHA256 = "5eed21cb377f39ed65db0b8db013a534074c14dfad83d6ee3f11af6c8458aab7"
+SSOT_SHA256 = "8ddb491aa6e8e77d4834a3e13ef1c76cf0843a14bf86bf9072b85be895251b31"
 EPS = 1e-8
 M0 = math.sqrt(2 / math.pi)
 
@@ -180,7 +180,7 @@ class CoreConfig:
 
     @classmethod
     def op_v12(cls, **overrides: Any) -> CoreConfig:
-        values = dict(
+        values: dict[str, Any] = dict(
             theta_0=0.62,
             gamma_sig=7.5,
             r_max=10.0,
@@ -222,17 +222,29 @@ class _Estimator:
         self.mean = 0.0
         self.variance = 1.0
         self.reference: deque[tuple[float, float]] = deque()
-        self.reference_sum = 0.0
-        self.reference_sum_sq = 0.0
+        # Contiguous copy of the reference values. Statistics are recomputed from
+        # it, never carried as running sums: add/subtract sums lose all precision
+        # once a large outlier leaves the window.
+        self._values = np.empty(64)
+        self._start = self._end = 0
 
     def z(self, error: float, time: float) -> float:
-        n = len(self.reference)
-        mu = self.reference_sum / n if n else 0.0
-        variance = (
-            max(0.0, self.reference_sum_sq / n - mu * mu) if n > 1 else 1.0
-        )
-        sd = math.sqrt(variance)
+        """EQ-STD-1 against samples that exclude the current one."""
+        values = self._values[self._start : self._end]
+        n = values.size
+        mu = float(values.mean()) if n else 0.0
+        sd = float(values.std()) if n > 1 else 1.0
         return finite((error - mu) / (sd + EPS), "z")
+
+    def append_reference(self, time: float, value: float) -> None:
+        if self._end == self._values.size:
+            live = self._values[self._start : self._end]
+            buffer = np.empty(max(64, 2 * live.size))
+            buffer[: live.size] = live
+            self._values, self._start, self._end = buffer, 0, live.size
+        self._values[self._end] = value
+        self._end += 1
+        self.reference.append((time, value))
 
     def staged_update(self, error: float, dt: float) -> tuple[float, float]:
         alpha = -math.expm1(-dt / self.window)
@@ -246,13 +258,10 @@ class _Estimator:
         self, error: float, time: float, mean: float, variance: float
     ) -> None:
         self.mean, self.variance = mean, variance
-        self.reference.append((time, error))
-        self.reference_sum += error
-        self.reference_sum_sq += error * error
+        self.append_reference(time, error)
         while self.reference and self.reference[0][0] <= time - self.window:
-            _, removed = self.reference.popleft()
-            self.reference_sum -= removed
-            self.reference_sum_sq -= removed * removed
+            self.reference.popleft()
+            self._start += 1
 
     def update(self, error: float, time: float, dt: float) -> None:
         """Apply one validated EMA/reference update (used by vector fixtures)."""
@@ -276,7 +285,9 @@ class CoreKernel:
     def config(self) -> CoreConfig:
         return self._config
 
-    def ignition_readout(self, *, g_NE=None, beta_5HT=None, dt=None):
+    def ignition_readout(
+        self, *, g_NE: Any = None, beta_5HT: Any = None, dt: Any = None
+    ) -> Any:
         """Inspect the current latent state without accumulating or sampling."""
         c = self.config
         ne = finite(c.g_NE if g_NE is None else g_NE, "g_NE")
@@ -303,6 +314,10 @@ class CoreKernel:
             hard_access=self.S > theta_eff,
         )
 
+    def new_episode(self) -> None:
+        """Mark a stimulus onset: restarts t_ep for urgency (EQ-URG-1) only."""
+        self.episode_time = 0.0
+
     def reset(self) -> None:
         self.rng = np.random.Generator(np.random.PCG64(self.seed))
         self.S, self.theta, self.r, self.time = 0.0, self.config.theta_0, 0.0, 0.0
@@ -327,9 +342,19 @@ class CoreKernel:
         g_ACh: float | None = None,
         beta_DA: float | None = None,
         beta_5HT: float | None = None,
+        window_decision: bool = False,
     ) -> dict[str, Any]:
-        """SSOT §10. Validate/compute candidates before committing state or RNG."""
+        """SSOT §10. Validate/compute candidates before committing state or RNG.
+
+        Under the trial-window sampling model (§9.1) ignition is drawn once per
+        window, with probability B_t, on the single step that the caller marks
+        with ``window_decision=True``. All other steps draw nothing.
+        """
         c = self.config
+        if type(window_decision) is not bool:
+            raise ValueError("window_decision must be boolean")
+        if window_decision and c.sampling_model != "trial-window":
+            raise ValueError("window_decision requires the trial-window model")
         dt = finite(c.dt if dt is None else dt, "dt")
         if not 0 < dt <= min(c.tau_S, c.tau_theta, 5.0) / 10:
             raise ValueError("dt violates EQ-STEP-1")
@@ -385,9 +410,9 @@ class CoreKernel:
         if abs(c.gamma_NE) * ne > 0.5:
             ne = 0.5 / abs(c.gamma_NE)
         pe_eff = clamp(ach * pe)
-        pi_eff = clamp(ne * pi)
-        if c.somatic:
-            pi_eff = clamp(pi_eff * math.exp(c.beta_SM * m_hat))
+        # EQ-PREC-SM-1 is a single clip of the whole product.
+        marker_gain = math.exp(c.beta_SM * m_hat) if c.somatic else 1.0
+        pi_eff = clamp(ne * pi * marker_gain)
         zeff_i = finite(z_i + da, "z_i_eff")
         ge, gi = pe_eff / c.pibar_e, pi_eff / c.pibar_i
         if c.channel_form == "normalized":
@@ -397,6 +422,9 @@ class CoreKernel:
         readout = self.ignition_readout(g_NE=ne, beta_5HT=ht, dt=dt)
         urgency, theta_eff = readout["u"], readout["theta_eff"]
         propensity, event_p = readout["B_prop"], readout["event_probability"]
+        sampled = c.sampling_model == "hazard" or window_decision
+        if not sampled:
+            event_p = 0.0
         # Stage every deterministic calculation before taking the RNG draw.
         cost = finite(c.c1 * self.S + c.c2 * self.B_prev, "C")
         value = finite(c.v1 * abs(z_e) + c.v2 * abs(zeff_i), "V")
@@ -422,7 +450,7 @@ class CoreKernel:
         xhat_e = finite(pred_e + c.eta_pred_e * pe * eps_e, "prediction_e")
         xhat_i = finite(pred_i + c.eta_pred_i * pi * eps_i, "prediction_i")
         next_time = finite(self.time + dt, "time")
-        event = int(self.rng.random() < event_p)
+        event = int(self.rng.random() < event_p) if sampled else 0
         theta, floored, refractory, signal, s_reset = candidates[event]
         result = dict(
             time=self.time,
@@ -599,9 +627,7 @@ class CoreKernel:
                 )
                 if not previous < time < candidate.time or time < 0:
                     raise ValueError("invalid reference history")
-                estimator.reference.append((time, value))
-                estimator.reference_sum += value
-                estimator.reference_sum_sq += value * value
+                estimator.append_reference(time, value)
                 previous = time
         candidate.rng.bit_generator.state = checkpoint["rng"]
         candidate.last = copy.deepcopy(checkpoint["last"])

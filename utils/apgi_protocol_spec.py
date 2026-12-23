@@ -247,6 +247,18 @@ def registered_ranges(
     }
 
 
+def amendment_2_changes(pred_id: str) -> List[Dict[str, Any]]:
+    """OSF Amendment 2 changes that govern ``pred_id`` (empty if none).
+
+    The protocol files stay byte-identical to the 1.1.0 lock. This overlay
+    records only what SSOT v1.2 states about the amendment; the OSF text
+    governs every word and has not been verified by this repository.
+    """
+    path = Path(__file__).with_name("ssot") / "amendment-2.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return [c for c in record["changes"] if pred_id in c["predictions"]]
+
+
 # APGIParameters field that plays the role of each registered quantity.
 _REGISTRY_TO_MODEL = {"theta_0": "theta_0", "gamma_sig": "alpha", "beta_SM": "beta"}
 

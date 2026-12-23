@@ -56,7 +56,8 @@ class MemoryEntry:
     def __post_init__(self) -> None:
         if not self.memory_id:
             self.memory_id = hashlib.md5(
-                f"{self.timestamp}:{self.experiment_name}:{self.content}".encode()
+                f"{self.timestamp}:{self.experiment_name}:{self.content}".encode(),
+                usedforsecurity=False,
             ).hexdigest()[:12]
 
 
@@ -211,7 +212,7 @@ class MemoryStore:
         """
         # Create deterministic embedding using multiple hash functions
         vector = []
-        text_hash = hashlib.md5(text.encode()).hexdigest()
+        text_hash = hashlib.md5(text.encode(), usedforsecurity=False).hexdigest()
 
         for i in range(dimensions):
             # Use different hash algorithms for variety

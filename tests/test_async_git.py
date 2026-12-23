@@ -340,18 +340,24 @@ class TestAsyncGitPerformance:
         # Measure async performance
         import time
 
-        start = time.time()
-        await async_approach()
-        async_duration = time.time() - start
+        # Stage once first, so that neither approach pays alone for writing
+        # the new blobs into git (whichever ran first used to look slower)
+        manager.stage_files(files)
 
-        # Reset
-        manager.cleanup_backups()
+        # Best of three: one slow spell on a shared runner is not a regression
+        async_times, sync_times = [], []
+        for _ in range(3):
+            start = time.perf_counter()
+            await async_approach()
+            async_times.append(time.perf_counter() - start)
 
-        # Sync approach - stage sequentially
-        start = time.time()
-        for f in files:
-            manager.stage_files([f])
-        sync_duration = time.time() - start
+            # Sync approach - stage in the same batches, sequentially
+            start = time.perf_counter()
+            for i in range(0, len(files), 5):
+                manager.stage_files(files[i : i + 5])
+            sync_times.append(time.perf_counter() - start)
+
+        async_duration, sync_duration = min(async_times), min(sync_times)
 
         # Async should be faster or comparable
         assert (  # nosec: B101 - Test assertion

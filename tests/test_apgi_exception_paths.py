@@ -32,13 +32,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from APGI_System import (
     APGIParameters,
     APGIStateLibrary,
-    LegacyCoreIgnitionSystem as CoreIgnitionSystem,
-    LegacyDynamicalSystemEquations as DynamicalSystemEquations,
-    LegacyFoundationalEquations as FoundationalEquations,
     MeasurementEquations,
     NeuromodulatorSystem,
-    LegacyRunningStatistics as RunningStatistics,
 )
+from APGI_System import LegacyCoreIgnitionSystem as CoreIgnitionSystem
+from APGI_System import LegacyDynamicalSystemEquations as DynamicalSystemEquations
+from APGI_System import LegacyFoundationalEquations as FoundationalEquations
+from APGI_System import LegacyRunningStatistics as RunningStatistics
 
 # =============================================================================
 # EXCEPTION HANDLER PATHS - FOUNDATIONAL EQUATIONS
