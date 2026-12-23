@@ -184,16 +184,18 @@ def _git(*args):
 
 
 def build_release_manifest():
-    import tomllib
-
-    meta = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    # No tomllib: the project also supports Python 3.10
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    version = re.search(r'(?ms)^\[project\]$.*?^version\s*=\s*"([^"]+)"', pyproject)
+    if version is None:
+        raise ValueError("pyproject.toml: [project] has no version")
     lock = json.loads(
         (ROOT / "protocols" / "MANIFEST.json").read_text(encoding="utf-8")
     )
     dirty = bool(_git("status", "--porcelain"))
     return {
         "component": "apgi-research",
-        "version": meta["project"]["version"],
+        "version": version.group(1),
         "git_commit": _git("rev-parse", "HEAD"),
         "working_tree_dirty": dirty,
         "protocol_release": lock["release"],

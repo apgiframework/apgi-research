@@ -283,10 +283,15 @@ class TestAsyncGitOperations:
         rate_limiter = RateLimiter(max_requests=100, time_window=1.0)
         async_git = AsyncGitOperations(self.repo_path, rate_limiter)
 
-        # Use very short timeout
-        returncode, stdout, stderr = await async_git._run_git_command_with_retry(
-            ["log"], timeout=0.001
-        )
+        # A command that is certain to outlast the timeout: a real "git log"
+        # can finish before a 1 ms deadline is checked
+        with patch(
+            "autonomous_agent.safe_subprocess_run",
+            side_effect=lambda *args, **kwargs: time.sleep(0.2),
+        ):
+            returncode, stdout, stderr = await async_git._run_git_command_with_retry(
+                ["log"], timeout=0.001
+            )
 
         assert returncode == -1  # nosec: B101 - Test assertion
         assert "timed out" in stderr  # nosec: B101 - Test assertion

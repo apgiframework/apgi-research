@@ -33,14 +33,38 @@ def mocked_modules(
     sys.modules.update(mocks)
     for name in fresh:
         sys.modules.pop(name, None)
+    attributes = _bind_to_parents(mocks)
     try:
         yield
     finally:
+        for parent, child, original in attributes:
+            if original is _MISSING:
+                delattr(parent, child)
+            else:
+                setattr(parent, child, original)
         for name, original in saved.items():
             if original is _MISSING:
                 sys.modules.pop(name, None)
             else:
                 sys.modules[name] = original
+
+
+def _bind_to_parents(mocks: Mapping[str, Any]) -> list[tuple[Any, str, Any]]:
+    """Set each mocked submodule as an attribute of its parent package.
+
+    Python 3.10's ``patch("pkg.sub.attr")`` looks ``sub`` up on ``pkg``, not in
+    ``sys.modules``. Without this it patches the real submodule, or none, while
+    the code under test keeps the mock.
+    """
+    bound = []
+    for name, mock in mocks.items():
+        parent_name, _, child = name.rpartition(".")
+        if not parent_name:
+            continue
+        parent = importlib.import_module(parent_name)
+        bound.append((parent, child, parent.__dict__.get(child, _MISSING)))
+        setattr(parent, child, mock)
+    return bound
 
 
 def import_with_mocks(name: str, mocks: Mapping[str, Any]) -> ModuleType:
