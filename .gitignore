@@ -1,30 +1,6 @@
-
-.claude/
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-apgi_env/
-venv/
-env/
-ENV/
-.ipynb_checkpoints
+.env
+.env.local
+.kiro/
 .vscode/
 .idea/
 *.swp
@@ -37,36 +13,63 @@ ENV/
 .Trashes
 ehthumbs.db
 Thumbs.db
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+.installed.cfg
+dist/
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+
+# Virtual environments
+venv/
+env/
+ENV/
+apgi_env/
+
+# Testing
+.pytest_cache/
+.hypothesis/
+.mypy_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Project-specific generated files
 logs/
 *.log
+results/
+test_storage/
+test_reports/
+progress/
+tmp/
+temp/
+*.tmp
+cache/
+backups/
+
+# Data processing outputs
 data/processed/*.csv
 data/processed/*.png
 data/ai_benchmarking/*.json
 data/ai_benchmarking/plots/*.png
-results/
-test_storage/
-*.npz
-*.png
-*.jpg
-*.jpeg
-*.pdf
-*.svg
-tmp/
-temp/
-*.tmp
-.env
-cache/
-backups/
-.mypy_cache/
-.hypothesis/
-config/presets/
 
-# Test-run artifacts
-.apgi_checkpoints/
+# Project outputs
 apgi_analysis_report.html
 audit_trail.jsonl
-progress/
-test_reports/
 xpr_memory.json
 
 # Coverage output
@@ -74,3 +77,18 @@ xpr_memory.json
 coverage.xml
 gate-coverage.xml
 gate-tests.xml
+
+# Local agent settings
+.claude/
+
+# Generated arrays and figures
+*.npz
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.svg
+
+# Runner state
+.apgi_checkpoints/
+config/presets/

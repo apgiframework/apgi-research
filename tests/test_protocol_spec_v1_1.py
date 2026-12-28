@@ -190,8 +190,9 @@ class TestReleaseMetadata:
         cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
         assert re.search(r'^version: "(.+)"$', cff, re.M).group(1) == version
         assert f"## [{version}]" in (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        assert f"version={{{version}}}" in (ROOT / "README.md").read_text(
-            encoding="utf-8"
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        assert (
+            re.search(r"^\s*version\s*=\s*\{(.+)\}", readme, re.M).group(1) == version
         )
 
     def test_project_name_is_unified(self):

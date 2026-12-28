@@ -331,7 +331,7 @@ class TestMain:
             mock_verify.return_value = VerificationResult(
                 experiment="test", passed=["1. Test"], failed=[], warnings=[]
             )
-            main()
+            assert main() == 0
             captured = capsys.readouterr()
             assert (
                 "APGI Experiment Protocol Verification Report" in captured.out
@@ -349,7 +349,7 @@ class TestMain:
                 failed=[],
                 warnings=[],
             )
-            main()
+            assert main() == 0
             captured = capsys.readouterr()
             assert "SUMMARY" in captured.out  # nosec: B101 - Test assertion
             assert "Total experiments:" in captured.out  # nosec: B101 - Test assertion
@@ -366,7 +366,7 @@ class TestMain:
                 failed=["3", "4"],
                 warnings=[],
             )
-            main()
+            assert main() == 1
             captured = capsys.readouterr()
             assert (
                 "Experiments needing attention" in captured.out
