@@ -71,6 +71,8 @@ data/ai_benchmarking/plots/*.png
 apgi_analysis_report.html
 audit_trail.jsonl
 xpr_memory.json
+human_reviews.json
+gui_test_results.json
 
 # Coverage output
 .coverage

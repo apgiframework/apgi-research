@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Unreleased local 1.2.0 implementation: cite the exact commit; no new release DOI is assigned. Historical 1.1 metadata is preserved in docs/releases/."
+message: "Version 1.2.0 is a software release, not a qualified scientific release: cite the version tag or exact commit; no release DOI is assigned. Historical 1.1 metadata is preserved in docs/releases/."
 title: "APGI Research: Allostatic Precision-Gated Ignition — autonomous research platform"
 abstract: >-
   Autonomous, human-supervised research platform for the Allostatic

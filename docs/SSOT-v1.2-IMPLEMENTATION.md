@@ -64,7 +64,7 @@ release regardless of score. This estimate is agent-produced.
   still unqualified.
 - A hash-locked standalone scientific environment, local CI job, package entry
   point, source/configuration identity and wheel build/smoke checks are available.
-  The package is 1.2.0 **unreleased**; the immutable protocol export remains 1.1.0.
+  The package is software version 1.2.0; the immutable protocol export remains 1.1.0.
   Scientific source/record licensing is distinguished from MIT software licensing.
   Historical citation metadata is preserved; no new archival DOI is asserted.
 - Release certification recomputes supplied payload digests, binds evidence to

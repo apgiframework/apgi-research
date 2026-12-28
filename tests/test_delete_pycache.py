@@ -8,6 +8,7 @@ import errno
 import os
 
 # Add the parent directory to the path to import the module
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -640,6 +641,69 @@ class TestMainFunction:
             assert (
                 not pyc_file.exists()
             )  # Should be removed  # nosec: B101 - Test assertion
+
+
+class TestSafeRootCleanup:
+    """Cleaning a repository root must not touch sources, venvs or run data."""
+
+    @pytest.fixture
+    def repo(self, tmp_path):
+        files = {
+            "tracked_temp.py": True,
+            "build/tracked.txt": True,
+            "build/junk.log": False,
+            "pkg/__pycache__/m.pyc": False,
+            "scratch_temp.py": False,
+            ".venv/lib/site-packages/m.pyc": False,
+            "custom/pyvenv.cfg": False,
+            "custom/m.pyc": False,
+            "results/run.json": False,
+            "data.npz": False,
+            ".env.local": False,
+            "notes.rst": False,
+            "xpr_memory.json": False,
+        }
+        subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+        for name, tracked in files.items():
+            path = tmp_path / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x")
+            if tracked:
+                subprocess.run(
+                    ["git", "-C", str(tmp_path), "add", "-f", name], check=True
+                )
+        return tmp_path
+
+    GONE = {"build/junk.log", "pkg/__pycache__/m.pyc", "scratch_temp.py"}
+
+    def _files(self, repo):
+        return {
+            p.relative_to(repo).as_posix()
+            for p in repo.rglob("*")
+            if p.is_file() and ".git" not in p.relative_to(repo).parts
+        }
+
+    def test_only_untracked_junk_is_deleted(self, repo):
+        before = self._files(repo)
+        assert dp.main([str(repo), "--yes", "--quiet"]) == 0
+        assert before - self._files(repo) == self.GONE
+
+    def test_preview_matches_deletion(self, repo):
+        stats = dp.preview_deletions(str(repo))
+        assert stats["total_files"] == len(self.GONE)
+
+    def test_run_data_needs_an_explicit_pattern(self, repo):
+        dp.main([str(repo), "--yes", "--quiet", "--include-dir", "results"])
+        assert not (repo / "results").exists()
+
+    def test_default_root_is_the_repository(self, monkeypatch):
+        seen = []
+        monkeypatch.setattr(
+            dp, "preview_deletions", lambda root, **_: seen.append(root) or {}
+        )
+        monkeypatch.setattr(dp, "format_preview", lambda *a, **k: None)
+        dp.main(["--preview"])
+        assert Path(seen[0]) == Path(dp.__file__).resolve().parents[1]
 
 
 if __name__ == "__main__":

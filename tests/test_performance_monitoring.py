@@ -5,8 +5,6 @@ Comprehensive tests for performance_monitoring.py - Performance monitoring modul
 import time
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from utils.performance_monitoring import (
     BenchmarkConfig,
     BenchmarkResult,
@@ -17,6 +15,7 @@ from utils.performance_monitoring import (
     get_performance_summary,
     monitor_performance,
     record_metric,
+    reset_metrics,
 )
 
 
@@ -127,21 +126,15 @@ class TestRecordMetric:
         result = record_metric("test_metric", 42.0)
         assert result is True  # nosec: B101 - Test assertion
 
-    @pytest.mark.xfail(
-        strict=True,
-        reason=(
-            "Known gap: the module-level record_metric() is a stub that returns "
-            "True and stores nothing, so metrics never reach the summary. "
-            "Remove this marker when a global registry is implemented."
-        ),
-    )
     def test_record_multiple_metrics(self):
         """Recorded metrics appear in the performance summary."""
         record_metric("metric1", 1.0)
         record_metric("metric2", 2.0)
         summary = get_performance_summary()
-        assert "metric1" in summary  # nosec: B101 - Test assertion
-        assert "metric2" in summary  # nosec: B101 - Test assertion
+        assert summary["metrics"]["metric1"] == 1.0  # nosec: B101
+        assert summary["metrics"]["metric2"] == 2.0  # nosec: B101
+        reset_metrics()
+        assert get_performance_summary()["metrics"] == {}  # nosec: B101
 
 
 class TestGetPerformanceSummary:

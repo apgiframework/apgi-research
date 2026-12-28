@@ -707,7 +707,7 @@ pytest tests/test_gui_playwright.py
 - **Security Tests**: Input validation, module loading, sandboxed execution
 - **GUI Tests**: Playwright-based UI automation and visualization
 
-See [TEST-COVERAGE.md](TEST-COVERAGE.md) and [docs/TESTING.md](docs/TESTING.md) for details.
+See [docs/TESTING.md](docs/TESTING.md) for details.
 
 ### Code Quality
 
@@ -802,7 +802,7 @@ python GUI_auto_improve_experiments.py
 
 ## Citation
 
-Version 1.2.0 is an unreleased local implementation with no release DOI. Cite the exact commit you used; [CITATION.cff](CITATION.cff) holds the machine-readable metadata.
+Version 1.2.0 is a software release, not a qualified scientific release, and has no DOI of its own. Cite the version tag or the exact commit you used; [CITATION.cff](CITATION.cff) holds the machine-readable metadata.
 
 ```bibtex
 @software{pesochin_apgi_research_2026,

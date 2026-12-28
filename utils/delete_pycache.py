@@ -16,20 +16,23 @@ Features:
 - APGI-specific options for selective cleanup
 
 Cleaned Directories:
-- __pycache__, .pytest_cache, .mypy_cache, .hypothesis, .coverage
-- .tox, .nox, .ruff_cache, htmlcov, .ipynb_checkpoints
-- build, dist, .cache, site-packages
-- logs, temp, tmp, results, figures, plots, output, screenshots, backups
-- data_output, analysis_output, experiment_output, validation_output, testing_output, debug_output
-- test_reports, test_storage, .apgi_checkpoints
+- __pycache__, .pytest_cache, .mypy_cache, .hypothesis, .tox, .nox, .ruff_cache
+- htmlcov, .ipynb_checkpoints, build, dist, .cache, cache, tmp, temp
+- test_reports, test_storage
+
+Never deleted unless a pattern is passed explicitly:
+- Git-tracked files and directories that contain them (always kept)
+- Virtual environments (use --remove-venvs)
+- Run data such as results/, progress/, backups/, .apgi_checkpoints/, *.npz, *.h5
+  and xpr_memory.json (use --include-dir or --include-file)
 
 Cleaned Files:
 - Python: *.pyc, *.pyo, *.pyd, .coverage, coverage.xml
 - Logs: *.log
 - Temporary: *.tmp, *.temp, *~, *.swp, *.swo, *.bak
 - Debug: debug_*.py, temp_*.py, *_debug.*, *_backup.*, *_copy.*
-- LaTeX: *.tex, *.dvi, *.aux, *.bbl, *.blg, *.synctex.gz
-- APGI: apgi_analysis_report.html, xpr_memory.json
+- LaTeX: *.dvi, *.aux, *.bbl, *.blg, *.synctex.gz
+- APGI: apgi_analysis_report.html
 - System: .DS_Store, Thumbs.db
 
 Usage Examples:
@@ -48,10 +51,11 @@ import errno
 import fnmatch
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Union
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple, Union
 
 DEFAULT_DIR_NAMES = {
     # Python cache and compilation
@@ -66,38 +70,22 @@ DEFAULT_DIR_NAMES = {
     ".ruff_cache",
     # Jupyter
     ".ipynb_checkpoints",
-    # Package installation
+    # Package tooling
     ".cache",
-    "site-packages",
     # Build and distribution
     "build",
     "dist",
-    # Project outputs
-    "logs",
-    "performance_logs",
-    "progress",
-    "results",
-    "figures",
-    "plots",
-    "output",
-    "outputs",
+    # Scratch and cache output
     "tmp",
     "temp",
-    "backups",
     "cache",
-    "screenshots",
-    "data_output",
-    "analysis_output",
-    "experiment_output",
-    "validation_output",
-    "testing_output",
-    "debug_output",
     "test_reports",
     "test_storage",
-    # APGI-specific
-    ".apgi_checkpoints",
     "pycache",
 }
+
+# Run data (results/, progress/, backups/, .apgi_checkpoints/, figures/, ...) is
+# deliberately absent: delete it only on request, with --include-dir.
 
 DEFAULT_DIR_PATTERNS = [
     "*.egg-info",
@@ -122,15 +110,7 @@ DEFAULT_FILE_PATTERNS = [
     "*.log",
     ".DS_Store",
     "Thumbs.db",
-    # Data files (temporary/generated)
-    "*.pkl",
-    "*.pickle",
-    "*.npz",
-    "*.h5",
-    "*.hdf5",
-    "*.mat",
     # LaTeX compilation artifacts
-    "*.tex",
     "*.dvi",
     "*.aux",
     "*.bbl",
@@ -156,11 +136,9 @@ DEFAULT_FILE_PATTERNS = [
     "*_copy.py",
     "*_old.py",
     "*_orig.py",
-    "*_test.py",
     "*_tmp.py",
     # APGI-specific output files
     "apgi_analysis_report.html",
-    "xpr_memory.json",
 ]
 
 DEFAULT_EXTRA_DIR_NAMES = {
@@ -191,14 +169,11 @@ DEFAULT_EXTRA_FILE_PATTERNS = [
     "*.saved",
     "*.new",
     "*.rej",
-    "*.patch",
-    "*.diff",
     "*.merge",
     "*.merge_left",
     "*.merge_right",
     "*.working",
     "*.base",
-    "*.local",
     "*.remote",
     "*.mine",
     "*.theirs",
@@ -212,9 +187,7 @@ DEFAULT_EXTRA_FILE_PATTERNS = [
     "coverage.*",
     # Python interpreter and environment files
     "*.pyp",
-    ".python-version",
     # Additional editor/backup patterns
-    "*.r*",
     "*.swn",
     "*.un~",
     ".*.swp",
@@ -222,6 +195,53 @@ DEFAULT_EXTRA_FILE_PATTERNS = [
     ".*.swn",
     "4913",
 ]
+
+
+def _tracked_paths(root_dir: Union[str, Path]) -> Set[Path]:
+    """Return git-tracked files under ``root_dir`` and their parent directories.
+
+    Empty when ``root_dir`` is not in a git repository or git is unavailable.
+    """
+    root = Path(root_dir).resolve()
+    try:
+        listing = subprocess.run(  # nosec B603 B607 - fixed arguments
+            ["git", "-C", str(root), "ls-files", "-z"],
+            capture_output=True,
+            check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return set()
+    tracked: Set[Path] = set()
+    for name in filter(None, os.fsdecode(listing).split("\0")):
+        path = root / name
+        tracked.add(path)
+        tracked.update(p for p in path.parents if root in p.parents)
+    return tracked
+
+
+def _drop_protected(
+    dirpath: str,
+    dirnames: list,
+    filenames: list,
+    tracked: Set[Path],
+    remove_venvs: bool,
+    venv_names: Iterable[str],
+) -> Tuple[list, list]:
+    """Return the directories and files in ``dirpath`` that may be deleted.
+
+    Kept virtual environments and VCS directories leave ``dirnames`` so the
+    walk never enters them.
+    """
+    here = Path(dirpath).resolve()
+    keep = set(DEFAULT_SKIP_TRAVERSE_DIRS)
+    if not remove_venvs:
+        keep |= set(venv_names)
+        keep |= {d for d in dirnames if (here / d / "pyvenv.cfg").is_file()}
+    dirnames[:] = [d for d in dirnames if d not in keep]
+    return (
+        [d for d in dirnames if here / d not in tracked],
+        [f for f in filenames if here / f not in tracked],
+    )
 
 
 def matches_any(name: str, patterns: Iterable[str]) -> bool:
@@ -446,6 +466,7 @@ def preview_deletions(
         DEFAULT_EXTRA_FILE_PATTERNS
     )
 
+    tracked = _tracked_paths(root_dir)
     for dirpath, dirnames, filenames in os.walk(
         root_dir, topdown=True, followlinks=follow_links
     ):
@@ -453,8 +474,12 @@ def preview_deletions(
             dirnames[:] = []
             continue
 
+        candidates, filenames = _drop_protected(
+            dirpath, dirnames, filenames, tracked, remove_venvs, venv_names
+        )
+
         # Process directories for preview
-        for d in list(dirnames):
+        for d in candidates:
             if d in DEFAULT_SKIP_TRAVERSE_DIRS or matches_any(d, exclude_dir_patterns):
                 continue
 
@@ -468,6 +493,7 @@ def preview_deletions(
                 venv_names,
             ):
                 full_d = Path(dirpath) / d
+                dirnames.remove(d)  # counted here; do not walk into it again
                 try:
                     # Count files and calculate size in directory
                     dir_size = 0
@@ -602,6 +628,7 @@ def delete_temporary_items(
         DEFAULT_EXTRA_FILE_PATTERNS
     )
 
+    tracked = _tracked_paths(root_dir)
     for dirpath, dirnames, filenames in os.walk(
         root_dir, topdown=True, followlinks=follow_links
     ):
@@ -609,9 +636,18 @@ def delete_temporary_items(
             dirnames[:] = []
             continue
 
+        candidates, filenames = _drop_protected(
+            dirpath, dirnames, filenames, tracked, remove_venvs, venv_names
+        )
+
+        kept = [
+            d
+            for d in dirnames
+            if d not in candidates and not matches_any(d, exclude_dir_patterns)
+        ]
         _process_directories(
             dirpath,
-            dirnames,
+            candidates,
             default_dir_names,
             default_dir_patterns,
             include_dir_patterns,
@@ -623,6 +659,8 @@ def delete_temporary_items(
             verbose,
             stats,
         )
+
+        dirnames[:] = [d for d in dirnames if d in candidates or d in kept]
 
         _process_files(
             dirpath,
@@ -725,7 +763,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         "root",
         nargs="?",
         default=None,
-        help="Root directory to clean (defaults to script dir)",
+        help="Root directory to clean (defaults to the repository root)",
     )
     p.add_argument(
         "--dry-run",
@@ -822,8 +860,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[List[str]] = None) -> int:
     args = parse_args(argv)
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    root_directory = os.path.abspath(args.root) if args.root else current_dir
+    repo_root = str(Path(__file__).resolve().parents[1])
+    root_directory = os.path.abspath(args.root) if args.root else repo_root
 
     # Validate root directory exists
     if not os.path.exists(root_directory):

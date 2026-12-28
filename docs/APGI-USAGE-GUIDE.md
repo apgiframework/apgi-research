@@ -187,7 +187,6 @@ with manager.timeout(10.0, "Operation timed out"):
 | run_visual_search.py | 110/100 | ✅ Complete |
 | run_working_memory_span.py | 100/100 | ✅ FIXED |
 | run_eriksen_flanker.py | 110/100 | ✅ UPGRADED |
-| run_igt.py | 110/100 | ✅ UPGRADED |
 | run_interoceptive_gating.py | 110/100 | ✅ UPGRADED |
 | run_multisensory_integration.py | 110/100 | ✅ UPGRADED |
 | run_posner_cueing.py | 110/100 | ✅ UPGRADED |
@@ -266,12 +265,15 @@ All files now at 100/100 or higher.
 6. Add APGI metrics to `_calculate_results`
 7. Update `print_results` to display APGI metrics
 
-### Batch Upgrade (for remaining files)
+### Verify the Result
+
+From the repository root:
 
 ```bash
-cd /Users/lesoto/Sites/PYTHON/apgi-experiments/auto-improvement
-python batch_upgrade_run_files.py
+python experiments/verify_protocols.py
 ```
+
+Each upgraded file should include:
 
 1. ✅ **Foundational Equations** (prediction error, precision, z-scores)
 2. ✅ **Dynamical System Equations** (S, θ, M, A, Π dynamics)
@@ -410,24 +412,21 @@ Compliance Rate: 100%
 ### Step 1: Environment Setup
 
 ```bash
-# Navigate to the auto-improvement directory
-cd /Users/lesoto/Sites/PYTHON/apgi-experiments/auto-improvement
-
-# Ensure dependencies are installed
-pip install numpy matplotlib dataclasses
+# From the repository root, inside a virtual environment
+pip install -e ".[dev]"
 ```
 
 ### Step 2: Run a Single Experiment
 
 ```bash
 # Run Iowa Gambling Task
-uv run run_iowa_gambling_task.py
+python -m experiments.run_iowa_gambling_task
 
 # Run Attentional Blink
-uv run run_attentional_blink.py
+python -m experiments.run_attentional_blink
 
 # Run Visual Search
-uv run run_visual_search.py
+python -m experiments.run_visual_search
 ```
 
 ### Step 3: Run APGI System Demo

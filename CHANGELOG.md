@@ -1,6 +1,14 @@
 # Changelog
 
-## [1.2.0] — local SSOT 1.2 implementation (unreleased)
+All notable changes to `apgi-research` are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [1.2.0] - 2026-12-28
+
+Local SSOT 1.2 implementation. A software release, not a qualified scientific release.
 
 - Added a shared core kernel with centered signed drive, separate causal reference/precision estimators, exact decay, hazard sampling, threshold readouts, optional refractory/urgency/somatic/normalization flags and checkpoint replay.
 - Routed the default simulator, integration, batch path and template through the kernel; preserved historical classes under explicit Legacy names.
@@ -8,13 +16,17 @@
 - Added result provenance, finite-value validation, settings persistence and enforceable XPR protection rules. Parameter-range checks alone no longer grant confirmatory eligibility.
 - Added local CI evidence generation. Upstream source/reference, OSF amendment, recovery, remote CI and release decisions remain unverified. No release certification or empirical validation is claimed.
 
-All notable changes to `apgi-research` are documented here.
-Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
-Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
----
-
-## [Unreleased]
+### Fixed (2026-12-28 release preparation)
+- `experiments/verify_protocols.py` recognises package-relative imports, maps
+  `change_blindness_full_apgi` to its shared prepare file, no longer checks the
+  non-existent `igt` runner, and exits non-zero on failure.
+- `utils/delete_pycache.py` (`make clean`) cleans the repository root instead of `utils/`. It
+  never deletes git-tracked files, enters virtual environments, or removes run data
+  unless a pattern is passed explicitly.
+- The module-level `record_metric()` stores its values and `get_performance_summary()`
+  reports them.
+- `TestDynamicalSystem.test_reset` seeds the generator the system uses.
+- Removed duplicate and temporary tests, generated reports and superseded design guides.
 
 ### Fixed (2026-12-23 conformance pass)
 - Kernel: window statistics no longer drift after outliers; the somatic path clips

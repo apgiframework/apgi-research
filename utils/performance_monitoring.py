@@ -741,9 +741,12 @@ def get_memory_usage() -> float:
 
 def get_performance_summary() -> Dict[str, Any]:
     """Get a summary of performance metrics."""
+    with _global_metrics_lock:
+        metrics = dict(_global_metrics)
     return {
         "timestamp": datetime.now().isoformat(),
         "memory": get_memory_usage(),
+        "metrics": metrics,
     }
 
 
@@ -814,10 +817,24 @@ def monitor_performance(name: str) -> _PerformanceContext:
     return _PerformanceContext(name)
 
 
+_global_metrics: Dict[str, float] = {}
+_global_metrics_lock = threading.Lock()
+
+
 def record_metric(name: str, value: float) -> bool:
-    """Record a global performance metric."""
-    # In a real implementation, this might store to a global registry
+    """Record the latest value of a process-wide performance metric.
+
+    ``get_performance_summary()`` reports recorded metrics under ``"metrics"``.
+    """
+    with _global_metrics_lock:
+        _global_metrics[name] = value
     return True
+
+
+def reset_metrics() -> None:
+    """Clear all process-wide metrics."""
+    with _global_metrics_lock:
+        _global_metrics.clear()
 
 
 # Convenience functions

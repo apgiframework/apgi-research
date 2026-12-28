@@ -5,6 +5,8 @@ Tests for experiments/verify_protocols.py - experiment protocol verification scr
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from experiments.verify_protocols import (
     ADDITIONAL_EXPERIMENTS,
     EXPERIMENTS,
@@ -214,13 +216,29 @@ class TestCheckImportStructure:
         assert ok is False  # nosec: B101 - Test assertion
         assert "❌" in msg  # nosec: B101 - Test assertion
 
-    def test_igt_special_case(self, tmp_path):
-        """Test IGT special case handling."""
-        test_file = tmp_path / "run_igt.py"
-        test_file.write_text("from prepare_igt import TIME_BUDGET\n")
-        ok, msg = check_import_structure(test_file, "igt")
+    @pytest.mark.parametrize(
+        "line, expected",
+        [
+            ("from .prepare_stroop_effect import TIME_BUDGET", True),
+            ("from experiments.prepare_stroop_effect import TIME_BUDGET", True),
+            ("# from .prepare_stroop_effect import TIME_BUDGET", False),
+            ("from .prepare_simon_effect import TIME_BUDGET", False),
+        ],
+    )
+    def test_package_imports(self, tmp_path, line, expected):
+        """Package-relative imports count; comments and other modules do not."""
+        test_file = tmp_path / "run_stroop_effect.py"
+        test_file.write_text(line + "\n")
+        ok, _ = check_import_structure(test_file, "stroop_effect")
+        assert ok is expected  # nosec: B101 - Test assertion
+
+    def test_shared_prepare_file(self, tmp_path):
+        """A variant runner is checked against the prepare file it shares."""
+        test_file = tmp_path / "run_change_blindness_full_apgi.py"
+        test_file.write_text("from .prepare_change_blindness import TIME_BUDGET\n")
+        ok, msg = check_import_structure(test_file, "change_blindness_full_apgi")
         assert ok is True  # nosec: B101 - Test assertion
-        assert "prepare_igt" in msg  # nosec: B101 - Test assertion
+        assert "prepare_change_blindness" in msg  # nosec: B101 - Test assertion
 
     def test_error_handling(self, tmp_path):
         """Test error handling when file can't be read."""
@@ -270,20 +288,21 @@ class TestVerifyExperiment:
         assert len(result.passed) >= 5  # nosec: B101 - Test assertion
         assert len(result.failed) == 0  # nosec: B101 - Test assertion
 
-    def test_igt_experiment(self, tmp_path):
-        """Test IGT experiment special case."""
-        prepare_file = tmp_path / "prepare_igt.py"
-        run_file = tmp_path / "run_igt.py"
+    def test_shared_prepare_experiment(self, tmp_path):
+        """A variant runner passes with only the shared prepare file present."""
+        prepare_file = tmp_path / "prepare_change_blindness.py"
+        run_file = tmp_path / "run_change_blindness_full_apgi.py"
 
         prepare_file.write_text('"""READ-ONLY"""\nTIME_BUDGET = 600\n')
         run_file.write_text(
             '"""AGENT-EDITABLE"""\n'
             "TIME_BUDGET = 600\n"
-            "from prepare_igt import TIME_BUDGET\n"
-            "print('net_score: 10')\n"
+            "from .prepare_change_blindness import TIME_BUDGET\n"
+            "print('detection_rate: 0.5')\n"
         )
 
-        result = verify_experiment("igt", tmp_path)
+        result = verify_experiment("change_blindness_full_apgi", tmp_path)
+        assert not result.failed  # nosec: B101 - Test assertion
         assert len(result.passed) >= 5  # nosec: B101 - Test assertion
 
 
@@ -315,8 +334,14 @@ class TestExperimentsList:
         assert len(EXPERIMENTS) == 29  # nosec: B101 - Test assertion
 
     def test_additional_experiments(self):
-        """Test that ADDITIONAL_EXPERIMENTS contains expected items."""
-        assert "igt" in ADDITIONAL_EXPERIMENTS  # nosec: B101 - Test assertion
+        """Additional entries do not repeat the main list."""
+        assert not set(ADDITIONAL_EXPERIMENTS) & set(EXPERIMENTS)  # nosec: B101
+
+    def test_repository_runners_pass(self):
+        """Every runner in the repository meets all criteria."""
+        base = Path(__file__).resolve().parent.parent / "experiments"
+        for name in EXPERIMENTS + ADDITIONAL_EXPERIMENTS:
+            assert not verify_experiment(name, base).failed, name  # nosec: B101
 
 
 class TestMain:

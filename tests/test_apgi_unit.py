@@ -256,11 +256,10 @@ class TestDynamicalSystem:
 
     def test_reset(self):
         """Test system reset."""
-        import APGI_System
-
-        APGI_System.set_run_seed(0)  # step() is stochastic; fix the recorded seed
         params = APGIParameters()
         system = DynamicalSystem(params)
+        # step() may ignite at random and zero S; seed the system's own generator
+        system.rng = np.random.default_rng(0)
 
         # Run a few steps to change state
         system.step(1.0, 0.3, 2.0, 1.5, 0.01)

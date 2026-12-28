@@ -49,10 +49,11 @@ EXPERIMENTS = [
     "working_memory_span",
 ]
 
-# Additional experiments from file listing
-ADDITIONAL_EXPERIMENTS = [
-    "igt",  # Short name for iowa_gambling_task
-]
+# Extra experiments to verify beyond EXPERIMENTS
+ADDITIONAL_EXPERIMENTS: List[str] = []
+
+# Runners that share another experiment's prepare file
+SHARED_PREPARE = {"change_blindness_full_apgi": "change_blindness"}
 
 
 @dataclass
@@ -148,13 +149,14 @@ def check_primary_metric(filepath: Path, experiment: str) -> Tuple[bool, str]:
             "attentional_blink": "blink_magnitude",
             "binocular_rivalry": "alternation_rate",
             "change_blindness": "detection_rate",
+            "change_blindness_full_apgi": "detection_rate",
             "drm_false_memory": "accuracy",
+            "dual_n_back": "d_prime",
             "eriksen_flanker": "flanker_effect_ms",
             "go_no_go": "d_prime",
             "inattentional_blindness": "accuracy",
             "interoceptive_gating": "gating_threshold",
             "iowa_gambling_task": "net_score",
-            "igt": "net_score",
             "masking": "masking_effect_ms",
             "metabolic_cost": "metabolic_cost_ratio",
             "multisensory_integration": "multisensory_gain_ms",
@@ -210,19 +212,16 @@ def check_import_structure(filepath: Path, experiment: str) -> Tuple[bool, str]:
         content = filepath.read_text()
 
         # Determine prepare module name
-        if experiment == "igt":
-            prepare_module = "prepare_igt"
-        else:
-            prepare_module = f"prepare_{experiment}"
+        prepare_module = f"prepare_{SHARED_PREPARE.get(experiment, experiment)}"
 
         # Check for import from prepare module
         import_patterns = [
-            rf"from\s+{prepare_module}\s+import",
-            rf"import\s+{prepare_module}",
+            rf"^\s*from\s+(?:\.|experiments\.)?{prepare_module}\s+import\b",
+            rf"^\s*import\s+(?:experiments\.)?{prepare_module}\b",
         ]
 
         for pattern in import_patterns:
-            if re.search(pattern, content):
+            if re.search(pattern, content, re.MULTILINE):
                 # Check for TIME_BUDGET import specifically
                 if "TIME_BUDGET" in content:
                     return (
@@ -243,12 +242,9 @@ def verify_experiment(experiment: str, base_dir: Path) -> VerificationResult:
     warnings: list[str] = []
 
     # Determine file names
-    if experiment == "igt":
-        prepare_file = base_dir / "prepare_igt.py"
-        run_file = base_dir / "run_igt.py"
-    else:
-        prepare_file = base_dir / f"prepare_{experiment}.py"
-        run_file = base_dir / f"run_{experiment}.py"
+    prepare_name = SHARED_PREPARE.get(experiment, experiment)
+    prepare_file = base_dir / f"prepare_{prepare_name}.py"
+    run_file = base_dir / f"run_{experiment}.py"
 
     # Criterion 1: File Structure
     prepare_exists = prepare_file.exists()

@@ -11,7 +11,7 @@ To set up a new IGT experiment:
 3. Read the in-scope files: The repo is small. Read these files for full context:
    - README.md — Repository context and IGT task description.
    - prepare.py — Fixed constants, task setup, and data logging. Do not modify.
-   - run_igt.py — The file you modify. Task parameters, trial logic, and feedback mechanisms.
+   - run_iowa_gambling_task.py — The file you modify. Task parameters, trial logic, and feedback mechanisms.
 4. Verify data exists: Check that data/stimuli/ contains the IGT deck configurations. If not, tell the user to run `uv run prepare.py`.
 5. Initialize results.tsv: Create results.tsv with just the header row. The baseline will be recorded after the first run.
 6. Confirm and go: Confirm setup looks good.
@@ -46,7 +46,7 @@ Before running the experiment, ensure:
 Launch the experiment with:
 
 ```bash
-uv run run_igt.py
+python -m experiments.run_iowa_gambling_task
 ```
 
 #### With Logging (Recommended)
@@ -54,7 +54,7 @@ uv run run_igt.py
 Capture full output for later analysis:
 
 ```bash
-uv run run_igt.py > run.log 2>&1
+python -m experiments.run_iowa_gambling_task > run.log 2>&1
 ```
 
 Then extract key metrics:
@@ -68,7 +68,7 @@ grep "^net_score:\|^completion_time_s:\|^peak_vram_mb:" run.log
 To watch progress in real-time while logging:
 
 ```bash
-uv run run_igt.py 2>&1 | tee run.log
+python -m experiments.run_iowa_gambling_task 2>&1 | tee run.log
 ```
 
 ### What Happens During a Run
@@ -101,12 +101,12 @@ During a run, watch for:
 | `ModuleNotFoundError` | Run `uv sync` to install dependencies |
 | `FileNotFoundError: data/stimuli/` | Run `uv run prepare.py` to generate stimuli |
 | Slow startup | First run compiles dependencies; subsequent runs are faster |
-| Run hangs | Check for infinite loops in modified `run_igt.py`; kill with Ctrl+C |
-| Memory error | Reduce `NUM_TRIALS` or optimize data logging in `run_igt.py` |
+| Run hangs | Check for infinite loops in modified `run_iowa_gambling_task.py`; kill with Ctrl+C |
+| Memory error | Reduce `NUM_TRIALS` or optimize data logging in `run_iowa_gambling_task.py` |
 
 ### What You CAN Do
 
-Modify `run_igt.py` — This is the only file you edit. You can change:
+Modify `run_iowa_gambling_task.py` — This is the only file you edit. You can change:
 
 - Task parameters (e.g., number of trials, deck configurations, reward/penalty schedules).
 - Feedback mechanisms (e.g., visual/auditory feedback, delay durations).
@@ -174,9 +174,9 @@ The experiment runs on a dedicated branch (e.g., igt/mar19).
 **LOOP FOREVER:**
 
 1. Check the current git state.
-2. Modify run_igt.py with a new idea.
+2. Modify run_iowa_gambling_task.py with a new idea.
 3. `git commit` your changes.
-4. Run the experiment: `uv run run_igt.py > run.log 2>&1`.
+4. Run the experiment: `python -m experiments.run_iowa_gambling_task > run.log 2>&1`.
 5. Extract results: `grep "^net_score:\|^completion_time_s:\|^peak_vram_mb:" run.log`.
 6. If the run crashes, check `tail -n 50 run.log` for errors. Fix and retry if trivial; otherwise, log as crash and move on.
 7. Record results in results.tsv (do not commit this file).
@@ -198,7 +198,7 @@ The experiment runs on a dedicated branch (e.g., igt/mar19).
 ## Adapting for Psychological Research
 
 - **Integrate with Tools**: Use psychopy or jspsych for stimulus presentation.
-- **Data Analysis**: Automate statistical tests (e.g., ANOVA, mixed-effects models) in run_igt.py.
+- **Data Analysis**: Automate statistical tests (e.g., ANOVA, mixed-effects models) in run_iowa_gambling_task.py.
 - **Reproducibility**: Log all task parameters and random seeds.
 
 ## Key Files
@@ -208,7 +208,7 @@ The experiment runs on a dedicated branch (e.g., igt/mar19).
 - Defines deck configurations, win/loss probabilities, and fixed task logic.
 - Contains the evaluation metric (net_score).
 
-### run_igt.py (Editable)
+### run_iowa_gambling_task.py (Editable)
 
 - Implements the trial loop, feedback, and data logging.
 - Place to modify task parameters and analysis.

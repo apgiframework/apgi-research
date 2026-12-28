@@ -12,7 +12,7 @@ The repo is deliberately kept small and only really has these key files:
 
 - **`prepare.py`** — fixed constants, one-time data prep (downloads training data, trains a BPE tokenizer), and runtime utilities (dataloader, evaluation). Not modified.
 - **`train.py`** — the single file the agent edits for LLM experiments. Contains the full GPT model, optimizer (Muon + AdamW), and training loop. Everything is fair game: architecture, hyperparameters, optimizer, batch size, etc. **This file is edited and iterated on by the agent**.
-- **`run_igt.py`** — the file for Iowa Gambling Task experiments (agent-modified).
+- **`run_iowa_gambling_task.py`** — the file for Iowa Gambling Task experiments (agent-modified).
 - **`iowa.md`** — baseline instructions for IGT experiments. Point your agent here and let it go. **This file is edited and iterated on by the human**.
 
 By design, LLM training runs for a **fixed 5-minute time budget**, while IGT experiments run for **10 minutes** (wall clock, excluding startup/compilation), regardless of the details of your compute. The metric is **val_bpb** (validation bits per byte) for LLM training — lower is better, and vocab-size-independent so architectural changes are fairly compared.
@@ -94,7 +94,7 @@ It would be the reasonable hyperparameters to play with. Ask your favorite codin
 ### IGT Adaptation
 
 - **`prepare.py`** - Fixed IGT deck configurations and metrics (read-only)
-- **`run_igt.py`** - Task parameters and trial logic (agent-modified)
+- **`run_iowa_gambling_task.py`** - Task parameters and trial logic (agent-modified)
 - **`iowa.md`** - Experiment instructions (human-modified)
 - **Goal**: Maximize net score (advantageous - disadvantageous choices)
 - **Time Budget**: 10 minutes per experiment
@@ -123,7 +123,7 @@ git checkout -b igt/$TAG
 
 - Read `USAGE.md` for repository context
 - Read `prepare.py` to understand fixed constants and deck configurations
-- Read `run_igt.py` to understand modifiable parameters
+- Read `run_iowa_gambling_task.py` to understand modifiable parameters
 
 #### Verify Data Setup
 
@@ -165,7 +165,7 @@ fi
 - Identify promising modification directions
 - Examples: adjust reward magnitudes, modify feedback delays, change trial counts
 
-#### Modify `run_igt.py`
+#### Modify `run_iowa_gambling_task.py`
 
 - Edit task parameters within allowed scope
 - Maintain core IGT logic integrity
@@ -174,7 +174,7 @@ fi
 #### Commit Changes
 
 ```bash
-git add run_igt.py
+git add experiments/run_iowa_gambling_task.py
 git commit -m "Experiment: [description]"
 ```
 
@@ -182,7 +182,7 @@ git commit -m "Experiment: [description]"
 
 ```bash
 # Run with timeout and logging
-timeout 15m uv run run_igt.py > run.log 2>&1
+timeout 15m python -m experiments.run_iowa_gambling_task > run.log 2>&1
 EXIT_CODE=$?
 ```
 
@@ -240,7 +240,7 @@ fi
 
 ### Phase 3: Experiment Strategy
 
-#### Allowed Modifications in `run_igt.py`
+#### Allowed Modifications in `run_iowa_gambling_task.py`
 
 - **Task Parameters**: Number of trials, inter-trial intervals, deck selection probabilities
 - **Reward Schedules**: Win/loss magnitudes, frequency distributions
@@ -280,7 +280,7 @@ def show_feedback(win, outcome, deck_type):
 ##### Advanced Data Analysis
 
 ```python
-# Add statistical tests to run_igt.py
+# Add statistical tests to run_iowa_gambling_task.py
 import scipy.stats as stats
 
 def analyze_learning_curve(choices, outcomes):

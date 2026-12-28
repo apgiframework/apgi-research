@@ -452,9 +452,6 @@ modules_to_remove = [mod for mod in sys.modules.keys() if mod.startswith("apgi_i
 for mod in modules_to_remove:
     del sys.modules[mod]
 
-# Add the parent directory to path
-sys.path.insert(0, "/Users/lesoto/Sites/PYTHON/apgi-research")
-
 # Import the real components
 from experiments.experiment_apgi_integration import ExperimentAPGIRunner, ExportedAPGIParams
 
